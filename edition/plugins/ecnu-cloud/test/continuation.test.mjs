@@ -1,0 +1,79 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+if (!process.env.EDUWORK_TEST_RUNTIME) throw Error('Select the pinned Runtime with EDUWORK_TEST_RUNTIME')
+const { build } = createRequire(resolve(process.env.EDUWORK_TEST_RUNTIME, 'package.json'))('esbuild')
+// Execute the actual component while controlling only its React hooks and I/O.
+// These tests do not launch a window or contact a school service.
+const hooks = { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] }
+globalThis.__ecnuContinuationTestHooks = hooks
+const react = `const h=globalThis.__ecnuContinuationTestHooks;
+export function useState(value){const i=h.stateIndex++;if(!(i in h.states))h.states[i]=value;return [h.states[i],v=>h.states[i]=typeof v==='function'?v(h.states[i]):v]}
+export function useRef(value){const i=h.refIndex++;return h.refs[i]??={current:value}}
+export function useEffect(fn){if(h.first)h.effects.push(fn)}
+export default {createElement:(type,props,...children)=>({type,props:props??{},children})};`
+const bundle = await build({ entryPoints: [fileURLToPath(new URL('../src/continuation.tsx', import.meta.url))], bundle: true, write: false, platform: 'node', format: 'esm', jsx: 'transform',
+  plugins: [{ name: 'controlled-hooks', setup(b) {
+    b.onResolve({ filter: /^(react|@deepseek-ai\/)/ }, a => ({ path: a.path, namespace: 'mock' }))
+    b.onLoad({ filter: /.*/, namespace: 'mock' }, a => ({ loader: 'js', contents: a.path === 'react' ? react
+      : a.path.includes('primitives') ? `export const Button='Button',IconChevronDownOutlineRegular='Chevron',IconFolderOpenOutlineRegular='Folder';`
+        : `export const workspaceDisplayTitle=(v,f)=>v==='default-workspace'?f:v;` }))
+  } }],
+})
+const { Continuation } = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'))
+const settle = () => new Promise(resolve => setImmediate(resolve))
+const flatten = node => !node || typeof node !== 'object' ? [] : [node, ...(node.children ?? []).flatMap(child => Array.isArray(child) ? child.flatMap(flatten) : flatten(child))]
+
+async function fixture() {
+  Object.assign(hooks, { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] })
+  let workspaceID = 'workspace-a', failSend = true, sessionState = 'available', duringCreate
+  const created = [], sent = [], validation = []
+  const props = {
+    preview: { lease: 'synthetic', summary: { projectID: 'project' }, importable: true }, project: { projectKey: 'notebook-1', title: 'Project' },
+    api: async (_method, input) => {
+      if (input.sessionID) { validation.push(input); if (sessionState !== 'available') return { state: sessionState } }
+      return { state: 'available', bindingState: 'available', workspaceID }
+    },
+    createSession: async workspace => { const session = { workspace, sessionID: 'session-in-' + workspace }; created.push(session); duringCreate?.(); return session.sessionID },
+    sendSession: async (sessionID, prompt, _current, _lease, project) => { if (failSend) { failSend = false; throw Error('Transient failure before submit') } sent.push({ sessionID, prompt, project }) },
+    renderFactorySlot: () => null, useWorkspaces: select => select({ items: [{ workspaceId: 'workspace-a', title: 'A' }, { workspaceId: 'workspace-b', title: 'B' }] }),
+  }
+  let tree
+  function render() { hooks.stateIndex = 0; hooks.refIndex = 0; tree = Continuation(props); hooks.first = false }
+  render(); for (const effect of hooks.effects) effect(); await settle(); render()
+  flatten(tree).find(node => node.type === 'textarea').props.onChange({ target: { value: 'Continue project' } }); render()
+  return { created, sent, validation,
+    rebind: value => { workspaceID = value }, moveSession: () => { sessionState = 'missing_or_moved_session' },
+    rebindDuringCreate: () => { duringCreate = () => { workspaceID = 'workspace-b' } },
+    async submit() { flatten(tree).find(node => node.type === 'Button' && node.props.variant === 'primary').props.onClick(); await settle(); render() },
+    draft: () => flatten(tree).find(node => node.type === 'textarea').props.value,
+    alerts: () => flatten(tree).filter(node => node.props.role === 'alert').flatMap(node => node.children).join(' '),
+  }
+}
+
+test('new project retry never reuses a session from a replaced workspace; restoring the original grant preserves the draft and session', async () => {
+  const f = await fixture(); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent.length, 0)
+  f.rebind('workspace-b'); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent.length, 0)
+  assert.equal(f.draft(), 'Continue project'); assert.match(f.alerts(), /关联已变化/)
+  f.rebind('workspace-a'); await f.submit()
+  assert.deepEqual(f.sent, [{ sessionID: 'session-in-workspace-a', prompt: 'Continue project', project: { projectKey: 'notebook-1', workspaceID: 'workspace-a' } }])
+  assert.equal(f.draft(), ''); assert.equal(f.created.length, 1)
+  assert.ok(f.validation.every(input => input.sessionID === 'session-in-workspace-a' && input.workspaceID === 'workspace-a'))
+})
+
+test('a Session moved out of the project after creation is rejected before sending and retains the draft', async () => {
+  const f = await fixture(); await f.submit(); f.moveSession(); await f.submit()
+  assert.equal(f.sent.length, 0); assert.equal(f.created.length, 1)
+  assert.equal(f.draft(), 'Continue project'); assert.match(f.alerts(), /移出原工作区/)
+})
+
+test('a project rebound while its new Session is being created cannot send to the previous workspace', async () => {
+  const f = await fixture(); f.rebindDuringCreate(); await f.submit(); await f.submit()
+  assert.equal(f.sent.length, 0); assert.equal(f.created.length, 1)
+  assert.equal(f.draft(), 'Continue project'); assert.match(f.alerts(), /关联已变化/)
+})

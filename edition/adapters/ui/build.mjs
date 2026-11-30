@@ -2,7 +2,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { createHash } from 'node:crypto'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { adapt, packages } from './patches.mjs'
@@ -10,11 +10,14 @@ import { adapt, packages } from './patches.mjs'
 const home = dirname(fileURLToPath(import.meta.url))
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')
 export async function buildAdapters({ runtime, output, check = false }) {
+  const outputFromRuntime = relative(resolve(runtime), resolve(output))
+  if (!isAbsolute(outputFromRuntime) && !/^\.\.(?:[\\/]|$)/.test(outputFromRuntime)) throw Error('UI adapter output must stay outside the npm Runtime')
   const require = createRequire(import.meta.url)
   const { build, version } = require('esbuild')
   if (version !== '0.28.1') throw Error('UI adapter compiler must be esbuild 0.28.1')
   const lock = JSON.parse(await readFile(join(home, 'upstream-lock.json'), 'utf8'))
   const reports = []
+  const artifacts = []
   for (const [kind, owned] of Object.entries(packages)) {
     const upstream = '@deepseek-ai/dsh-client-ui-' + kind
     const root = join(resolve(runtime), 'node_modules', upstream)
@@ -51,12 +54,16 @@ export async function buildAdapters({ runtime, output, check = false }) {
     const wrapped = `/*! Derived from ${upstream}@${lock.version}.\n${license.trim()}\n${dependencyLicense.trim()}\n*/\nwindow.__ModuleLoader__.load({id:${JSON.stringify(owned)},factory:require=>{var module={exports:{}};var exports=module.exports;\n` +
       `if(typeof document!=="undefined"){const style=document.createElement("style");style.setAttribute("data-plugin",${JSON.stringify(owned)});style.textContent=${JSON.stringify(css)};document.head.append(style)}\n` + js + '\nreturn module.exports;}});\n'
     const target = join(resolve(output), 'ecnu-ui-' + kind, 'lib/client.js')
+    artifacts.push({ target, wrapped, owned })
+    reports.push({ name: owned, upstream, version: manifest.version, compiler: version, inputs, sha256: hash(wrapped) })
+  }
+  // Qualify the whole pair before touching either committed artifact.
+  for (const { target, wrapped, owned } of artifacts) {
     if (check) {
       if ((await readFile(target, 'utf8')) !== wrapped) throw Error('School UI bundle is stale: ' + owned)
     } else {
       await mkdir(dirname(target), { recursive: true }); await writeFile(target, wrapped)
     }
-    reports.push({ name: owned, upstream, version: manifest.version, compiler: version, inputs, sha256: hash(wrapped) })
   }
   return reports
 }

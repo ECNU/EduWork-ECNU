@@ -1,3 +1,4 @@
 Derived from @deepseek-ai/dsh-client-ui-workspace 0.2.2-rc.3.
-Copyright (c) 2026 DeepSeek. MIT License (see LICENSE).
-School changes: edition/adapters/ui/patches.mjs.
+Copyright (c) 2026 DeepSeek. MIT License (see LICENSE-DSH).
+School changes: edition/adapters/ui/patches.mjs, under LICENSE.
+Includes clsx 2.1.1 by Luke Edwards under LICENSE-CLSX.

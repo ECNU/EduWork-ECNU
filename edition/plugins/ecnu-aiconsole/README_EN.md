@@ -24,7 +24,7 @@ Tools such as `ecnu_account_get_profile` and `ecnu_account_get_usage` describe t
 
 For development testing only, explicitly set `allowInsecureDevelopment: true` to use an HTTP API. The corresponding school profile must allow HTTP and match that test environment. HTTPS is required by default, and credentials from another environment are not reused.
 
-The accompanying [account query Skill](../../skills/ecnu-aiconsole/SKILL.md) explains data interpretation and redirects account changes. This source does not change the default distribution. Explicitly assemble the plugin and Skill together. The runtime baseline is DSH 0.2.2-rc.3.
+The accompanying [account query Skill](../../skills/ecnu-aiconsole/SKILL.md) explains data interpretation and redirects account changes. The school distribution includes the plugin and Skill, with the plugin disabled by default and the Skill disabled in new configurations; existing Skill preferences are preserved. Configure the service, then enable them in the native plugin and Skill settings. The runtime baseline is DSH 0.2.2-rc.3.
 
 ## Host reuse and tests
 

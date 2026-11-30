@@ -177,5 +177,81 @@
   "plugins.ecnu-browser.toolCallTimeoutMs": [
     "官方浏览器单次调用超时，1000–300000 毫秒。",
     120000
+  ],
+  "plugins.ecnu-aiconsole.oidcProfileId": [
+    "复用学校登录的 organizations[].id；只查询当前账户。",
+    "ecnu"
+  ],
+  "plugins.ecnu-aiconsole.baseURL": [
+    "账户查询所用模型服务根地址，须匹配学校登录授权资源。",
+    "https://models.example.org/open/api/v1"
+  ],
+  "plugins.ecnu-aiconsole.requestTimeoutMs": [
+    "只读请求超时，默认 20000 毫秒。",
+    20000
+  ],
+  "plugins.ecnu-feedback.profileID": [
+    "回答反馈所用学校登录 ID。",
+    "ecnu"
+  ],
+  "plugins.ecnu-feedback.providerID": [
+    "允许反馈的本地模型提供方 ID；以原回答使用的提供方为准。",
+    "chatecnu"
+  ],
+  "plugins.ecnu-feedback.modelBaseURL": [
+    "反馈所用账户的模型服务根地址。",
+    "https://models.example.org/open/api/v1"
+  ],
+  "plugins.ecnu-feedback.workerBaseURL": [
+    "反馈 Worker 根地址，必须与模型地址同源。",
+    "https://models.example.org/api/worker/v1"
+  ],
+  "plugins.ecnu-feedback.reasons": [
+    "可选的反馈原因选项；为空时仍可提交文字反馈。",
+    []
+  ],
+  "plugins.ecnu-cloud.profileID": [
+    "云端会话和项目所用学校登录 ID。",
+    "ecnu"
+  ],
+  "plugins.ecnu-cloud.modelBaseURL": [
+    "云端服务所用账户的模型服务根地址。",
+    "https://models.example.org/open/api/v1"
+  ],
+  "plugins.ecnu-cloud.workerBaseURL": [
+    "与模型地址同源的 Worker 根地址，项目查询由此派生。",
+    "https://models.example.org/api/worker/v1"
+  ],
+  "plugins.ecnu-platform.profileID": [
+    "公告和 Studio 所用学校登录 ID。",
+    "ecnu"
+  ],
+  "plugins.ecnu-platform.origin": [
+    "服务来源，只填写 HTTPS 协议和主机；Studio 列表由此服务返回。",
+    "https://models.example.org"
+  ],
+  "plugins.ecnu-platform.announcements": [
+    "是否读取有效期内的公告；插件启用后生效。",
+    true
+  ],
+  "plugins.ecnu-platform.applications": [
+    "是否读取服务端返回的 Studio 目录；插件启用后生效。",
+    true
+  ],
+  "plugins.ecnu-platform.downloadOrigins": [
+    "可选的 Studio 下载来源白名单，只填写明确允许的 HTTPS 来源。",
+    []
+  ],
+  "plugins.ecnu-account-resources.quotaProviderIDs": [
+    "本地学校账号 ID 到服务端配额 provider_id 的可选明确映射。",
+    {}
+  ],
+  "plugins.ecnu-account-resources.points": [
+    "积分及邀请的完整可选配置；省略即关闭。须同时启用同账户的 ecnu-aiconsole 插件。",
+    {
+      "profileID": "ecnu",
+      "modelBaseURL": "https://models.example.org/open/api/v1",
+      "workerBaseURL": "https://models.example.org/api/worker/v1"
+    }
   ]
 }

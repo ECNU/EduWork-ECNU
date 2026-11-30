@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {readFile} from 'node:fs/promises'
+import {createRequire} from 'node:module'
+import {dirname,join,resolve} from 'node:path'
+import {pathToFileURL,fileURLToPath} from 'node:url'
+
+const core=process.env.EDUWORK_CORE_ROOT
+const runtime=process.env.EDUWORK_TEST_RUNTIME
+const ids=['ecnu-aiconsole','ecnu-feedback','ecnu-cloud','ecnu-platform']
+const json=async path=>JSON.parse(await readFile(path,'utf8'))
+const edition=await json(new URL('../distribution.json',import.meta.url))
+
+test('new feature defaults do not materialize points or change account authorization', {skip:!core}, async()=>{
+  const {pluginConfigurationDefaults}=await import(pathToFileURL(join(core,'dsh-host/configuration-documentation.mjs')))
+  const metadata=await json(new URL('../desktop/configuration-options.json',import.meta.url))
+  const defaults=pluginConfigurationDefaults([{insert:edition.plugins.map(({id,config})=>({id,config}))}],metadata)
+  assert.equal(defaults['ecnu-account-resources'].points,undefined)
+  assert.ok(!JSON.stringify(defaults).includes('additionalScopes'))
+  const {effectiveDisabledSkills,skillToggleSettings}=await import(pathToFileURL(join(core,'dsh-plugins/skill-settings-native/lib/policy.js')))
+  const {loadUserConfig}=await import(pathToFileURL(join(core,'dsh-host/user-config.mjs')))
+  const seed=loadUserConfig(fileURLToPath(new URL('../desktop/eduwork.jsonc',import.meta.url)))
+  const settings=seed.pluginConfig['eduwork-skill-settings']
+  assert.ok(effectiveDisabledSkills(settings).has('ecnu-aiconsole'))
+  assert.ok(!effectiveDisabledSkills({...settings,...skillToggleSettings(settings,'ecnu-aiconsole',true)}).has('ecnu-aiconsole'))
+  const {mergeConfigurationDefaults}=await import(pathToFileURL(join(core,'dsh-host/configuration-documentation.mjs')))
+  // The old JSONC empty array is indistinguishable from an explicit preference.
+  // Preserve it; do not claim that upgrading silently changes Skill settings.
+  const old=mergeConfigurationDefaults({plugins:{'eduwork-skill-settings':settings}},{plugins:{'eduwork-skill-settings':{defaultDisabled:[]}}})
+  assert.deepEqual(old.plugins['eduwork-skill-settings'].defaultDisabled,[])
+})
+
+test('assembled campus plugins are optional, importable and enableable with native profile preferences', {skip:!core||!runtime},async()=>{
+  const require=createRequire(join(resolve(runtime),'package.json'))
+  const boot=await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')))
+  const {loadDistributionBundleLayers}=await import(pathToFileURL(join(core,'scripts/distribution-config-patches.mjs')))
+  const product=dirname(resolve(runtime)),identity=await json(join(product,'assembly.json'))
+  const layers=await loadDistributionBundleLayers(runtime,identity.bundles,boot)
+  const composition=await json(join(product,'composition.json'))
+  const policy=await json(join(runtime,'node_modules/@deepseek-ai/dsh-desktop-host/lib/distribution-policy.patch.json'))
+  const flatten=rows=>rows.flatMap(row=>row.group?flatten(row.config):[row])
+  const rows=flatten(boot.composeEntries([...layers,composition,policy]))
+  for(const id of ids){
+    const entries=rows.filter(row=>row.id===id)
+    assert.equal(entries.length,1,id+' installed exactly once')
+    assert.equal(entries[0].disabled,true,id+' defaults to off')
+    assert.ok(!edition.retiredPluginIds.includes(id),id+' must remain enableable')
+    const name='@chatecnu-work/dsh-'+id
+    const module=await import(pathToFileURL(require.resolve(name)))
+    assert.ok(module.default||module.apply,name+' actual Host module is importable')
+  }
+  const enabled=flatten(boot.composeEntries([...layers,composition,ids.map(id=>({id,disabled:false})),policy]))
+  for(const id of ids) assert.notEqual(enabled.find(row=>row.id===id).disabled,true)
+  assert.notEqual(rows.find(row=>row.id==='ecnu-account-resources').disabled,true)
+  assert.notEqual(rows.find(row=>row.id==='chatecnu-campus-search').disabled,true)
+  assert.match(await readFile(join(product,'skills/ecnu-aiconsole/SKILL.md'),'utf8'),/name: ecnu-aiconsole/)
+  const settings=rows.find(row=>row.id==='eduwork-skill-settings').config
+  const {effectiveDisabledSkills}=await import(pathToFileURL(require.resolve('@chatecnu-work/dsh-skill-settings-native/policy')))
+  assert.ok(effectiveDisabledSkills(settings).has('ecnu-aiconsole'))
+})

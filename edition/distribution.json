@@ -107,6 +107,52 @@
       "id": "ecnu-ui-workspace",
       "name": "@chatecnu-work/dsh-ecnu-ui-workspace",
       "config": {}
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-aiconsole",
+      "id": "ecnu-aiconsole",
+      "name": "@chatecnu-work/dsh-ecnu-aiconsole",
+      "config": {
+        "oidcProfileId": "ecnu",
+        "baseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+        "requestTimeoutMs": 20000
+      }
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-feedback",
+      "id": "ecnu-feedback",
+      "name": "@chatecnu-work/dsh-ecnu-feedback",
+      "config": {
+        "profileID": "ecnu",
+        "providerID": "chatecnu",
+        "modelBaseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+        "workerBaseURL": "https://chat.ecnu.edu.cn/api/worker/v1"
+      }
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-cloud",
+      "id": "ecnu-cloud",
+      "name": "@chatecnu-work/dsh-ecnu-cloud",
+      "config": {
+        "profileID": "ecnu",
+        "modelBaseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+        "workerBaseURL": "https://chat.ecnu.edu.cn/api/worker/v1"
+      }
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-platform",
+      "id": "ecnu-platform",
+      "name": "@chatecnu-work/dsh-ecnu-platform",
+      "config": {
+        "profileID": "ecnu",
+        "origin": "https://chat.ecnu.edu.cn",
+        "announcements": true,
+        "applications": true
+      }
     }
   ],
   "skills": [
@@ -142,6 +188,11 @@
         }
       ],
       "replace": true
+    },
+    {
+      "root": "edition",
+      "name": "ecnu-aiconsole",
+      "source": "edition/skills/ecnu-aiconsole"
     }
   ],
   "resources": [
@@ -277,6 +328,30 @@
     {
       "id": "ui-workspace",
       "disabled": true
+    },
+    {
+      "id": "ecnu-aiconsole",
+      "disabled": true
+    },
+    {
+      "id": "ecnu-feedback",
+      "disabled": true
+    },
+    {
+      "id": "ecnu-cloud",
+      "disabled": true
+    },
+    {
+      "id": "ecnu-platform",
+      "disabled": true
+    },
+    {
+      "id": "eduwork-skill-settings",
+      "config": {
+        "defaultDisabled": [
+          "ecnu-aiconsole"
+        ]
+      }
     }
   ],
   "retiredPluginIds": [

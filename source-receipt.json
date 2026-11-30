@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.14",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T08:32:55.923Z",
-  "fileSetSHA256": "2aa79e4ef3dd050446363d8aeb34902292ef3bc31cf156f005c6d6dfb015490e",
+  "createdAt": "2026-11-30T08:52:08.829Z",
+  "fileSetSHA256": "a0ffd232a9c92f0fb5c59272694078784e6a27d3e6e6b4f160a8b78b403c500b",
   "files": [
     {
       "path": ".gitattributes",
@@ -53,7 +53,7 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "176b503825e6965982cc117c3e5b8cc875317d3dcd3f4adb74af13f198ba1031"
+      "sha256": "8e4cab4ce6cdc5f2da3b6cde22cc23bb758d468829a7a3eb13909dccf89d75bc"
     },
     {
       "path": "AGENTS.md",
@@ -69,7 +69,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "d6ca94e3a595d27bf35cf71dd6a10997c38eea58303d2f0dc7dcfa2e503dea98"
+      "sha256": "97bcfcc01fc5a88000a586937070808d0686d7db52b1ebe91bb18d6fcb3bbacd"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -337,11 +337,11 @@
     },
     {
       "path": "edition/desktop-020/publisher-bootstrap.darwin.json",
-      "sha256": "af21d38263dac7c431a195151d453893aa5dd11a895802003b8ee34d5f776676"
+      "sha256": "181ac9426491c5100057261f74b807c49588dcec01634cdc1a19b52672759bdf"
     },
     {
       "path": "edition/desktop-020/publisher-bootstrap.json",
-      "sha256": "15466960eece55f91dad77017e6200c9b02e95075a1cdca1ab10e1357aae7807"
+      "sha256": "58c64a77e538f589a23b13b84ab6fbe4ac0b86d86bf1985c44665fadab8e0dfa"
     },
     {
       "path": "edition/desktop-alpha/publisher-bootstrap.darwin.json",
@@ -373,7 +373,7 @@
     },
     {
       "path": "edition/desktop/configuration-options.json",
-      "sha256": "2255e4ef85a7145cf58d4a9a89440c4c6a14e589b7cd17f70236e98056159b3a"
+      "sha256": "907239917c6526d4a1d128dbb5b31eaeab41c54ad9ce2d049d59a4cffef5ce6d"
     },
     {
       "path": "edition/desktop/configuration-policy.json",
@@ -385,7 +385,7 @@
     },
     {
       "path": "edition/desktop/eduwork.jsonc",
-      "sha256": "21805e305176f1fe2a6a9a99e53b8e0afa26b523e5c868b836c4ed77e6c3b0ea"
+      "sha256": "a820815509a03f6be33bd4f1f662976de4ec396f55aede59205947a0717933b7"
     },
     {
       "path": "edition/desktop/mac-updates.json",
@@ -405,7 +405,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "08190d508f51e12464cc41837a2cdfb6749ce39f2c376d24d551b3e50934aa5e"
+      "sha256": "acf51ac1b480db41ce3b38ef96c0e4903974ab4ad54ebfe716d06c48a31f0a84"
     },
     {
       "path": "edition/macos-signing.json",
@@ -653,11 +653,11 @@
     },
     {
       "path": "edition/plugins/ecnu-aiconsole/README_EN.md",
-      "sha256": "d4d0e88f5e2dc13851e129667c310d017680bc383a9c3e9899a784aeec81cbdc"
+      "sha256": "44ad911aaeb611d97e75714eed4fb0ffcb506f8aa7f56aae4e1a5a49a6d999d4"
     },
     {
       "path": "edition/plugins/ecnu-aiconsole/README.md",
-      "sha256": "e63b65de37e5838f721c404d642053a86d26b309f1dd26ac0223079d6b39813d"
+      "sha256": "f011da1fcb5a5c1ced7afab05ded625b1ab3e4925afe109ffdba3e18712c954f"
     },
     {
       "path": "edition/plugins/ecnu-aiconsole/test/mounted.test.mjs",
@@ -881,7 +881,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/package.json",
-      "sha256": "f6d4a161747e8f99be5dc0a3cfbee2df2ec726ff8cdc79f0572945ebbd6870a3"
+      "sha256": "b91feb02d0d40f7a6eceb763351f86b3ff105734050cc6991a3fd957639e6641"
     },
     {
       "path": "edition/plugins/ecnu-feedback/README_EN.md",
@@ -1880,6 +1880,10 @@
       "sha256": "7adb3bfe9ca2398f8f0210be4eabd56afbf1d9e88eac46b677426925febc0d89"
     },
     {
+      "path": "edition/test/campus-assembly.test.mjs",
+      "sha256": "8e99cf05a141754b6491dd1f41bd2e6b40a2a257a8b045a3fdb220673f6873e6"
+    },
+    {
       "path": "edition/test/candidate-failure-evidence.test.mjs",
       "sha256": "22ca59432e07a3d7ab572d6e8f86a0e4a3138d69a6c8500564c091933eb47f51"
     },
@@ -1917,7 +1921,7 @@
     },
     {
       "path": "edition/test/remote-configuration.test.mjs",
-      "sha256": "3820e6f06d87d9beaa940367954b562f4fcfc466bb87e93d5a83f81a1513cec0"
+      "sha256": "50cb9eeb0b41dff24f63b9b6710a58603eb18eed3b473148a0112dcbcf548640"
     },
     {
       "path": "edition/test/runtime-resolver.mjs",

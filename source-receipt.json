@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "eduwork-public-source-snapshot",
   "edition": "ecnu",
-  "version": "0.4.14",
+  "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T08:58:40.242Z",
-  "fileSetSHA256": "4972cf1eac3339836581da85e523aa8fc5929091b624a57363751b9a27feb8e1",
+  "createdAt": "2026-11-30T12:54:16.694Z",
+  "fileSetSHA256": "7f9e2a2570ceac1ad2ce1a3e62823340077595ff5c4e94dda023b7c443e01bc2",
   "files": [
     {
       "path": ".gitattributes",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "2831d33e42e9397a7e2f2a9c231e4b1a41c378d934aaed3ef335e6a5fe012ec9"
+      "sha256": "49a0ea623b83034ac4b112ce2224c814a78b2c71f7daca98bd2a52f1514cffb9"
     },
     {
       "path": "docs/BUILD.md",

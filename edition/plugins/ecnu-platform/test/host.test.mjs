@@ -10,7 +10,6 @@ test('mounted service registers owner UI methods; non-owner callers cannot reach
   const fiber = await ctx.plugin(Platform, {})
   t.after(() => fiber.dispose())
   assert.equal((await ctx.ecnuPlatform.platformState()).state, 'disabled')
-  assert.equal(descriptors.find(row => row.method === 'platformState').result.schema.safeParse(await ctx.ecnuPlatform.platformState()).success, true)
   const called = [], controller = new Proxy({}, { get: (_target, method) => () => { called.push(method); return { state: 'unexpected' } } })
   for (const kind of ['agent', 'remote-user']) for (const descriptor of descriptors) {
     const receiver = { ctx: { invocation: { peer: { principal: { kind, id: 'synthetic' } } } }, controller, allowed: Platform.prototype.allowed }

@@ -11,7 +11,7 @@ function fixture(t) {
   let catalogSend = async () => response({ studios: [studio('music'), studio('paper-translation'), studio('diagram-lab')] })
   const requests = [], native = [], events = []
   const controller = new PlatformController({ config: { origin: 'https://example.test', profileID: 'school' }, now: () => time,
-    accounts: { accountIdentity: async () => subject ? ({ accountID: subject, subject, scopes }) : null,
+    accounts: { accountAuthorization: async () => subject ? ({ accountID: subject, subject, scopes }) : null,
       accountUserInfo: async () => subject ? ({ accountID: subject, subject, preferredUsername: 'school-' + subject }) : null,
       authorizedFetch: async (...args) => { requests.push(args); return args[1].endsWith('/embed/studios') ? catalogSend(...args) : send(...args) } },
     desktop: async body => { native.push(body); return body.action === 'open' ? { supported: true, handle: 'synthetic-handle' } : body.action === 'events' ? { state: 'available', events: events.splice(0) } : { supported: true, state: 'available' } },
@@ -52,9 +52,83 @@ test('default reads and refreshes coalesce and use exact Host GET capability', a
   assert.equal(f.requests[0][1], 'https://example.test/api/worker/v1/notifications')
   assert.deepEqual(f.requests[0][3], { serviceURL: f.requests[0][1] })
 })
+test('server directory alone determines visibility, including IDs and scopes unknown to the client', async t => {
+  const f = fixture(t); f.scopes([]); const { lease } = await f.controller.state()
+  assert.equal((await f.controller.open({ lease, target: 'diagram-lab' })).state, 'available')
+  assert.equal(f.native.find(row => row.action === 'open').application.entryURL, 'https://example.test/html/embedded/#/diagram-lab')
+  f.catalogSend(async () => response({ studios: [] })); f.time(15000)
+  assert.deepEqual((await f.controller.catalog({ lease, refresh: true })).applications, [])
+  assert.equal((await f.controller.open({ lease, target: 'diagram-lab' })).state, 'disabled')
+  assert.equal(f.native.filter(row => row.action === 'close').length, 1)
+})
+
+test('opening is idempotent; tickets stay on Host/native path and bind to target/challenge', async t => {
+  const f = fixture(t), { lease } = await f.controller.state()
+  const results = await Promise.all([f.controller.open({ lease, target: 'music' }), f.controller.open({ lease, target: 'music' })])
+  assert.equal(f.native.filter(row => row.action === 'open').length, 1)
+  assert.equal(f.native.find(row => row.action === 'open').application.subject, 'school-synthetic-user')
+  assert.equal(results[0].handle, results[1].handle)
+  f.send(async () => response({ ticket: 'a'.repeat(43) }))
+  const row = f.controller.views.get('music')
+  await f.controller.authorize(row, { eventID: 'event', document: 2, challenge: 'c'.repeat(64) })
+  const request = f.requests.at(-1)
+  assert.equal(request[1], 'https://example.test/api/worker/v1/embed/tickets')
+  assert.deepEqual(JSON.parse(request[2].body), { target: 'music', challenge: 'c'.repeat(64) })
+  assert.equal(request[3].issuerServicePath, '/api/worker/v1/embed/tickets')
+  assert.equal(f.native.at(-1).ticket, 'a'.repeat(43))
+  assert.equal(JSON.stringify(results).includes('ticket'), false)
+})
+test('account change during ticket issuance never delivers the old result', async t => {
+  const f = fixture(t), { lease } = await f.controller.state(); await f.controller.open({ lease, target: 'music' }); let release
+  f.send(() => new Promise(resolve => { release = resolve }))
+  const pending = f.controller.authorize(f.controller.views.get('music'), { eventID: 'event', document: 1, challenge: 'c'.repeat(64) })
+  await new Promise(resolve => setImmediate(resolve)); await f.controller.reset(); release(response({ ticket: 'a'.repeat(43) })); await pending
+  assert.equal(f.native.filter(row => row.action === 'reply').length, 0)
+  assert.equal(f.native.filter(row => row.action === 'close').length, 1)
+})
+test('native unsupported is distinct from auth failure; errors preserve server classification', async t => {
+  const f = fixture(t); f.controller.desktop = async () => ({ supported: false }); const { lease } = await f.controller.state()
+  assert.equal((await f.controller.open({ lease, target: 'paper-translation' })).state, 'desktop_required')
+  assert.equal(failure(403, { code: 'insufficient_scope' }), 'authorization_required')
+  assert.equal(failure(403, { code: 'access_denied' }), 'access_denied')
+  assert.equal(failure(503), 'unavailable')
+})
 test('environment must be explicitly configured; insecure flag only permits HTTP', () => {
   assert.equal(configuration({}), null)
   assert.throws(() => configuration({ origin: 'http://example.test', profileID: 'x' }))
   assert.throws(() => configuration({ origin: 'ftp://example.test', profileID: 'x', allowInsecureDevelopment: true }))
   assert.equal(configuration({ origin: 'http://example.test', profileID: 'x', allowInsecureDevelopment: true }).origin, 'http://example.test')
+})
+
+test('directory is coalesced, memory-only, and errors do not masquerade as empty success', async t => {
+  const f = fixture(t), { lease } = await f.controller.state()
+  await Promise.all([f.controller.catalog({ lease }), f.controller.catalog({ lease })])
+  assert.equal(f.requests.length, 1)
+  assert.equal(f.requests[0][2].cache, 'no-store')
+  f.catalogSend(async () => new Response('{}', { status: 503 })); f.time(15000)
+  const failed = await f.controller.catalog({ lease, refresh: true })
+  assert.equal(failed.state, 'unavailable'); assert.equal(failed.applications.length, 3)
+  f.catalogSend(async () => new Response('broken error body', { status: 403 })); f.time(30000)
+  assert.deepEqual(await f.controller.catalog({ lease, refresh: true }), { state: 'access_denied', applications: [] })
+  const count = f.requests.length; f.time(120000); await f.controller.catalog({ lease })
+  assert.equal(f.requests.length, count, '403 must not be automatically polled again')
+})
+
+test('a late directory response cannot reintroduce the previous account entries', async t => {
+  const f = fixture(t), { lease } = await f.controller.state(); let release
+  f.catalogSend(() => new Promise(resolve => { release = resolve }))
+  const pending = f.controller.catalog({ lease }); await new Promise(resolve => setImmediate(resolve))
+  f.account('another-user'); await f.controller.reset(); release(response({ studios: [studio()] }))
+  assert.deepEqual(await pending, { state: 'not_connected', applications: [] })
+  assert.deepEqual(f.controller.studios, [])
+})
+
+test('removing an entry during UserInfo lookup prevents opening the revoked page', async t => {
+  const f = fixture(t), { lease } = await f.controller.state(); let release
+  f.controller.accounts.accountUserInfo = () => new Promise(resolve => { release = resolve })
+  const pending = f.controller.open({ lease, target: 'diagram-lab' }); await new Promise(resolve => setImmediate(resolve))
+  f.catalogSend(async () => response({ studios: [] })); f.time(15000); await f.controller.catalog({ lease, refresh: true })
+  release({ accountID: 'synthetic-user', subject: 'synthetic-user', preferredUsername: 'school-synthetic-user' })
+  assert.equal((await pending).state, 'disabled')
+  assert.equal(f.native.filter(row => row.action === 'open').length, 0)
 })

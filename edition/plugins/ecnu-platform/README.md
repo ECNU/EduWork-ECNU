@@ -1,27 +1,45 @@
-# ChatECNU 平台公告
+# ChatECNU 平台入口
 
 [English](README_EN.md)
 
-显示当前学校账号可见、仍在有效期内的 ChatECNU 公告。没有公告时不占空间；关闭记录按账号和公告版本保存，更新后的公告可以重新显示。公告按纯文本呈现，不执行 HTML。
+为 EduWork 学校版提供有效期内的公告，以及复用 ChatECNU 网页的 Studio 工作台。工作台从右侧新标签页打开，复用右侧栏的拉宽、最大化和标签关闭；表单、任务和预览由网页提供。
+
+公告过期后自动隐藏。关闭记录按账号和公告版本保存，更新后的公告可以重新显示。没有公告时不占用界面空间。
 
 ## 启用
 
-这是可选源码插件，装配 ID 为 `ecnu-platform`，包名为 `@chatecnu-work/dsh-ecnu-platform`，尚未默认装配。
+此插件为可选源码组件，尚不默认装配。需要学校 OIDC 插件提供 Host 专用的 `accountAuthorization` / `accountUserInfo` / `authorizedFetch`，以及桌面 `desktopServices.embedded`。公告条另需布局的 `main.top` 插槽；DSH 0.2.2-rc.3 未提供该槽，本地验证使用显式布局适配，不代表官方 SDK 已交付。
+
+装配 ID 为 `ecnu-platform`，包名为 `@chatecnu-work/dsh-ecnu-platform`。组织和环境由配置指定，例如：
 
 ```json
 {
   "profileID": "school",
   "origin": "https://chat.example.edu",
-  "announcements": true
+  "announcements": true,
+  "applications": true,
+  "downloadOrigins": []
 }
 ```
 
-环境及学校登录由发行配置提供；未配置时不连接。生产要求 HTTPS，HTTP 仅在明确设置 `allowInsecureDevelopment: true` 时用于开发。复用学校 OIDC 的 Host-only `accountIdentity` 与 `authorizedFetch`，以当前学校登录读取固定公告路径及既有 `worker.bootstrap.read` 权限，不增加授权界面或 Agent 工具。
+未配置 `origin` / `profileID` 时不连接服务。`applications: false` 可只启用公告。旧配置的空数组仍表示关闭工作台；旧非空数组仅视为开启，不再按其中的业务 ID 筛选。生产使用 HTTPS；本地测试 HTTP 必须显式设置 `allowInsecureDevelopment: true`。只有需要跨域下载时才配置确切的 HTTPS `downloadOrigins`。
 
-公告条需要布局的 `main.top` 插槽，DSH 0.2.2-rc.3 尚未提供；本插件在缺少插槽时不挂载公告。正式装配需先提供通用挂载点，不能把本地布局实验当作已发布 SDK。本 PR 不包含布局补丁。
+公告使用已有 `worker.bootstrap.read`。Studio 目录使用当前学校登录查询 `GET /api/worker/v1/embed/studios`，不新增查询专用 scope。入口及可见性完全以服务端返回为准，客户端不按 `required_scopes` 再筛选、不内置业务 ID 或标题，也不展示缺权限的 Studio 占位入口。真实票据权限由服务端检查；需要调整学校 OAuth 授权时仍走原有学校登录。
 
-## 行为与验证
+目录中的名称、纯文本说明、相对入口及返回顺序均来自服务端；图标使用统一 Studio 图标。新增业务 ID 只要符合 `chatecnu.embed.v1` 及官方同源内嵌路径即可使用，无需客户端维护业务名单。登录、账号变化、回前台时刷新；成功结果完整替换，撤下的入口及其页面一并移除。响应只保存在当前账号的内存中，临时失败保留上次结果，401/403 清空，403 停止自动重试，退出/换账号立即清空。
 
-读取按账号隔离并合并并发请求；使用服务端时间判断有效期，客户端持续隐藏过期公告。成功空响应清空旧公告，暂时失败仅保留当前账号仍有效的内存快照；退出和换号清空。关闭只保存本地偏好，不写云端。
+## 行为边界
 
-使用锁定 RC3 依赖运行 `node --test test/*.test.mjs`；以准备好的 `tsdown` 编译客户端。`test/check-browser.mjs` 接受 `EDUWORK_TEST_RUNTIME`、`EDUWORK_UI_TEST_DEPS`、`EDUWORK_TEST_OUTPUT`，以独立无头浏览器验证公告交互。测试使用合成材料，实际服务及最终桌面发行需分别验收。
+- 仅本机所有者 UI 可以使用工作台桥，不向 Agent 或远程协作用户提供操作工具。
+- OAuth 凭据留在 Host / 安全存储中。网页仅接收绑定目标和挑战的一次性票据；页面就绪账号须与已验证的学校账号一致。
+- 页面 `userid` 与 UserInfo 的 `preferred_username` 核对；读取 UserInfo 时先验证其 `sub` 与当前登录主体一致，并防止退出或换账号后的迟到结果被采用。OIDC `sub` 可以是 pairwise 标识，不能直接当作学工号。
+- 工作台使用独立临时 Cookie / 存储，与普通浏览器和 Agent 浏览器隔离。收起侧栏、切换标签或聊天保留页面；关闭同一工作台的最后一个标签、退出账号或切换账号会清理。
+- 打开时自动连接，短暂连接失败自动重试一次；仍失败才提供重试。缺少授权或账号不可用不会自动重试。网页内部的连接控制由网页提供，客户端不修改远程 DOM。
+- 关闭工作台不会取消已经提交的云端任务。没有另外实现本地任务库，也不声称与 Agent 音乐工具共享历史。
+- 页面下载使用桌面标准保存流程；外部网页链接交给系统浏览器。不会提供任意 URL、脚本执行或读取本地文件的网页接口。
+
+## 开发验证
+
+使用锁定的 DSH 0.2.2-rc.3 依赖运行 `node --test test/*.test.mjs`，使用项目准备的编译器运行 `tsdown`。界面检查入口为 `test/check-browser.mjs`，通过 `EDUWORK_TEST_RUNTIME`、`EDUWORK_UI_TEST_DEPS` 和 `EDUWORK_TEST_OUTPUT` 指定依赖及独立产物目录。测试使用合成材料。
+
+实际环境仍须验收学校重新登录、票据消费、PDF / 音频上传预览下载、页面到期续期和注销。源码、合成测试通过、实际服务联调、发布桌面版本是不同状态。

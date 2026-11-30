@@ -9,6 +9,9 @@ $env:DSH_OIDC_PACKAGE_ROOT=Join-Path $env:EDUWORK_TEST_RUNTIME 'node_modules/@ed
 $env:ECNU_ACCOUNT_PACKAGE_ROOT=Join-Path $env:EDUWORK_TEST_RUNTIME 'node_modules/@chatecnu-work/dsh-ecnu-account-resources'
 Push-Location $EditionRoot
 try {
+    Push-Location edition/adapters/ui
+    try { npm ci --ignore-scripts --no-audit --no-fund } finally { Pop-Location }
+    node edition/adapters/ui/build.mjs --runtime $env:EDUWORK_TEST_RUNTIME --check
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-feedback/test/*.test.mjs
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-cloud/test/*.test.mjs
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-aiconsole/test/*.test.mjs

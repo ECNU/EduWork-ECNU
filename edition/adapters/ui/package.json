@@ -1,0 +1,6 @@
+{
+  "name": "ecnu-ui-adapter-build",
+  "private": true,
+  "type": "module",
+  "dependencies": { "esbuild": "0.28.1", "clsx": "2.1.1" }
+}

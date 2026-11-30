@@ -93,6 +93,20 @@
       "id": "ecnu-calendar",
       "name": "@chatecnu-work/dsh-ecnu-calendar",
       "config": {}
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-ui-layout",
+      "id": "ecnu-ui-layout",
+      "name": "@chatecnu-work/dsh-ecnu-ui-layout",
+      "config": {}
+    },
+    {
+      "root": "edition",
+      "source": "edition/plugins/ecnu-ui-workspace",
+      "id": "ecnu-ui-workspace",
+      "name": "@chatecnu-work/dsh-ecnu-ui-workspace",
+      "config": {}
     }
   ],
   "skills": [
@@ -255,11 +269,21 @@
           "name": "@deepseek-ai/dsh-browser-use"
         }
       ]
+    },
+    {
+      "id": "ui-layout",
+      "disabled": true
+    },
+    {
+      "id": "ui-workspace",
+      "disabled": true
     }
   ],
   "retiredPluginIds": [
     "eduwork-browser",
     "eduwork-search",
-    "eduwork-browser-use"
+    "eduwork-browser-use",
+    "ui-layout",
+    "ui-workspace"
   ]
 }

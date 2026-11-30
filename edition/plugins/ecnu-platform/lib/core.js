@@ -203,7 +203,13 @@ export class PlatformController {
       if (state !== 'available') row.state = state
       await this.desktop({ action: 'reply', handle: row.handle, document: event.document, challenge: event.challenge,
         ...(state === 'available' ? { ticket: body.ticket } : { message: hints[state] ?? hints.unavailable }) })
-    } catch { if (this.current(row.account)) { row.state = 'unavailable'; await this.desktop({ action: 'reply', handle: row.handle, document: event.document, challenge: event.challenge, message: hints.unavailable }).catch(() => {}) } }
+    } catch {
+      // A failed request can finish after a new document has authenticated or
+      // the original view was closed. It must not hide or reply to that view.
+      if (!this.current(row.account) || this.views.get(row.target) !== row || row.attempt !== event.eventID) return
+      row.state = 'unavailable'
+      await this.desktop({ action: 'reply', handle: row.handle, document: event.document, challenge: event.challenge, message: hints.unavailable }).catch(() => {})
+    }
   }
   startPump() {
     if (this.timer || this.pumping || this.closed) return

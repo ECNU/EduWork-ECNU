@@ -86,6 +86,53 @@ test('account change during ticket issuance never delivers the old result', asyn
   assert.equal(f.native.filter(row => row.action === 'reply').length, 0)
   assert.equal(f.native.filter(row => row.action === 'close').length, 1)
 })
+test('late authorization failures cannot hide a newer authenticated document', async t => {
+  for (const failure of ['network', 'invalid-json']) await t.test(failure, async t => {
+    const f = fixture(t), { lease } = await f.controller.state(); await f.controller.open({ lease, target: 'music' })
+    let reject, resolve
+    f.send(() => new Promise((success, failure) => { resolve = success; reject = failure }))
+    const row = f.controller.views.get('music')
+    const previous = f.controller.authorize(row, { eventID: 'previous', document: 1, challenge: 'a'.repeat(64) })
+    await new Promise(resolve => setImmediate(resolve))
+    f.send(async () => response({ ticket: 't'.repeat(43) }))
+    await f.controller.authorize(row, { eventID: 'current', document: 2, challenge: 'b'.repeat(64) })
+    f.events.push({ type: 'ready', document: 2 }); await f.controller.pump()
+    assert.equal(row.state, 'ready')
+    if (failure === 'network') reject(Error('Previous request failed'))
+    else resolve(new Response('not JSON'))
+    await previous
+    assert.equal(row.state, 'ready')
+    assert.deepEqual(f.native.filter(row => row.action === 'reply').map(row => row.document), [2])
+    assert.equal((await f.controller.layout({ lease, handle: row.handle, bounds: { x: 0, y: 0, width: 640, height: 480 }, visible: true, revision: 1 })).state, 'available')
+    assert.equal(f.native.at(-1).visible, true)
+  })
+})
+
+test('late authorization failure cannot reply after its view was replaced', async t => {
+  const f = fixture(t), { lease } = await f.controller.state(); await f.controller.open({ lease, target: 'music' })
+  let reject
+  f.send(() => new Promise((_resolve, failure) => { reject = failure }))
+  const original = f.controller.views.get('music')
+  const pending = f.controller.authorize(original, { eventID: 'previous-view', document: 1, challenge: 'a'.repeat(64) })
+  await new Promise(resolve => setImmediate(resolve))
+  await f.controller.close({ lease, handle: original.handle }); await f.controller.open({ lease, target: 'music' })
+  const replacement = f.controller.views.get('music')
+  assert.notEqual(replacement, original)
+  reject(Error('Closed view request failed')); await pending
+  assert.equal(replacement.state, 'connecting')
+  assert.equal(f.native.filter(row => row.action === 'reply').length, 0)
+})
+
+test('current authorization failure still reports an unavailable view', async t => {
+  const f = fixture(t), { lease } = await f.controller.state(); await f.controller.open({ lease, target: 'music' })
+  f.send(async () => { throw Error('Current request failed') })
+  const row = f.controller.views.get('music')
+  await f.controller.authorize(row, { eventID: 'current', document: 1, challenge: 'a'.repeat(64) })
+  assert.equal(row.state, 'unavailable')
+  assert.equal(f.native.at(-1).action, 'reply')
+  assert.equal(typeof f.native.at(-1).message, 'string')
+})
+
 test('native unsupported is distinct from auth failure; errors preserve server classification', async t => {
   const f = fixture(t); f.controller.desktop = async () => ({ supported: false }); const { lease } = await f.controller.state()
   assert.equal((await f.controller.open({ lease, target: 'paper-translation' })).state, 'desktop_required')

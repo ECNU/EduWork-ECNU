@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.14",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-18T00:55:30.014Z",
-  "fileSetSHA256": "33b79e080fbb6e6efe3faf4824bb1c5e95e68741e0320c06a51023e1518493a8",
+  "createdAt": "2026-11-30T07:33:22.796Z",
+  "fileSetSHA256": "6b06bd25c9ac4d1665188081508c357ccbaf025d5ed1366e333600d51b55cac0",
   "files": [
     {
       "path": ".gitattributes",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "0c5fbbbbaca75f10b092a1225b5bfe56d4baec148b1d30138f91ab47d766bc99"
+      "sha256": "2831d33e42e9397a7e2f2a9c231e4b1a41c378d934aaed3ef335e6a5fe012ec9"
     },
     {
       "path": "docs/BUILD.md",
@@ -125,7 +125,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "d15141cabd75c951889448402f392524fd8f6e8d22d9b399d638a244142e19d6"
+      "sha256": "9c2cce8dfec01642ae23221ec1601a6bdb851ba1abc17a0e25677804896dd6d8"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "edition/release/website-pointers.mjs",
-      "sha256": "762ce7ee8509c51023baa9341b14cdb782753afcedf12c9144852b0a1fdd9f35"
+      "sha256": "585db2f530c5892e7471920674d4d3397c8c3301b230331db98acddfbc8a5ec1"
     },
     {
       "path": "edition/release/windows-signing/artifact-zip.mjs",
@@ -1401,7 +1401,7 @@
     },
     {
       "path": "edition/test/website-pointers.test.mjs",
-      "sha256": "18444d9827847592cd1a0a35fcba2fc2683a63d4379bcb5a08cb10e46266f41c"
+      "sha256": "a8e8dcf3ef6baaef9370bb44e8796b6689d8f0ad237e9d7145bc4134648bf50e"
     },
     {
       "path": "edition/test/windows-signing-artifact.test.mjs",

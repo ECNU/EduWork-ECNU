@@ -153,6 +153,16 @@
         "announcements": true,
         "applications": true
       }
+    },
+    {
+      "root": "edition",
+      "source": "edition/adapters/browser/overlay",
+      "id": "ecnu-browser",
+      "name": "@eduwork/dsh-browser-upstream",
+      "config": {
+        "headless": true,
+        "toolCallTimeoutMs": 120000
+      }
     }
   ],
   "skills": [
@@ -307,14 +317,6 @@
     },
     {
       "insert": [
-        {
-          "id": "ecnu-browser",
-          "name": "@eduwork/dsh-browser-upstream",
-          "config": {
-            "headless": true,
-            "toolCallTimeoutMs": 120000
-          }
-        },
         {
           "id": "ecnu-browser-use",
           "name": "@deepseek-ai/dsh-browser-use"

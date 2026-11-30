@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "inputs": {
+    "package.json": "1cec8fb43a55d47c8f763cc83bd3fee0f57b00f47535252dd2aef1ccacfd617b",
+    "lib/sidebar-client.js": "e69218dc86baab3e46db1220e4cdaefa438f209c3506d6c978f8c772810ab945",
+    "src/client.ts": "7797f58873b01810a62ea8edbdd74bda2b2f6629a5e7bd91ea3bc121d05c04ec"
+  }
+}

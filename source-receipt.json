@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T12:54:16.694Z",
-  "fileSetSHA256": "7f9e2a2570ceac1ad2ce1a3e62823340077595ff5c4e94dda023b7c443e01bc2",
+  "createdAt": "2026-11-30T14:03:16.668Z",
+  "fileSetSHA256": "07485b274d527aeca15ad5accc6e2b452099851db9edd46c00060d1540abb2f9",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "bfe16c1067d0f9efcfe5726a40231d3c93a054a4a15c2b6ab1c937b489ed5199"
+      "sha256": "70d4fe98ea42aec50e84d76783e734e6529d4455095fa75d48fa196be5d08e8d"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -268,6 +268,30 @@
       "sha256": "d35b1a49878ca364add4e647dbc0d09496fa67a3f6e10fc0c61aa44a38d67e2b"
     },
     {
+      "path": "edition/adapters/browser/build.mjs",
+      "sha256": "f8ae6ed6c8f2461317afb46518c34198a5c6dfd6bd0c40df8332a79dc9fb55cc"
+    },
+    {
+      "path": "edition/adapters/browser/overlay/lib/sidebar-client.js",
+      "sha256": "3cb2f579b0b22a237eed4c3379924fd76a1a2f0805307c7ececbcd7a989e00c3"
+    },
+    {
+      "path": "edition/adapters/browser/overlay/package.json",
+      "sha256": "1cec8fb43a55d47c8f763cc83bd3fee0f57b00f47535252dd2aef1ccacfd617b"
+    },
+    {
+      "path": "edition/adapters/browser/README_EN.md",
+      "sha256": "920e2d3b1e6a3b3f31ef0b4ec0c959965d325ae32502fdd5cbb1cf4c69dfb0d7"
+    },
+    {
+      "path": "edition/adapters/browser/README.md",
+      "sha256": "1b511b83ab15e09ffa2689ec8ea3c1f700a11b960a320933bbf1460674d5a1b4"
+    },
+    {
+      "path": "edition/adapters/browser/upstream-lock.json",
+      "sha256": "4df56241752d4245a4244673bd349aec4e5564cd7a810adaaa3fd324d9e0b25c"
+    },
+    {
       "path": "edition/adapters/ui/build.mjs",
       "sha256": "7a0d475e1451e3543df44a14270d64167838318836bdc7875b65a7a4bd0fc4fd"
     },
@@ -409,7 +433,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "acf51ac1b480db41ce3b38ef96c0e4903974ab4ad54ebfe716d06c48a31f0a84"
+      "sha256": "966ea339ab5e34cd24d4ee09e308d18279f5ec55932cdfb6f2723abb0d642966"
     },
     {
       "path": "edition/macos-signing.json",
@@ -1677,7 +1701,7 @@
     },
     {
       "path": "edition/release/collect-candidate-failure.mjs",
-      "sha256": "03828e795806be0105f8b7e4e4a339ecfee41f04bfc0a81e8607e1e4a92d6e54"
+      "sha256": "322b2e9b4d596d04b77edc26e43a084e4720126b66d24c68a7ef33820e1250f1"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -1868,8 +1892,16 @@
       "sha256": "fe5079eb6cf3712b2ae4bc9c4c9d891ddd148251d5877b4b0895443aa02f19fc"
     },
     {
+      "path": "edition/test/accept-browser-desktop.mjs",
+      "sha256": "463ad12f01bac870c1750f9723334207b765b99617b1abef2eab15306200e548"
+    },
+    {
       "path": "edition/test/browser-composition.test.mjs",
       "sha256": "bbddca9c401feda0e4c90bb9488bc9c6fca05f4dfd534cb61aa162849b8c57d1"
+    },
+    {
+      "path": "edition/test/browser-settings-adapter.test.mjs",
+      "sha256": "eacfa9eb5535a60e56190a7a2134274d53459db7681e21f3b262280c68e20872"
     },
     {
       "path": "edition/test/build-pinned-product.mjs",
@@ -1937,7 +1969,7 @@
     },
     {
       "path": "edition/test/test-desktop-candidate.ps1",
-      "sha256": "ce760f6a4328e7952091cbec3bfdd47216f655a5332ab34027d59e754e3b43c0"
+      "sha256": "93f9c1b35990a37857a933ca2c57207ff0f7994dbee18310d7e2d2927a3dcd92"
     },
     {
       "path": "edition/test/typert-contract.test.mjs",

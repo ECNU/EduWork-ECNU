@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.14",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T08:46:36.915Z",
-  "fileSetSHA256": "75bae6d7bf8b34fe62c94d4ff5f20714fe3ff17010302477cab2811a18ea6d79",
+  "createdAt": "2026-11-30T08:52:08.829Z",
+  "fileSetSHA256": "a0ffd232a9c92f0fb5c59272694078784e6a27d3e6e6b4f160a8b78b403c500b",
   "files": [
     {
       "path": ".gitattributes",
@@ -881,7 +881,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/package.json",
-      "sha256": "f6d4a161747e8f99be5dc0a3cfbee2df2ec726ff8cdc79f0572945ebbd6870a3"
+      "sha256": "b91feb02d0d40f7a6eceb763351f86b3ff105734050cc6991a3fd957639e6641"
     },
     {
       "path": "edition/plugins/ecnu-feedback/README_EN.md",

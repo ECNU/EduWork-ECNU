@@ -1,0 +1,36 @@
+{
+  "name": "@chatecnu-work/dsh-ecnu-ui-layout",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-shortcuts"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0"
+  },
+  "license": "MulanPSL-2.0 AND MIT",
+  "files": [
+    "lib",
+    "NOTICE",
+    "README.md",
+    "README_EN.md",
+    "LICENSE",
+    "LICENSE-DSH"
+  ]
+}

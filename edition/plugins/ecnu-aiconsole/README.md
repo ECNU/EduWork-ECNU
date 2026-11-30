@@ -24,7 +24,7 @@
 
 仅开发联调可以显式设置 `allowInsecureDevelopment: true` 使用 HTTP API；对应学校 profile 也必须配置同一测试环境并允许 HTTP。不启用此选项时只接受 HTTPS，不复用其他环境的登录凭据。
 
-配套 [账户查询 Skill](../../skills/ecnu-aiconsole/SKILL.md) 提供数据解释和操作引导。当前源码不修改学校默认发行配置；插件和 Skill 需一起显式装配。运行基线为 DSH 0.2.2-rc.3。
+配套 [账户查询 Skill](../../skills/ecnu-aiconsole/SKILL.md) 提供数据解释和操作引导。学校发行包已包含插件与 Skill，插件默认关闭，Skill 在新配置中默认关闭，旧配置保留已有技能设置；完成服务配置后，在原生插件与技能设置分别启用。运行基线为 DSH 0.2.2-rc.3。
 
 ## 宿主复用与验证
 

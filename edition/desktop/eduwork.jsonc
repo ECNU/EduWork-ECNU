@@ -57,7 +57,7 @@
       // [eduwork] 默认启用的 Skill 名称数组；个人设置优先。
       "enabled": [],
       // [eduwork] 发行版默认禁用的 Skill 名称数组。
-      "defaultDisabled": []
+      "defaultDisabled": ["ecnu-aiconsole"]
     },
     "eduwork-activity-insights-native": {
       // [eduwork] 个人概览缓存时间，10000–600000 毫秒。

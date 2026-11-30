@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.14",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T08:32:11.715Z",
-  "fileSetSHA256": "e49b6f52442a4db635254fbfc98eeb896fbd98dec77a07fc0e212f39672f2a13",
+  "createdAt": "2026-11-30T08:32:55.923Z",
+  "fileSetSHA256": "2aa79e4ef3dd050446363d8aeb34902292ef3bc31cf156f005c6d6dfb015490e",
   "files": [
     {
       "path": ".gitattributes",
@@ -925,23 +925,27 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/client.js",
-      "sha256": "ba321ffbe131bb094cf90e52a66778b39f2aebaf52acd9858056d01463ee9a5c"
+      "sha256": "f22d7158aa4a3f3b982bcc8307eb1669d1253babe9b819385b9e8abe4c0e41fa"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/client.js.map",
-      "sha256": "235795bf7bdecf81e145ab379d0e99934584b49bf4042c669488c363a9e8dd51"
+      "sha256": "7912fbcaf12f097521ddab44e9041be51cd15a014ebacc1b9173d9fb20a3f97e"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/core.js",
-      "sha256": "4cb71453f68fe820b558b8459e877316711b7f088a84eff61105b78842baf1c0"
+      "sha256": "9097c7043580038597cf8efea5480661e00390d8b12697fceb3bae6f76d3a5bb"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/index.js",
-      "sha256": "cd8548c1fc935517acbfd2fcaa85cc3351ec99de2b3ce145008709eb47e4330e"
+      "sha256": "8a0c8e26be05683697ce61d4eec952da8366a6d8435690492c00a30bdbfc2840"
+    },
+    {
+      "path": "edition/plugins/ecnu-platform/lib/studio-catalog.js",
+      "sha256": "cc0995e6b12bcb998b10b34122a627c7e628e8ea57c3efc1d4e1cd395bf1537c"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/typert-schemas.js",
-      "sha256": "f21f2ce320e221a3fb00299d3a39b1bfbf902f04b86d2dffbe68f1fb18a305cf"
+      "sha256": "d82afd24adb9e10ce1e67439082da07518e0615c296ad7ee2dcbc820601f0be6"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/typert.host.js",
@@ -957,39 +961,51 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/package.json",
-      "sha256": "e8a19ec551d832353228ad1afaac6f7825025295033c113c71074ec42e6676fa"
+      "sha256": "60f493160f6ece610ef43cc4d58d1bc68a1be67953a4858423b6b8d42395b80b"
     },
     {
       "path": "edition/plugins/ecnu-platform/README_EN.md",
-      "sha256": "2734edb352cff878f5de11eed5830812c51daa03aa7c2e184b0602b4963aeccb"
+      "sha256": "efb1d4248ebb0727844be3b589107c9137894667081de88a35d3b9c1beb6d3bb"
     },
     {
       "path": "edition/plugins/ecnu-platform/README.md",
-      "sha256": "1dde3c26a4014f8236d08bcf91bd37eb1b169e22a4e3d68bb8cbc50da31548fb"
+      "sha256": "8064c39a9a4e6b0fc0fb74e0944633c2764dfe12b08b3edab171c8d9387beb11"
     },
     {
       "path": "edition/plugins/ecnu-platform/src/client.tsx",
-      "sha256": "eacea6be3f471c7767586d4f23e6233d2bac90408fb45e0e62f9e719d1f8aa61"
+      "sha256": "0ee90c0bac1470c807b0abf26337804436f9943051c1bc310b29fff0fd8b5cbb"
     },
     {
       "path": "edition/plugins/ecnu-platform/src/styles.ts",
-      "sha256": "51709f48f04c60db9c12b04591db27d44840a0aecdc1d44fd474b9dfb8c65776"
+      "sha256": "bb5cb725deeb9ccd200cdc2bce05917914493249ac391596b93e3e598bef9a5c"
+    },
+    {
+      "path": "edition/plugins/ecnu-platform/src/workbench-bridge.mjs",
+      "sha256": "65f4f5cd3c7fda052ac46e13f2384ad583897eb6712ffcea6d913835d21b6850"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/browser-fixture.tsx",
-      "sha256": "0ce16239c0cfcba1fc2504f647043f46734ad9b830d0e69569eb28d268c8c736"
+      "sha256": "c190dd3bb5a021d2b5b4122509f8373b94b5a4cc0897435cfd21ef08709f954b"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/check-browser.mjs",
-      "sha256": "c195d1cb05a998196fad274624f3484af0156c1fdc3eae79ab58c086e54ff611"
+      "sha256": "25164a4c116af811bdae1649d846d33546a1b3cfc0b5c285b98928d18a121508"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/core.test.mjs",
-      "sha256": "b5ac8b610152dd4d37fa25047a8ee0a1ea505b845beea878790b5e6e84a85a9c"
+      "sha256": "52b21f019ab2a4a2782b4b3cbdb529d0d23f4e34aece015084a4045fa7799363"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/host.test.mjs",
-      "sha256": "0ffcfa9efb4fe0027733924df8be83b2b29fdc21a8b2e70483288c081c0de8e6"
+      "sha256": "b79c2dcd6d14bea355682f6d624c2186b46cdc0746ee886c281b0aa84b04f2ef"
+    },
+    {
+      "path": "edition/plugins/ecnu-platform/test/studio-catalog.test.mjs",
+      "sha256": "e7a14404b1b5ec1dc8eba36d7248a648835e907ea662cf34eec1c605be76b629"
+    },
+    {
+      "path": "edition/plugins/ecnu-platform/test/workbench-bridge.test.mjs",
+      "sha256": "caddd142ffe9dd1afb563c3a1fa649b71e27cd268e2aa0b7c13e76b9a38bc2eb"
     },
     {
       "path": "edition/plugins/ecnu-platform/tsdown.config.ts",

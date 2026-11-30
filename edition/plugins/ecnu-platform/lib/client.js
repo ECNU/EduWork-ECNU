@@ -5223,16 +5223,50 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			create: () => schema
 		});
 		const lease = string().uuid();
-		const inputs = { platformAnnouncements: object({
-			lease,
-			refresh: boolean().optional()
-		}).strict() };
+		const handle = string().uuid();
+		const target = string().regex(/^[a-z][a-z0-9-]{0,63}$/u);
+		const inputs = {
+			platformStudios: object({
+				lease,
+				refresh: boolean().optional()
+			}).strict(),
+			platformAnnouncements: object({
+				lease,
+				refresh: boolean().optional()
+			}).strict(),
+			platformOpen: object({
+				lease,
+				target
+			}).strict(),
+			platformClose: object({
+				lease,
+				handle
+			}).strict(),
+			platformLayout: object({
+				lease,
+				handle,
+				revision: number().int().nonnegative(),
+				visible: boolean(),
+				bounds: object({
+					x: number().finite(),
+					y: number().finite(),
+					width: number().finite(),
+					height: number().finite()
+				}).strict()
+			}).strict()
+		};
 		const result = codec("Result", object({
 			state: string().max(64),
 			supported: boolean().optional(),
 			lease: lease.optional(),
+			handle: handle.optional(),
 			scope: string().length(64).optional(),
 			desktop: boolean().optional(),
+			applications: array(object({
+				target,
+				title: string().min(1).max(200),
+				description: string().max(2e3)
+			}).strict()).max(100).optional(),
 			rows: array(object({
 				id: number().int().positive(),
 				content: string().max(2e4),
@@ -5272,12 +5306,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 .ecnu-announcement>svg{color:#aa7e29;flex:none;margin-top:2px}.ecnu-announcement-content{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 .ecnu-announcement-close,.ecnu-announcement-more,.ecnu-announcement-collapse{border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;flex:none}
 .ecnu-announcement-close{padding:3px;display:flex;border-radius:4px}.ecnu-announcement-close:hover{background:var(--dsw-alias-interaction-bg-hover,rgba(0,0,0,.05))}.ecnu-announcement-more{padding:2px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.ecnu-announcement-collapse{float:right;padding:3px 8px}
+.ecnu-workbench{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
+ .ecnu-workbench-tab{position:relative;display:flex;width:100%;height:100%;min-height:0;min-width:0;overflow:hidden}
+.ecnu-workbench-surface{flex:1;min-height:0;position:relative}.ecnu-workbench-state{display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
+.ecnu-workbench-state p{max-width:440px;line-height:1.7}.ecnu-workbench-transfer{position:absolute;inset:0;display:grid;place-items:center;background:var(--dsw-alias-bg-base)}
 `;
 		//#endregion
+		//#region src/workbench-bridge.mjs
+		function createWorkbenchBridge(api, hasTabs) {
+			let owner = null, revision = Date.now() * 1e3, disposed = false;
+			const listeners = /* @__PURE__ */ new Set(), handles = /* @__PURE__ */ new Map(), generations = /* @__PURE__ */ new Map();
+			const notify = () => {
+				for (const listener of listeners) listener();
+			};
+			const hide = (token) => {
+				const row = handles.get(token?.target);
+				if (row) api("platformLayout", {
+					...row,
+					visible: false,
+					bounds: {
+						x: 0,
+						y: 0,
+						width: 0,
+						height: 0
+					},
+					revision: ++revision
+				}).catch(() => {});
+			};
+			const close = (target) => {
+				generations.set(target, (generations.get(target) ?? 0) + 1);
+				const row = handles.get(target);
+				handles.delete(target);
+				if (owner?.target === target) {
+					owner = null;
+					notify();
+				}
+				if (row) api("platformClose", row).catch(() => {});
+			};
+			return {
+				subscribe(fn) {
+					listeners.add(fn);
+					return () => listeners.delete(fn);
+				},
+				getSnapshot: () => owner,
+				claim(token) {
+					if (disposed || owner === token) return;
+					hide(owner);
+					owner = token;
+					notify();
+				},
+				release(token) {
+					if (owner !== token) return;
+					hide(token);
+					owner = null;
+					notify();
+				},
+				drop: close,
+				reconcile(targets) {
+					for (const target of targets) if (!hasTabs(target)) close(target);
+				},
+				async call(token, method, input) {
+					if (disposed) return { state: "closed" };
+					if (method === "platformLayout") {
+						if (owner !== token) return { state: "stale" };
+						return api(method, {
+							...input,
+							revision: ++revision
+						});
+					}
+					const generation = generations.get(token.target) ?? 0;
+					const result = await api(method, input);
+					if (method === "platformOpen" && result.handle) {
+						if (disposed || generation !== (generations.get(token.target) ?? 0) || !hasTabs(token.target)) {
+							if (disposed || !hasTabs(token.target)) await api("platformClose", {
+								lease: input.lease,
+								handle: result.handle
+							}).catch(() => {});
+							return { state: "closed" };
+						}
+						handles.set(token.target, {
+							lease: input.lease,
+							handle: result.handle
+						});
+					}
+					return result;
+				},
+				dispose() {
+					disposed = true;
+					for (const target of handles.keys()) close(target);
+					listeners.clear();
+				}
+			};
+		}
+		//#endregion
 		//#region src/client.tsx
+		function AppIcon({ size = 16 }) {
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("svg", {
+				width: size,
+				height: size,
+				viewBox: "0 0 24 24",
+				fill: "none",
+				stroke: "currentColor",
+				strokeWidth: "1.6",
+				strokeLinecap: "round",
+				strokeLinejoin: "round",
+				"aria-hidden": "true",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+						x: "3",
+						y: "3",
+						width: "7",
+						height: "7",
+						rx: "1.5"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+						x: "14",
+						y: "3",
+						width: "7",
+						height: "7",
+						rx: "1.5"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+						x: "3",
+						y: "14",
+						width: "7",
+						height: "7",
+						rx: "1.5"
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("rect", {
+						x: "14",
+						y: "14",
+						width: "7",
+						height: "7",
+						rx: "1.5"
+					})
+				]
+			});
+		}
 		const empty = {
 			state: "loading",
 			rows: [],
+			applications: [],
 			received: 0
 		};
 		function createPlatformStore(api, environment = window) {
@@ -5306,7 +5475,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 							...account
 						});
 						const same = () => !disposed && current === generation && state.lease === account.lease;
-						await Promise.all([api("platformAnnouncements", {
+						await Promise.all([api("platformStudios", {
+							lease: account.lease,
+							refresh: force
+						}).then((catalog) => {
+							if (same()) publish({
+								...state,
+								applications: catalog.applications ?? [],
+								catalogState: catalog.state
+							});
+						}).catch(() => {
+							if (same()) publish({
+								...state,
+								catalogState: "unavailable"
+							});
+						}), api("platformAnnouncements", {
 							lease: account.lease,
 							refresh: force
 						}).then((notices) => {
@@ -5343,6 +5526,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					pending = null;
 					publish(empty);
 					refresh();
+				},
+				reconcileIdentity() {
+					generation++;
+					pending = null;
+					refresh(true);
 				},
 				dispose() {
 					disposed = true;
@@ -5423,7 +5611,236 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				]
 			});
 		}
-		const inject = ["slots", "remote"];
+		const errors = {
+			loading: "正在连接…",
+			not_connected: "请先从左下角登录学校账号。",
+			authorization_required: "请从左下角学校账号更新授权，再打开工作台。",
+			desktop_required: "请使用支持内嵌工作台的 EduWork 桌面版。",
+			disabled: "此工作台尚未启用。",
+			unavailable: "暂时无法连接工作台，请重试。",
+			closed: "工作台已关闭，可重新打开。",
+			access_denied: "当前账号或客户端不能使用此服务，请联系平台管理员。",
+			handshake_expired: "连接已失效，请重新打开工作台。",
+			invalid_request: "工作台连接参数不被服务端接受。"
+		};
+		function Workbench({ target, store, api, login, visible = true, onClosed }) {
+			const account = (0, react.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+			const studio = account.applications.find((row) => row.target === target), title = studio?.title ?? "Studio";
+			const [result, setResult] = (0, react.useState)({ state: "loading" }), [attempt, retry] = (0, react.useState)(0), [recovering, setRecovering] = (0, react.useState)(false);
+			const recoveries = (0, react.useRef)(0);
+			const surface = (0, react.useRef)(null);
+			(0, react.useEffect)(() => {
+				let cancelled = false;
+				if (!visible || account.state === "loading") return;
+				setResult({ state: "loading" });
+				if (!account.lease) {
+					setResult({ state: "not_connected" });
+					return;
+				}
+				if (!studio) {
+					setResult({ state: account.catalogState === "unavailable" ? "unavailable" : "disabled" });
+					return;
+				}
+				api("platformOpen", {
+					lease: account.lease,
+					target
+				}).then((value) => {
+					if (!cancelled) setResult(value);
+				}).catch(() => {
+					if (!cancelled) setResult({ state: "unavailable" });
+				});
+				return () => {
+					cancelled = true;
+				};
+			}, [
+				target,
+				account.lease,
+				account.state,
+				!!studio,
+				attempt,
+				visible
+			]);
+			(0, react.useEffect)(() => {
+				if (result.state === "closed") {
+					onClosed?.();
+					return;
+				}
+				if (!visible || !["unavailable", "handshake_expired"].includes(result.state) || recoveries.current >= 1) return;
+				recoveries.current++;
+				setRecovering(true);
+				const timer = setTimeout(() => {
+					setRecovering(false);
+					retry((value) => value + 1);
+				}, 1500);
+				return () => {
+					clearTimeout(timer);
+					setRecovering(false);
+				};
+			}, [result.state, visible]);
+			(0, react.useEffect)(() => {
+				recoveries.current = 0;
+			}, [account.lease]);
+			(0, react.useEffect)(() => {
+				const element = surface.current, handle = result.handle, lease = account.lease;
+				if (!element || !handle || !lease || !visible) return;
+				let stopped = false, last = "", pending = false, again = false;
+				const update = async () => {
+					if (stopped) return;
+					if (pending) {
+						again = true;
+						return;
+					}
+					const rect = element.getBoundingClientRect();
+					const bounds = {
+						x: rect.x,
+						y: rect.y,
+						width: rect.width,
+						height: rect.height
+					};
+					const obstruction = document.querySelector("[role=\"dialog\"], [role=\"alertdialog\"], [role=\"menu\"]");
+					const visible = document.visibilityState === "visible" && !obstruction && rect.width > 0 && rect.height > 0;
+					const signature = JSON.stringify({
+						bounds,
+						visible
+					});
+					if (signature === last) return;
+					last = signature;
+					pending = true;
+					try {
+						const value = await api("platformLayout", {
+							lease,
+							handle,
+							bounds,
+							visible
+						});
+						if (!stopped && !["available", "stale"].includes(value.state)) setResult({ state: value.state });
+					} catch {
+						last = "";
+					} finally {
+						pending = false;
+						if (again) {
+							again = false;
+							update();
+						}
+					}
+				};
+				const resize = new ResizeObserver(() => void update()), mutations = new MutationObserver(() => void update());
+				resize.observe(element);
+				mutations.observe(document.body, {
+					childList: true,
+					subtree: true
+				});
+				const sync = () => void update();
+				window.addEventListener("resize", sync);
+				document.addEventListener("visibilitychange", sync);
+				window.addEventListener("scroll", sync, true);
+				const timer = setInterval(() => {
+					last = "";
+					sync();
+				}, 1e3);
+				sync();
+				return () => {
+					stopped = true;
+					clearInterval(timer);
+					resize.disconnect();
+					mutations.disconnect();
+					window.removeEventListener("resize", sync);
+					window.removeEventListener("scroll", sync, true);
+					document.removeEventListener("visibilitychange", sync);
+					api("platformLayout", {
+						lease,
+						handle,
+						bounds: {
+							x: 0,
+							y: 0,
+							width: 0,
+							height: 0
+						},
+						visible: false
+					}).catch(() => {});
+				};
+			}, [
+				result.handle,
+				account.lease,
+				visible
+			]);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("section", {
+				className: "ecnu-workbench",
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { children: styles }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					ref: surface,
+					className: "ecnu-workbench-surface",
+					"aria-label": `${title}内容`,
+					children: !result.handle && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						className: "ecnu-workbench-state",
+						role: "status",
+						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AppIcon, { size: 32 }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: recovering ? "正在恢复连接…" : errors[result.state] ?? errors.unavailable }),
+							["not_connected", "authorization_required"].includes(result.state) && login && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+								onClick: login,
+								children: "学校登录"
+							}),
+							!recovering && ["unavailable", "handshake_expired"].includes(result.state) && recoveries.current >= 1 && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+								variant: "ghost",
+								onClick: () => {
+									recoveries.current = 0;
+									retry((value) => value + 1);
+									store.refresh(true);
+								},
+								children: "重试"
+							})
+						]
+					})
+				})]
+			});
+		}
+		function WorkbenchTab({ target, store, bridge, useTabInfo }) {
+			const title = (0, react.useSyncExternalStore)(store.subscribe, store.getSnapshot).applications.find((row) => row.target === target)?.title ?? "Studio";
+			const { tab } = useTabInfo();
+			const token = (0, react.useRef)({
+				target,
+				id: tab.id
+			}).current;
+			const owner = (0, react.useSyncExternalStore)(bridge.subscribe, bridge.getSnapshot);
+			const foreground = tab.visible && owner === token;
+			(0, react.useEffect)(() => {
+				if (tab.visible) bridge.claim(token);
+				else bridge.release(token);
+				return () => bridge.release(token);
+			}, [
+				tab.visible,
+				bridge,
+				token
+			]);
+			const api = (0, react.useRef)((method, input) => bridge.call(token, method, input)).current;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				className: "ecnu-workbench-tab",
+				children: [
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { children: styles }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Workbench, {
+						target,
+						store,
+						api,
+						visible: foreground,
+						onClosed: () => tab.actions.close()
+					}),
+					tab.visible && owner !== token && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+						className: "ecnu-workbench-transfer",
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+							variant: "ghost",
+							onClick: () => bridge.claim(token),
+							children: ["在此显示", title]
+						})
+					})
+				]
+			});
+		}
+		const inject = [
+			"slots",
+			"remote",
+			"sidebarRight",
+			"sidebarRightTabs"
+		];
 		async function apply(ctx) {
 			const unmount = await ctx.remote.$mount(typert_remote_client_default);
 			const registration = ctx.inject(["remote.ecnuPlatform"], (inner) => {
@@ -5434,17 +5851,79 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				};
 				const store = createPlatformStore(api);
 				store.refresh();
-				const off = inner.remote.$on("credentials/reference-updated", () => store.reset());
+				const off = inner.remote.$on("credentials/reference-updated", () => store.reconcileIdentity());
 				inner.on("connection/reset", () => store.reset());
 				inner.effect(() => () => {
 					off();
 					store.dispose();
+				});
+				const kinds = /* @__PURE__ */ new Set();
+				const bridge = createWorkbenchBridge(api, (target) => inner.sidebarRight.openTabs.getSnapshot().some((tab) => tab.kind === `ecnu-${target}`));
+				const offTabs = inner.sidebarRight.openTabs.subscribe(() => bridge.reconcile(kinds));
+				inner.effect(() => () => {
+					offTabs();
+					bridge.dispose();
 				});
 				inner.slots.inject("main.top", () => inner.slots.register({
 					name: "main.top",
 					id: "ecnu-announcements",
 					inject: () => ({ store })
 				}, AnnouncementBar));
+				const registrations = /* @__PURE__ */ new Map();
+				const sync = () => {
+					const entries = store.getSnapshot().applications;
+					const available = new Set(entries.map((row) => row.target));
+					for (const [target, registration] of registrations) if (!available.has(target)) {
+						registration.body();
+						registration.type();
+						registrations.delete(target);
+						kinds.delete(target);
+						bridge.drop(target);
+					}
+					entries.forEach((entry, index) => {
+						const target = entry.target, id = `ecnu-${target}`, signature = JSON.stringify([entry, index]);
+						const previous = registrations.get(target);
+						if (previous?.signature === signature) return;
+						previous?.type();
+						const type = inner.sidebarRightTabs.register({
+							id,
+							kind: id,
+							keepMounted: true,
+							title: () => entry.title,
+							guide: [{
+								id: "open",
+								order: 35 + index / 100,
+								title: () => entry.title,
+								description: () => entry.description,
+								icon: AppIcon
+							}]
+						});
+						const body = previous?.body ?? inner.slots.register({
+							name: "sidebar.right.pane.tab",
+							key: id,
+							inject: () => ({
+								target,
+								store,
+								bridge
+							})
+						}, WorkbenchTab);
+						registrations.set(target, {
+							body,
+							type,
+							signature
+						});
+						kinds.add(target);
+					});
+				};
+				const offStore = store.subscribe(sync);
+				sync();
+				inner.effect(() => () => {
+					offStore();
+					for (const registration of registrations.values()) {
+						registration.body();
+						registration.type();
+					}
+				});
 			});
 			return async () => {
 				await registration.dispose();
@@ -5453,6 +5932,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		}
 		//#endregion
 		exports.AnnouncementBar = AnnouncementBar;
+		exports.AppIcon = AppIcon;
+		exports.Workbench = Workbench;
 		exports.apply = apply;
 		exports.createPlatformStore = createPlatformStore;
 		exports.inject = inject;

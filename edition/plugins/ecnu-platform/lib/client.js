@@ -5527,6 +5527,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					publish(empty);
 					refresh();
 				},
+				reconcileIdentity() {
+					generation++;
+					pending = null;
+					refresh(true);
+				},
 				dispose() {
 					disposed = true;
 					generation++;
@@ -5846,7 +5851,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				};
 				const store = createPlatformStore(api);
 				store.refresh();
-				const off = inner.remote.$on("credentials/reference-updated", () => store.reset());
+				const off = inner.remote.$on("credentials/reference-updated", () => store.reconcileIdentity());
 				inner.on("connection/reset", () => store.reset());
 				inner.effect(() => () => {
 					off();

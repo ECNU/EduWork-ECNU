@@ -41,6 +41,9 @@ export function createPlatformStore(api: any, environment: any = window) {
   environment.addEventListener('focus', focus)
   return { subscribe(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener) }, getSnapshot: () => state,
     refresh, reset() { generation++; pending = null; publish(empty); void refresh() },
+    // Credential rotation is not logout. Ignore older requests, then reconcile
+    // the Host lease without unregistering a still-authorized native page.
+    reconcileIdentity() { generation++; pending = null; void refresh(true) },
     dispose() { disposed = true; generation++; clearTimeout(timer); environment.removeEventListener('focus', focus); listeners.clear() } }
 }
 export function AnnouncementBar({ store, storage = window.localStorage }: any) {
@@ -140,7 +143,7 @@ export async function apply(ctx: any) {
   const registration = ctx.inject(['remote.ecnuPlatform'], (inner: any) => {
     const api = async (method: string, input?: any) => { const result = await inner.remote.ecnuPlatform[method](...(input ? [input] : [])); if (!result.ok) throw Error('Platform request failed'); return result.value }
     const store = createPlatformStore(api); void store.refresh()
-    const off = inner.remote.$on('credentials/reference-updated', () => store.reset())
+    const off = inner.remote.$on('credentials/reference-updated', () => store.reconcileIdentity())
     inner.on('connection/reset', () => store.reset())
     inner.effect(() => () => { off(); store.dispose() })
     const kinds = new Set<string>()

@@ -36,7 +36,7 @@ async function checkedPath(root, name) {
   return current
 }
 
-function makeRedactor(redactDiagnostic, environment) {
+export function makeRedactor(redactDiagnostic, environment) {
   const values = Object.entries(environment)
     .filter(([key, value]) => sensitive.test(key) && typeof value === 'string' && value.length)
     .flatMap(([, value]) => [value, JSON.stringify(value).slice(1, -1), encodeURIComponent(value)])
@@ -66,7 +66,7 @@ function redactJSON(value, redact) {
   return value
 }
 
-async function readEvidence(root, name, kind) {
+export async function readEvidence(root, name, kind) {
   const path = await checkedPath(root, name)
   const before = await lstat(path)
   assert(before.isFile() && before.nlink === 1, 'Evidence must be an unlinked regular file')

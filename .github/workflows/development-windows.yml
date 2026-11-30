@@ -166,6 +166,9 @@ jobs:
       - name: Verify the assembled school calendar
         shell: bash
         run: node institution/edition/calendar/verify-assembly.mjs "$RUNNER_TEMP/ew-candidate/product" ./core
+      - name: Accept school browser settings and page state in the packaged desktop
+        shell: bash
+        run: node institution/edition/test/accept-browser-desktop.mjs --core ./core --candidate "$RUNNER_TEMP/ew-candidate"
       - name: Validate institution plugins with the assembled Runtime
         shell: pwsh
         run: ./institution/edition/test/test-desktop-candidate.ps1 -CoreRoot (Resolve-Path ./core).Path -EditionRoot (Resolve-Path ./institution).Path -Product "$env:RUNNER_TEMP/ew-candidate/product"

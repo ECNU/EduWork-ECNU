@@ -211,11 +211,18 @@ export async function apply(ctx: any) {
     const store = createCloudNavigation(api, watch, () => inner.layout.selectPanel('ecnu-cloud'))
     inner.effect(() => () => store.dispose())
     const createSession = async (workspaceID: string, current: () => boolean) => { if (!current()) throw Error('Expired'); return inner.uiWorkspace.connectWorkspace(workspaceID) }
-    const sendSession = async (sessionID: string, prompt: string, current: () => boolean, lease: string) => {
+    const sendSession = async (sessionID: string, prompt: string, current: () => boolean, lease: string, project?: { projectKey: string, workspaceID: string }) => {
       await inner.sessions.refresh()
       await inner.sessions.using(sessionID, { source: 'workspaceOperation' }, async (ref: any) => {
         const identity = await api('cloudState')
         if (!current() || identity.state !== 'available' || identity.lease !== lease) throw Error('Expired')
+        if (project) {
+          const grant = await api('cloudWorkspaceState', { lease, ...project, sessionID })
+          if (!current()) throw Error('Expired')
+          if (grant.state !== 'available' || grant.bindingState !== 'available' || grant.workspaceID !== project.workspaceID) {
+            throw Object.assign(Error('Project destination changed'), { code: grant.state === 'available' ? 'project_workspace_mismatch' : grant.state })
+          }
+        }
         const result = inner.conversation.input.requestDraftInitialization(ref.binding, { prompt, whenDraftExists: 'keep' })
         if (result !== 'applied') throw Error('Draft already exists')
         const input = inner.conversation.input.for(ref.binding.ctx)

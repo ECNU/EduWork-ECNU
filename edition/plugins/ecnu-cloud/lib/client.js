@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
 			}
 			return to;
 		};
-		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
 			value: mod,
 			enumerable: true
 		}) : target, mod));
@@ -176,11 +176,10 @@ window.__ModuleLoader__.load({
 			};
 		}
 		function ProjectStatusIcon({ status, size = 18 }) {
-			const Icon = status.kind === "linked" ? _deepseek_ai_dsh_client_ui_primitives.IconLinkOutlineRegular : _deepseek_ai_dsh_client_ui_primitives.IconGlobeOutlineRegular;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, { size });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(status.kind === "linked" ? _deepseek_ai_dsh_client_ui_primitives.IconLinkOutlineRegular : _deepseek_ai_dsh_client_ui_primitives.IconGlobeOutlineRegular, { size });
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/util.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/util.js
 		function getEnumValues(entries) {
 			const numericValues = Object.values(entries).filter((v) => typeof v === "number");
 			return Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -505,10 +504,8 @@ window.__ModuleLoader__.load({
 		function finalizeIssue(iss, ctx, config) {
 			var _a;
 			const traits = iss.inst?._zod?.traits;
-			if (traits?.has("$ZodType")) {
-				if (traits.has("$ZodCheck")) (_a = iss).schema ?? (_a.schema = iss.inst);
-				else iss.schema = iss.inst;
-			}
+			if (traits?.has("$ZodType")) if (traits.has("$ZodCheck")) (_a = iss).schema ?? (_a.schema = iss.inst);
+			else iss.schema = iss.inst;
 			const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
 			const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config.customError?.(iss)) ?? unwrapMessage(config.localeError?.(iss)) ?? "Invalid input";
 			const full = {};
@@ -590,7 +587,6 @@ window.__ModuleLoader__.load({
 			return own$2(inst, key, value, false);
 		}
 		/** Adds members a table derives from the instance: each builds on first read and shadows as own data, and assignment shadows the same way, as when these were own properties. */
-		/* @__NO_SIDE_EFFECTS__ */
 		function derived(computes, table) {
 			for (const key in computes) {
 				const compute = computes[key];
@@ -715,7 +711,7 @@ window.__ModuleLoader__.load({
 			return fn;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/core.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/core.js
 		var _a$1;
 		const _zodDesc = {
 			value: void 0,
@@ -742,7 +738,6 @@ window.__ModuleLoader__.load({
 			}
 			return new Definition();
 		}
-		/* @__NO_SIDE_EFFECTS__ */
 		function $constructor(name, initializer, proto, params) {
 			const zodProto = {};
 			function Internals(def) {
@@ -822,7 +817,7 @@ window.__ModuleLoader__.load({
 			return globalConfig;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/errors.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/errors.js
 		function _getMessage() {
 			const internals = this._zod;
 			internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -873,20 +868,19 @@ window.__ModuleLoader__.load({
 				});
 			}
 		};
-		const $ZodError = /* @__PURE__ */ $constructor("$ZodError", initializer$1);
+		const $ZodError = $constructor("$ZodError", initializer$1);
+		$constructor("$ZodError", initializer$1, void 0, { Parent: Error });
 		/** Get-or-create `obj[key]` as an own data property. A path segment naming an inherited member
 		* ("toString", "constructor") would otherwise read through to the prototype, and assigning
 		* "__proto__" would hit the setter instead of creating a key. */
 		function node$1(obj, key, make) {
-			if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-				if (key === "__proto__") Object.defineProperty(obj, key, {
-					value: make(),
-					writable: true,
-					enumerable: true,
-					configurable: true
-				});
-				else obj[key] = make();
-			}
+			if (!Object.prototype.hasOwnProperty.call(obj, key)) if (key === "__proto__") Object.defineProperty(obj, key, {
+				value: make(),
+				writable: true,
+				enumerable: true,
+				configurable: true
+			});
+			else obj[key] = make();
 			return obj[key];
 		}
 		function flattenError(error, mapper = (issue) => issue.message) {
@@ -937,7 +931,7 @@ window.__ModuleLoader__.load({
 			return fieldErrors;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/parse.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/parse.js
 		function finalizeParams(callee, params) {
 			return {
 				callee: params?.callee ?? callee,
@@ -1140,7 +1134,7 @@ window.__ModuleLoader__.load({
 			return _safeParseAsync(_Err)(schema, value, _ctx);
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/regexes.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/regexes.js
 		/**
 		* @deprecated CUID v1 is deprecated by its authors due to information leakage
 		* (timestamps embedded in the id). Use {@link cuid2} instead.
@@ -1211,7 +1205,7 @@ window.__ModuleLoader__.load({
 		const lowercase = /^[^A-Z]*$/;
 		const uppercase = /^[^a-z]*$/;
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/checks.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/checks.js
 		const $ZodCheck = /*@__PURE__*/ $constructor("$ZodCheck", (inst, def) => {
 			var _a;
 			inst._zod ?? (inst._zod = {});
@@ -1507,7 +1501,7 @@ window.__ModuleLoader__.load({
 			};
 		});
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/doc.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/doc.js
 		var Doc = class {
 			constructor(args = [], closed = {}) {
 				this.content = [];
@@ -1541,14 +1535,14 @@ window.__ModuleLoader__.load({
 			}
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/versions.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/versions.js
 		const version = {
 			major: 4,
 			minor: 6,
 			patch: 6
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/schemas.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/schemas.js
 		const $ZodType = /*@__PURE__*/ $constructor("$ZodType", (inst, def) => {
 			var _a;
 			inst ?? (inst = {});
@@ -2787,7 +2781,7 @@ window.__ModuleLoader__.load({
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/memoizer.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/memoizer.js
 		var $ZodCyclicError = class extends Error {
 			constructor() {
 				super(`Cannot parse a reference cycle that closes through a transform`);
@@ -3040,7 +3034,7 @@ window.__ModuleLoader__.load({
 			return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/locales/en.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/locales/en.js
 		const error = () => {
 			const Sizable = {
 				string: {
@@ -3148,7 +3142,7 @@ window.__ModuleLoader__.load({
 			return { localeError: error() };
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/registries.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/registries.js
 		var _a;
 		var $ZodRegistry = class {
 			constructor() {
@@ -3195,7 +3189,7 @@ window.__ModuleLoader__.load({
 		(_a = globalThis).__zod_globalRegistry ?? (_a.__zod_globalRegistry = registry());
 		const globalRegistry = globalThis.__zod_globalRegistry;
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/api.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/api.js
 		function snapshotChecks(def) {
 			if (def.checks) def.checks = [...def.checks];
 			return def;
@@ -3704,7 +3698,7 @@ window.__ModuleLoader__.load({
 			return ch;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/to-json-schema.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/to-json-schema.js
 		function assignProps(target, ...sources) {
 			for (const source of sources) for (const key of Reflect.ownKeys(source)) if (Object.prototype.propertyIsEnumerable.call(source, key)) assignProp(target, key, source[key]);
 			return target;
@@ -4069,10 +4063,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				}
 			}
 			if (ctx.external) ctx.sharedEmitDoneFor = ctx.external;
-			if (ctx.external) {} else if (Object.keys(defs).length > 0) {
-				if (ctx.target === "draft-2020-12") result.$defs = defs;
-				else result.definitions = defs;
-			}
+			if (ctx.external) {} else if (Object.keys(defs).length > 0) if (ctx.target === "draft-2020-12") result.$defs = defs;
+			else result.definitions = defs;
 			try {
 				const finalized = JSON.parse(JSON.stringify(result));
 				Object.defineProperty(finalized, "~standard", {
@@ -4148,7 +4140,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return finalize(ctx, schema);
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/json-schema-processors.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/core/json-schema-processors.js
 		const narrowMin = (agg, key, value) => {
 			if (agg[key] === void 0 || value > agg[key]) agg[key] = value;
 		};
@@ -4258,18 +4250,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
 			const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
 			const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
-			if (exMin) {
-				if (legacy) {
-					json.minimum = exclusiveMinimum;
-					json.exclusiveMinimum = true;
-				} else json.exclusiveMinimum = exclusiveMinimum;
-			} else if (typeof minimum === "number") json.minimum = minimum;
-			if (exMax) {
-				if (legacy) {
-					json.maximum = exclusiveMaximum;
-					json.exclusiveMaximum = true;
-				} else json.exclusiveMaximum = exclusiveMaximum;
-			} else if (typeof maximum === "number") json.maximum = maximum;
+			if (exMin) if (legacy) {
+				json.minimum = exclusiveMinimum;
+				json.exclusiveMinimum = true;
+			} else json.exclusiveMinimum = exclusiveMinimum;
+			else if (typeof minimum === "number") json.minimum = minimum;
+			if (exMax) if (legacy) {
+				json.maximum = exclusiveMaximum;
+				json.exclusiveMaximum = true;
+			} else json.exclusiveMaximum = exclusiveMaximum;
+			else if (typeof maximum === "number") json.maximum = maximum;
 			if (multipleOf) {
 				const divisors = /* @__PURE__ */ new Set();
 				for (const divisor of multipleOf) if (Number.isFinite(divisor) && divisor !== 0) divisors.add(Math.abs(divisor));
@@ -4469,7 +4459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			seen.ref = def.innerType;
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/errors.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/classic/errors.js
 		const _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 		function _lazyMethod(proto, key, make) {
 			Object.defineProperty(proto, key, {
@@ -4519,7 +4509,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		};
 		const ZodRealError = /*@__PURE__*/ $constructor("ZodError", initializer, void 0, { Parent: Error });
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/parse.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/classic/parse.js
 		const parse$1 = /* @__PURE__ */ _parse(ZodRealError);
 		const parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
 		const safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -4533,7 +4523,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 		const safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/schemas.js
+		//#region ../../../../cloud-build-tools/node_modules/zod/v4/classic/schemas.js
 		function _ensureDefaultLocale() {
 			if (!globalConfig.localeError) config(en_default());
 		}
@@ -5463,6 +5453,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			projectKey: id.optional(),
 			workspaceID: id.optional()
 		}).strict());
+		const workspaceStateInput = codec("WorkspaceStateInput", workspaceInput.schema.extend({ sessionID: id.optional() }));
 		const workspaceResult = codec("WorkspaceResult", object({
 			state: string$2().max(64),
 			bindingState: string$2().max(64).optional(),
@@ -5517,7 +5508,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					name: "input",
 					wire: "input",
 					source: "json",
-					codec: workspaceMethods.includes(method) ? workspaceInput : [
+					codec: method === "cloudWorkspaceState" ? workspaceStateInput : workspaceMethods.includes(method) ? workspaceInput : [
 						"cloudProjects",
 						"cloudProject",
 						"cloudSource"
@@ -5565,7 +5556,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			workspace_already_linked: "这个工作区已关联其他项目，请选择另一个或新建工作区。",
 			project_already_linked: "项目已关联其他工作区，请刷新后重试。",
 			workspace_changed: "请先恢复上次导入使用的工作区。",
-			account_changed: "学校登录状态已变化，请重新打开会话。"
+			account_changed: "学校登录状态已变化，请重新打开会话。",
+			binding_changed: "项目的工作区关联已变化，未发送。草稿仍保留，请恢复原关联后重试。"
 		};
 		const errorText$2 = (state) => messages$1[state] ?? "暂未完成，请重试。草稿和已保存的历史都会保留。";
 		function Continuation({ preview, project, api, sendSession, createSession, changed, renderFactorySlot, useWorkspaces }) {
@@ -5664,11 +5656,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					}
 					let result;
 					if (isNew) {
-						if (!created.current) created.current = await createSession(target, current);
+						if (created.current && created.current.workspaceID !== target) {
+							setFailure(errorText$2("binding_changed"));
+							return;
+						}
+						if (!created.current) created.current = {
+							sessionID: await createSession(target, current),
+							workspaceID: target
+						};
 						result = {
 							state: "available",
-							sessionID: created.current,
-							workspaceID: target
+							...created.current
 						};
 					} else result = await api("cloudImport", {
 						...input,
@@ -5683,21 +5681,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					if (isProject) {
 						const grant = await api("cloudWorkspaceState", {
 							lease: preview.lease,
-							projectKey
+							projectKey,
+							workspaceID: target,
+							sessionID: result.sessionID
 						}, controller.signal);
 						if (!current()) return;
-						if (grant.state !== "available" || grant.bindingState !== "available" || grant.workspaceID !== target) {
+						if (grant.state !== "available") {
+							setFailure(errorText$2(grant.state));
+							return;
+						}
+						if (grant.bindingState !== "available" || grant.workspaceID !== target) {
 							setFailure(errorText$2("project_workspace_mismatch"));
 							return;
 						}
 					}
-					await sendSession(result.sessionID, draft, current, preview.lease);
+					await sendSession(result.sessionID, draft, current, preview.lease, isProject ? {
+						projectKey,
+						workspaceID: target
+					} : void 0);
 					if (current()) {
 						setDraft("");
 						changed?.();
 					}
-				} catch {
-					if (current()) setFailure(errorText$2("unavailable"));
+				} catch (error) {
+					if (current()) setFailure(errorText$2(error?.code ?? "unavailable"));
 				} finally {
 					lock.current = false;
 					if (active.current) setBusy(false);
@@ -5912,7 +5919,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			});
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/mdast-util-to-string/lib/index.js
+		//#region ../../../../cloud-build-tools/node_modules/mdast-util-to-string/lib/index.js
 		/**
 		* @typedef {import('mdast').Nodes} Nodes
 		*
@@ -5994,7 +6001,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return Boolean(value && typeof value === "object");
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/character-entities/index.js
+		//#region ../../../../cloud-build-tools/node_modules/character-entities/index.js
 		/**
 		* Map of named character references.
 		*
@@ -8128,7 +8135,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			zwnj: "‌"
 		};
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/decode-named-character-reference/index.js
+		//#region ../../../../cloud-build-tools/node_modules/decode-named-character-reference/index.js
 		const own$1 = {}.hasOwnProperty;
 		/**
 		* Decode a single character reference (without the `&` or `;`).
@@ -8145,7 +8152,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return own$1.call(characterEntities, value) ? characterEntities[value] : false;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-chunked/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-chunked/index.js
 		/**
 		* Like `Array#splice`, but smarter for giant arrays.
 		*
@@ -8215,7 +8222,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return items;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-combine-extensions/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-combine-extensions/index.js
 		/**
 		* @import {
 		*   Extension,
@@ -8286,7 +8293,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			splice(existing, 0, 0, before);
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-decode-numeric-character-reference/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-decode-numeric-character-reference/index.js
 		/**
 		* Turn the number (in string form as either hexa- or plain decimal) coming from
 		* a numeric character reference into a character.
@@ -8307,7 +8314,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return String.fromCodePoint(code);
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-normalize-identifier/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-normalize-identifier/index.js
 		/**
 		* Normalize an identifier (as found in references, definitions).
 		*
@@ -8331,7 +8338,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return value.replace(/[\t\n\r ]+/g, " ").replace(/^ | $/g, "").toLowerCase().toUpperCase();
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-character/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-character/index.js
 		/**
 		* @import {Code} from 'micromark-util-types'
 		*/
@@ -8559,7 +8566,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-factory-space/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-factory-space/index.js
 		/**
 		* @import {Effects, State, TokenType} from 'micromark-util-types'
 		*/
@@ -8666,7 +8673,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/initialize/content.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/initialize/content.js
 		/**
 		* @import {
 		*   InitialConstruct,
@@ -8733,7 +8740,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-edit-map/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-edit-map/index.js
 		/**
 		* @import {Event} from 'micromark-util-types'
 		*/
@@ -8879,7 +8886,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			editMap.index.set(at, change);
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/initialize/document.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/initialize/document.js
 		/**
 		* @import {
 		*   Construct,
@@ -9099,7 +9106,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return factorySpace(effects, effects.attempt(this.parser.constructs.document, ok, nok), "linePrefix", this.parser.constructs.disable.null.includes("codeIndented") ? void 0 : 4);
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-classify-character/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-classify-character/index.js
 		/**
 		* @import {Code} from 'micromark-util-types'
 		*/
@@ -9122,7 +9129,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			if (unicodePunctuation(code)) return 2;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-resolve-all/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-resolve-all/index.js
 		/**
 		* @import {Event, Resolver, TokenizeContext} from 'micromark-util-types'
 		*/
@@ -9152,7 +9159,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return events;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/attention.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/attention.js
 		/**
 		* @import {
 		*   Code,
@@ -9360,7 +9367,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			point._bufferIndex += offset;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/autolink.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/autolink.js
 		/**
 		* @import {
 		*   Construct,
@@ -9571,7 +9578,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/blank-line.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/blank-line.js
 		/**
 		* @import {
 		*   Construct,
@@ -9628,7 +9635,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/block-quote.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/block-quote.js
 		/**
 		* @import {
 		*   Construct,
@@ -9755,7 +9762,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			effects.exit("blockQuote");
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/character-escape.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/character-escape.js
 		/**
 		* @import {
 		*   Construct,
@@ -9815,7 +9822,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/character-reference.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/character-reference.js
 		/**
 		* @import {
 		*   Code,
@@ -9953,7 +9960,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/partial-non-lazy-continuation.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/partial-non-lazy-continuation.js
 		/** @type {Construct} */
 		const nonLazyContinuation = {
 			partial: true,
@@ -10001,7 +10008,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/code-fenced.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/code-fenced.js
 		/**
 		* @import {
 		*   Code,
@@ -10382,7 +10389,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/code-indented.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/code-indented.js
 		/**
 		* @import {
 		*   Construct,
@@ -10514,7 +10521,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/code-text.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/code-text.js
 		/**
 		* @import {
 		*   Construct,
@@ -10699,7 +10706,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-subtokenize/lib/splice-buffer.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-subtokenize/lib/splice-buffer.js
 		/**
 		* Some of the internal operations of micromark do lots of editing
 		* operations on very large arrays. This runs into problems with two
@@ -10929,7 +10936,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-subtokenize/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-subtokenize/index.js
 		/**
 		* @import {Chunk, Event, Token} from 'micromark-util-types'
 		*/
@@ -11084,7 +11091,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return gaps;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/content.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/content.js
 		/**
 		* @import {
 		*   Construct,
@@ -11217,7 +11224,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-factory-destination/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-factory-destination/index.js
 		/**
 		* @import {Effects, State, TokenType} from 'micromark-util-types'
 		*/
@@ -11401,7 +11408,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-factory-label/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-factory-label/index.js
 		/**
 		* @import {
 		*   Effects,
@@ -11476,9 +11483,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			* @type {State}
 			*/
 			function atBreak(code) {
-				if (size > 999 || code === null || code === 91 || code === 93 && !seen || 
-				/* c8 ignore next 3 */
-				code === 94 && !size && "_hiddenFootnoteSupport" in self.parser.constructs) return nok(code);
+				if (size > 999 || code === null || code === 91 || code === 93 && !seen || code === 94 && !size && "_hiddenFootnoteSupport" in self.parser.constructs) return nok(code);
 				if (code === 93) {
 					effects.exit(stringType);
 					effects.enter(markerType);
@@ -11535,7 +11540,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-factory-title/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-factory-title/index.js
 		/**
 		* @import {
 		*   Code,
@@ -11680,7 +11685,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-factory-whitespace/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-factory-whitespace/index.js
 		/**
 		* @import {Effects, State} from 'micromark-util-types'
 		*/
@@ -11720,7 +11725,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/definition.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/definition.js
 		/**
 		* @import {
 		*   Construct,
@@ -11935,7 +11940,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/hard-break-escape.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/hard-break-escape.js
 		/**
 		* @import {
 		*   Construct,
@@ -11992,7 +11997,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/heading-atx.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/heading-atx.js
 		/**
 		* @import {
 		*   Construct,
@@ -12173,7 +12178,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-html-tag-name/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-html-tag-name/index.js
 		/**
 		* List of lowercase HTML “block” tag names.
 		*
@@ -12272,7 +12277,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			"textarea"
 		];
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/html-flow.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/html-flow.js
 		/**
 		* @import {
 		*   Code,
@@ -12998,7 +13003,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/html-text.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/html-text.js
 		/**
 		* @import {
 		*   Code,
@@ -13612,7 +13617,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/label-end.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/label-end.js
 		/**
 		* @import {
 		*   Construct,
@@ -14081,7 +14086,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/label-start-image.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/label-start-image.js
 		/**
 		* @import {
 		*   Construct,
@@ -14180,7 +14185,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/label-start-link.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/label-start-link.js
 		/**
 		* @import {
 		*   Construct,
@@ -14234,7 +14239,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/line-ending.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/line-ending.js
 		/**
 		* @import {
 		*   Construct,
@@ -14264,7 +14269,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/thematic-break.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/thematic-break.js
 		/**
 		* @import {
 		*   Code,
@@ -14359,7 +14364,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/list.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/list.js
 		/**
 		* @import {
 		*   Code,
@@ -14531,7 +14536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-core-commonmark/lib/setext-underline.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-core-commonmark/lib/setext-underline.js
 		/**
 		* @import {
 		*   Code,
@@ -14685,7 +14690,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/initialize/flow.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/initialize/flow.js
 		/**
 		* @import {
 		*   InitialConstruct,
@@ -14732,7 +14737,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/initialize/text.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/initialize/text.js
 		/**
 		* @import {
 		*   Code,
@@ -14908,7 +14913,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return events;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/constructs.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/constructs.js
 		/**
 		* @import {Extension} from 'micromark-util-types'
 		*/
@@ -14986,7 +14991,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		/** @satisfies {Extension['disable']} */
 		const disable = { null: [] };
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/create-tokenizer.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/create-tokenizer.js
 		/**
 		* @import {
 		*   Chunk,
@@ -15453,7 +15458,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return result.join("");
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/parse.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/parse.js
 		/**
 		* @import {
 		*   Create,
@@ -15497,7 +15502,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/postprocess.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/postprocess.js
 		/**
 		* @import {Event} from 'micromark-util-types'
 		*/
@@ -15512,7 +15517,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return events;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark/lib/preprocess.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark/lib/preprocess.js
 		/**
 		* @import {Chunk, Code, Encoding, Value} from 'micromark-util-types'
 		*/
@@ -15604,7 +15609,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/micromark-util-decode-string/index.js
+		//#region ../../../../cloud-build-tools/node_modules/micromark-util-decode-string/index.js
 		const characterEscapeOrReference = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
 		/**
 		* Decode markdown strings (which occur in places such as fenced code info
@@ -15641,7 +15646,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return decodeNamedCharacterReference($2) || $0;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/unist-util-stringify-position/lib/index.js
+		//#region ../../../../cloud-build-tools/node_modules/unist-util-stringify-position/lib/index.js
 		/**
 		* @typedef {import('unist').Node} Node
 		* @typedef {import('unist').Point} Point
@@ -15705,7 +15710,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return value && typeof value === "number" ? value : 1;
 		}
 		//#endregion
-		//#region ../../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/mdast-util-from-markdown/lib/index.js
+		//#region ../../../../cloud-build-tools/node_modules/mdast-util-from-markdown/lib/index.js
 		/**
 		* @import {
 		*   Break,
@@ -15771,7 +15776,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		*   mdast tree.
 		*/
 		function fromMarkdown(value, encoding, options) {
-			if (encoding && typeof encoding === "object") {
+			if (typeof encoding !== "string") {
 				options = encoding;
 				encoding = void 0;
 			}
@@ -15920,10 +15925,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				/** @type {Array<number>} */
 				const listStack = [];
 				let index = -1;
-				while (++index < events.length) if (events[index][1].type === "listOrdered" || events[index][1].type === "listUnordered") {
-					if (events[index][0] === "enter") listStack.push(index);
-					else index = prepareList(events, listStack.pop(), index);
-				}
+				while (++index < events.length) if (events[index][1].type === "listOrdered" || events[index][1].type === "listUnordered") if (events[index][0] === "enter") listStack.push(index);
+				else index = prepareList(events, listStack.pop(), index);
 				index = -1;
 				while (++index < events.length) {
 					const handler = config[events[index][0]];
@@ -16113,10 +16116,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					start: token.start,
 					end: token.end
 				}) + "): it’s not open");
-				else if (open[0].type !== token.type) {
-					if (onExitError) onExitError.call(this, token, open[0]);
-					else (open[1] || defaultOnError).call(this, token, open[0]);
-				}
+				else if (open[0].type !== token.type) if (onExitError) onExitError.call(this, token, open[0]);
+				else (open[1] || defaultOnError).call(this, token, open[0]);
 				node.position.end = point(token.end);
 			}
 			/**
@@ -16697,9 +16698,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return text;
 		}
 		function ReadOnlyMarkdown({ text }) {
-			const safe = (0, react.useMemo)(() => withoutImages(text), [text]);
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MarkdownDelegateProvider, { children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.MarkdownText, {
-				text: safe,
+				text: (0, react.useMemo)(() => withoutImages(text), [text]),
 				labels
 			}) });
 		}
@@ -16989,11 +16989,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				project
 			});
 			const chatRow = (entry) => {
-				const selected = panel === "ecnu-cloud" ? state.route?.kind === "conversation" && state.route.row.conversationID === entry.cloud?.conversationID : entry.sessionID === currentSession;
 				return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ConversationRow, {
 					entry,
 					compact: true,
-					selected,
+					selected: panel === "ecnu-cloud" ? state.route?.kind === "conversation" && state.route.row.conversationID === entry.cloud?.conversationID : entry.sessionID === currentSession,
 					open: (row) => row.kind === "cloud" ? store.go("conversation", row.cloud) : store.go("local", row),
 					original: (row) => store.go("conversation", row, { original: true })
 				}, entry.key);
@@ -17945,11 +17944,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					if (!current()) throw Error("Expired");
 					return inner.uiWorkspace.connectWorkspace(workspaceID);
 				};
-				const sendSession = async (sessionID, prompt, current, lease) => {
+				const sendSession = async (sessionID, prompt, current, lease, project) => {
 					await inner.sessions.refresh();
 					await inner.sessions.using(sessionID, { source: "workspaceOperation" }, async (ref) => {
 						const identity = await api("cloudState");
 						if (!current() || identity.state !== "available" || identity.lease !== lease) throw Error("Expired");
+						if (project) {
+							const grant = await api("cloudWorkspaceState", {
+								lease,
+								...project,
+								sessionID
+							});
+							if (!current()) throw Error("Expired");
+							if (grant.state !== "available" || grant.bindingState !== "available" || grant.workspaceID !== project.workspaceID) throw Object.assign(Error("Project destination changed"), { code: grant.state === "available" ? "project_workspace_mismatch" : grant.state });
+						}
 						if (inner.conversation.input.requestDraftInitialization(ref.binding, {
 							prompt,
 							whenDraftExists: "keep"

@@ -10,6 +10,7 @@ const messages: Record<string, string> = {
   project_mapping_unavailable: '项目关联暂未读取完整，请刷新云端项目后重试。', project_unbound: '请先设置此项目唯一的本地工作区。',
   workspace_already_linked: '这个工作区已关联其他项目，请选择另一个或新建工作区。', project_already_linked: '项目已关联其他工作区，请刷新后重试。',
   workspace_changed: '请先恢复上次导入使用的工作区。', account_changed: '学校登录状态已变化，请重新打开会话。',
+  binding_changed: '项目的工作区关联已变化，未发送。草稿仍保留，请恢复原关联后重试。',
 }
 const errorText = (state: string) => messages[state] ?? '暂未完成，请重试。草稿和已保存的历史都会保留。'
 export function Continuation({ preview, project, api, sendSession, createSession, changed, renderFactorySlot, useWorkspaces }: any) {
@@ -17,7 +18,7 @@ export function Continuation({ preview, project, api, sendSession, createSession
   const [destination, setDestination] = useState<any>(null), [busy, setBusy] = useState(false), [draft, setDraft] = useState('')
   const [workspaceID, setWorkspaceID] = useState<string | undefined>(), [setup, setSetup] = useState(false)
   const [picker, setPicker] = useState(false), [failure, setFailure] = useState('')
-  const anchor = useRef<HTMLButtonElement>(null), active = useRef(true), request = useRef<AbortController | null>(null), lock = useRef(false), created = useRef<string | null>(null)
+  const anchor = useRef<HTMLButtonElement>(null), active = useRef(true), request = useRef<AbortController | null>(null), lock = useRef(false), created = useRef<{ sessionID: string, workspaceID: string } | null>(null)
   const isNew = !preview.summary.conversationID, isProject = !!project || !!preview.summary.projectID
   const projectKey = project?.projectKey ?? destination?.projectKey
   const input = { lease: preview.lease, conversationID: preview.summary.conversationID }
@@ -60,19 +61,21 @@ export function Continuation({ preview, project, api, sendSession, createSession
       }
       let result
       if (isNew) {
-        if (!created.current) created.current = await createSession(target, current)
-        result = { state: 'available', sessionID: created.current, workspaceID: target }
+        if (created.current && created.current.workspaceID !== target) { setFailure(errorText('binding_changed')); return }
+        if (!created.current) created.current = { sessionID: await createSession(target, current), workspaceID: target! }
+        result = { state: 'available', ...created.current }
       } else result = await api('cloudImport', { ...input, workspaceID: target, snapshot: preview.snapshot }, controller.signal)
       if (!current()) return
       if (result.state !== 'available') { setFailure(errorText(result.state)); return }
       if (isProject) {
-        const grant = await api('cloudWorkspaceState', { lease: preview.lease, projectKey }, controller.signal)
+        const grant = await api('cloudWorkspaceState', { lease: preview.lease, projectKey, workspaceID: target, sessionID: result.sessionID }, controller.signal)
         if (!current()) return
-        if (grant.state !== 'available' || grant.bindingState !== 'available' || grant.workspaceID !== target) { setFailure(errorText('project_workspace_mismatch')); return }
+        if (grant.state !== 'available') { setFailure(errorText(grant.state)); return }
+        if (grant.bindingState !== 'available' || grant.workspaceID !== target) { setFailure(errorText('project_workspace_mismatch')); return }
       }
-      await sendSession(result.sessionID, draft, current, preview.lease)
+      await sendSession(result.sessionID, draft, current, preview.lease, isProject ? { projectKey, workspaceID: target } : undefined)
       if (current()) { setDraft(''); changed?.() }
-    } catch { if (current()) setFailure(errorText('unavailable')) }
+    } catch (error: any) { if (current()) setFailure(errorText(error?.code ?? 'unavailable')) }
     finally { lock.current = false; if (active.current) setBusy(false) }
   }
   return <footer className="ecnu-continuation"><div className="ecnu-continuation-inner">

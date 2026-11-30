@@ -140,3 +140,27 @@ test('project import requires the explicit unique knowledge binding and rejects 
   assert.equal((await f.ctx.ecnuCloud.cloudImport(input)).state, 'project_unbound')
   assert.equal((await f.ctx.sessionPersistence.list()).length, 1)
 })
+
+test('project send validation checks the actual Session membership, cwd and current grant revision', async t => {
+  const f = await fixture(t), w = await f.workspace(), other = await f.workspace('other'), input = await f.input(w.id)
+  const imported = await f.ctx.ecnuCloud.cloudImport(input); assert.equal(imported.state, 'available')
+  const grant = { lease: input.lease, projectKey: 'notebook-30', workspaceID: w.id }
+  const check = { ...grant, sessionID: imported.sessionID }
+  assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceState(check)).state, 'available')
+  assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceState({ ...check, sessionID: 'foreign' })).state, 'missing_or_moved_session')
+  await f.ctx.ecnuCloud.cloudWorkspaceDisconnect(grant)
+  await f.ctx.ecnuCloud.cloudWorkspaceConnect({ ...grant, workspaceID: other.id })
+  assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceState(check)).state, 'project_workspace_mismatch')
+  await w.detachSession(imported.sessionID)
+  assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceState({ ...check, workspaceID: other.id })).state, 'missing_or_moved_session')
+  await w.attachSession(imported.sessionID)
+  await f.ctx.ecnuCloud.cloudWorkspaceDisconnect({ ...grant, workspaceID: other.id }); await f.ctx.ecnuCloud.cloudWorkspaceConnect(grant)
+  const entered = Promise.withResolvers(), release = Promise.withResolvers(), open = f.ctx.sessionPersistence.open.bind(f.ctx.sessionPersistence)
+  f.ctx.sessionPersistence.open = async (...args) => { const handle = await open(...args); return { header: { ...handle.header, cwd: other.path }, close: () => handle.close() } }
+  assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceState(check)).state, 'project_workspace_mismatch', 'stale registry membership cannot disguise a changed Session cwd')
+  f.ctx.sessionPersistence.open = async (...args) => { const handle = await open(...args); entered.resolve(); await release.promise; return handle }
+  const pending = f.ctx.ecnuCloud.cloudWorkspaceState(check); await entered.promise
+  await f.ctx.ecnuCloud.cloudWorkspaceDisconnect(grant); await f.ctx.ecnuCloud.cloudWorkspaceConnect(grant)
+  release.resolve()
+  assert.equal((await pending).state, 'binding_changed', 'regranting the same directory still invalidates an in-flight selection')
+})

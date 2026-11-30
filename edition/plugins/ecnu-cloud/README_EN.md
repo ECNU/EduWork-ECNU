@@ -18,6 +18,8 @@ Projects expand to show conversations and open a page with conversations and clo
 
 Uses DSH storageDomain and workspaceRegistry. References use stable workspace IDs, so renaming does not break them. Missing directories or moved sessions return explicit states without creating directories, moving sessions or silently clearing bindings.
 
+Before sending a project message, the Host also verifies the local session's actual working directory and current project link. If sending fails after creating a session, retries reuse that session. Relinking the project or moving the session stops the send while preserving the draft; restoring the original link allows retrying.
+
 An explicit one-to-one project/workspace link enables three read-only tools in that workspace: `ecnu_project_search`, `ecnu_project_sources`, and `ecnu_project_read_source`. The Host resolves the project from the session’s actual working directory; the Agent cannot supply another project or workspace. Grants are partitioned by account, school Profile, model base and Notebook service base. Old continuation defaults do not grant access. Each execution revalidates the binding, source boundaries and server permissions.
 
 Unlink from the linked-workspaces section of the project list, even if the cloud project was deleted or sharing revoked. Unlinking disables project tools without deleting local tasks or files. Source text is read on demand; there is no original-file download, automatic synchronization or new OAuth consent flow.

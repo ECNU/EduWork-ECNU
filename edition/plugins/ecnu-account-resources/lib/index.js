@@ -1,4 +1,4 @@
-import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { principalOf, Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { normalizeQuota, resolveQuotaProviderIDs } from './quota.js'
 import { createPointsService } from './points.js'
 import { createAccountScope } from './account-scope.js'
@@ -19,9 +19,10 @@ export class EcnuAccountResources extends TypertRemoteService {
     this.accounts = createAccountScope(ctx, this.profileIDs)
   }
   configuration() { return Promise.resolve({ profileIDs: this.profileIDs, ...(this.pointsService.profileID ? { pointsProfileID: this.pointsService.profileID } : {}) }) }
-  points(profileID) { return this.pointsService.points(profileID) }
-  accountState(profileID) { return this.pointsService.accountState(profileID) }
-  invitation(profileID) { return this.pointsService.invitation(profileID) }
+  allowed() { return principalOf(this.ctx.invocation) === undefined }
+  points(profileID) { return this.allowed() ? this.pointsService.points(profileID) : Promise.resolve({ state: 'permission_denied' }) }
+  accountState(profileID) { return this.allowed() ? this.pointsService.accountState(profileID) : Promise.resolve({ state: 'permission_denied' }) }
+  invitation(profileID) { return this.allowed() ? this.pointsService.invitation(profileID) : Promise.resolve({ state: 'permission_denied' }) }
   async quota(profileID) {
     if (!this.profileIDs.includes(profileID)) return { state: 'not_configured' }
     const account = this.accounts.begin(profileID)

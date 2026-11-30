@@ -12,6 +12,6 @@ registerHooks({ resolve(specifier, context, next) {
     const source = resolve(process.env.EDUWORK_CORE_ROOT, 'packages/dsh-academic-calendar/lib', name + '.js')
     if (existsSync(source)) return { url: pathToFileURL(source).href, shortCircuit: true }
   }
-  if (specifier.startsWith('@deepseek-ai/') || specifier.startsWith('@eduwork/') || specifier === 'zod') return next(specifier, { ...context, parentURL: runtime })
+  if (specifier.startsWith('@deepseek-ai/') || specifier.startsWith('@eduwork/') || specifier.startsWith('@modelcontextprotocol/') || specifier === 'zod') return next(specifier, { ...context, parentURL: runtime })
   return next(specifier, context)
 } })

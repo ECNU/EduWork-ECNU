@@ -40,3 +40,25 @@ test('generated artifacts register separate school identities without touching o
     assert.ok(!source.includes('C:\\') && !source.includes('C:/'))
   }
 })
+
+test('independently built layout and workspace CSS do not share generated class names', async () => {
+  const classes = []
+  for (const kind of Object.keys(packages)) {
+    const source = await readFile(new URL(`../plugins/ecnu-ui-${kind}/lib/client.js`, import.meta.url), 'utf8')
+    const styles = []
+    let factory
+    runInNewContext(source, {
+      window: { __ModuleLoader__: { load: row => { factory = row.factory } } },
+      document: { createElement: () => ({ setAttribute() {} }), head: { append: style => styles.push(style.textContent) } },
+    })
+    // Only inspect emitted styles; production module and renderer loading are
+    // covered by the headless fixture. Stop at the first platform import.
+    const stop = new Error('stop after style injection')
+    assert.throws(() => factory(() => { throw stop }), error => error === stop)
+    assert.equal(styles.length, 1)
+    const names = new Set([...styles[0].matchAll(/\.([A-Za-z_][\w-]*)/g)].map(m => m[1]))
+    assert.ok(names.size > 0)
+    classes.push(names)
+  }
+  assert.deepEqual([...classes[0]].filter(name => classes[1].has(name)), [], 'CSS Modules from different bundles must not overwrite each other')
+})

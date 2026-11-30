@@ -27,7 +27,10 @@ export async function buildAdapters({ runtime, output, check = false }) {
     const result = await build({
       absWorkingDir: root, entryPoints: ['src/client/index.ts'], bundle: true, write: false,
       outdir: 'adapter-build', format: 'cjs', platform: 'browser', target: 'es2022', jsx: 'automatic',
-      minify: true, legalComments: 'inline', charset: 'utf8', metafile: true,
+      // Independently built local-css modules share one document. Keep their
+      // filename-qualified names; identifier minification would reuse .a/.b.
+      minifyWhitespace: true, minifySyntax: true, minifyIdentifiers: false,
+      legalComments: 'inline', charset: 'utf8', metafile: true,
       nodePaths: [join(home, 'node_modules'), join(resolve(runtime), 'node_modules')],
       define: { 'process.env.DSH_CLIENT_TITLE': '"EduWork@ECNU"', 'process.env.NODE_ENV': '"production"' },
       external: ['react', 'react/*', 'react-dom', 'react-dom/*', '@deepseek-ai/cordis', '@deepseek-ai/dsh-client-store', '@deepseek-ai/dsh-client-ui-primitives'],

@@ -14,6 +14,7 @@ try {
     node edition/adapters/ui/build.mjs --runtime $env:EDUWORK_TEST_RUNTIME --check
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-feedback/test/*.test.mjs
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-cloud/test/*.test.mjs
+    node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-platform/test/*.test.mjs
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-aiconsole/test/*.test.mjs
     node --test edition/plugins/tool-ecnu-music/test/core.test.mjs edition/plugins/tool-ecnu-music/test/download.test.mjs edition/plugins/tool-ecnu-music/test/library.test.mjs edition/plugins/tool-ecnu-music/test/score.test.mjs edition/plugins/tool-ecnu-music/test/song.test.mjs edition/plugins/tool-ecnu-music/test/timeline.test.mjs edition/plugins/tool-ecnu-music/test/preview-server.test.mjs edition/plugins/tool-ecnu-music/test/reading.test.mjs edition/plugins/tool-ecnu-music/test/media-delivery.test.mjs edition/plugins/tool-ecnu-music/test/notation.test.mjs
     node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/tool-ecnu-music/test/mounted.test.mjs edition/plugins/tool-ecnu-music/test/runtime.test.mjs

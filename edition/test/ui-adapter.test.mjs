@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { packages } from '../adapters/ui/patches.mjs'
@@ -61,4 +61,27 @@ test('independently built layout and workspace CSS do not share generated class 
     classes.push(names)
   }
   assert.deepEqual([...classes[0]].filter(name => classes[1].has(name)), [], 'CSS Modules from different bundles must not overwrite each other')
+})
+
+test('formal product installs the reviewed UI bytes and activates only the school providers', {
+  skip: !process.env.EDUWORK_CORE_ROOT,
+}, async () => {
+  const json = async path => JSON.parse(await readFile(path, 'utf8'))
+  const product = dirname(resolve(runtime))
+  const boot = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')))
+  const { loadDistributionBundleLayers } = await import(pathToFileURL(resolve(process.env.EDUWORK_CORE_ROOT, 'scripts/distribution-config-patches.mjs')))
+  const identity = await json(join(product, 'assembly.json'))
+  const layers = await loadDistributionBundleLayers(runtime, identity.bundles, boot)
+  const composition = await json(join(product, 'composition.json'))
+  const policy = await json(join(runtime, 'node_modules/@deepseek-ai/dsh-desktop-host/lib/distribution-policy.patch.json'))
+  const active = (rows, on = true) => rows.flatMap(row => row.group
+    ? active(row.config, on && !row.disabled) : on && !row.disabled ? [row] : [])
+  const preferences = Object.keys(packages).map(kind => ({ id: 'ui-' + kind, disabled: false }))
+  const rows = active(composeEntries([...layers, composition, preferences, policy]))
+  for (const [kind, name] of Object.entries(packages)) {
+    assert.equal(rows.filter(row => row.name === name).length, 1)
+    assert.equal(rows.some(row => row.name === '@deepseek-ai/dsh-client-ui-' + kind), false)
+    const reviewed = await readFile(new URL(`../plugins/ecnu-ui-${kind}/lib/client.js`, import.meta.url))
+    assert.deepEqual(await readFile(join(runtime, 'node_modules', name, 'lib/client.js')), reviewed)
+  }
 })

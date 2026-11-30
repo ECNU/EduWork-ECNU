@@ -6,6 +6,7 @@ import { createProjectReader } from './projects.js'
 
 const id = z.string().min(1).max(256)
 const input = z.object({ lease: z.string().uuid(), projectKey: id, workspaceID: id.optional() }).strict()
+const stateInput = input.extend({ sessionID: id.optional() }).refine(value => !value.sessionID || !!value.workspaceID)
 const binding = z.object({ scope: z.string().length(64), workspaceID: id, projectKey: id, notebookID: z.number().int().positive(), projectID: id.nullable(), title: z.string().max(300), revision: z.string().uuid() }).strict()
 export const knowledgeDomain = defineDomain({ name: 'ecnu_cloud_knowledge', version: 1, tables: { workspaces: domainTable(binding) } })
 const key = (scope, workspaceID) => createHash('sha256').update(JSON.stringify([scope, workspaceID])).digest('hex')
@@ -80,8 +81,27 @@ export function createKnowledge(service, reader = createProjectReader(service)) 
       await current(c); return { bindings, conversations }
     }),
     state: (value, signal) => service.browser.run(async () => {
-      const p = input.parse(value), { c, row } = await service.projects.selection({ lease: p.lease, projectKey: p.projectKey }, signal)
+      const p = stateInput.parse(value), { c, row } = await service.projects.selection({ lease: p.lease, projectKey: p.projectKey }, signal)
       const status = await projectState(c, row.projectKey)
+      if (p.sessionID) {
+        if (status.state !== 'available') fail('project_' + status.state)
+        if (status.workspaceID !== p.workspaceID) fail('project_workspace_mismatch')
+        const workspace = service.ctx.workspaceRegistry.get(p.workspaceID)
+        if (!workspace?.sessionIds.includes(p.sessionID)) fail('missing_or_moved_session')
+        // A cached renderer destination is insufficient: the Session's actual
+        // cwd must still resolve to the currently granted local workspace.
+        const persistence = service.ctx.get('sessionPersistence')
+        if (!persistence) fail('not_configured')
+        const handle = await persistence.open(p.sessionID, 'read', { signal: c.signal })
+        try {
+          const owner = await service.ctx.workspaceRegistry.resolveByPath(handle.header.cwd)
+          if (handle.header.id !== p.sessionID || owner?.id !== p.workspaceID) fail('project_workspace_mismatch')
+        } finally { await handle.close() }
+        const latest = await projectState(c, row.projectKey)
+        if (latest.state !== 'available' || latest.revision !== status.revision) fail('binding_changed')
+        if (!workspace.sessionIds.includes(p.sessionID)) fail('missing_or_moved_session')
+        await current(c)
+      }
       return { bindingState: status.state, workspaceID: status.workspaceID }
     }),
     connect: (value, signal) => service.browser.run(async () => {

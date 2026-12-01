@@ -11,7 +11,7 @@ test('official Gateway accepts import cancellation without serializing signals a
   fibers.push(await ctx.plugin(class extends Service {
     constructor(ctx) {
       super(ctx, 'connection'); this.interactions = 'none'; this.isLoopback = true; this.generation = { getSnapshot: () => undefined }
-      this.rpc = { open: async function* () {}, call: async (path, endpoint, payload, signal) => { calls.push({ path, endpoint, payload, signal }); return { ok: true, value: endpoint.endsWith('cloudImport') ? { state: 'available', sessionID: 'session-synthetic', workspaceID: 'workspace', reused: false } : endpoint.endsWith('cloudWorkspaceBindings') ? { state: 'available', bindings: [{ projectKey: 'notebook-30', title: 'Project', workspaceID: 'workspace' }] } : { state: 'available', workspaceID: 'workspace', bindingState: 'available' } } } }
+      this.rpc = { open: async function* () {}, call: async (path, endpoint, payload, signal) => { calls.push({ path, endpoint, payload, signal }); return { ok: true, value: endpoint.endsWith('cloudProjects') ? { state: 'available', projects: [], incomplete: false } : endpoint.endsWith('cloudImport') ? { state: 'available', sessionID: 'session-synthetic', workspaceID: 'workspace', reused: false } : endpoint.endsWith('cloudWorkspaceBindings') ? { state: 'available', bindings: [{ projectKey: 'notebook-30', title: 'Project', workspaceID: 'workspace' }] } : { state: 'available', workspaceID: 'workspace', bindingState: 'available' } } } }
     }
   }))
   fibers.push(await ctx.plugin(Gateway))
@@ -21,6 +21,13 @@ test('official Gateway accepts import cancellation without serializing signals a
   assert.equal(calls.length, 1); assert.equal(calls[0].endpoint, 'ecnuCloud/cloudImport')
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0].payload)), { args: { input } })
   controller.abort(); assert.equal(calls[0].signal.aborted, true)
+  const projectSignal = new AbortController(), projectInput = { lease: input.lease, refresh: true }
+  assert.equal((await ctx.remote.ecnuCloud.cloudProjects(projectInput, projectSignal.signal)).ok, true)
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).payload)), { args: { input: projectInput } })
+  projectSignal.abort(); assert.equal(calls.at(-1).signal.aborted, true)
+  const projects = descriptorsFor('cloudProjects'), detail = descriptorsFor('cloudProject')
+  assert.deepEqual(projects.parse({ lease: input.lease, refresh: true }), { lease: input.lease, refresh: true })
+  assert.throws(() => detail.parse({ lease: input.lease, projectKey: 'notebook-30', refresh: true }))
   for (const method of ['cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings']) {
     const cancellation = new AbortController(), args = { lease: input.lease, ...(method === 'cloudWorkspaceBindings' ? {} : { projectKey: 'notebook-30', workspaceID: 'workspace' }), ...(method === 'cloudWorkspaceState' ? { sessionID: 'session-synthetic' } : {}) }
     assert.equal((await ctx.remote.ecnuCloud[method](args, cancellation.signal)).ok, true)
@@ -29,3 +36,5 @@ test('official Gateway accepts import cancellation without serializing signals a
     cancellation.abort(); assert.equal(call.signal.aborted, true)
   }
 })
+
+function descriptorsFor(method) { return contribution.descriptors.find(row => row.method === method).parameters[0].codec.schema }

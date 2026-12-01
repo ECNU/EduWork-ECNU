@@ -20,7 +20,7 @@ The account reader is an optional dependency. When absent or unloaded, points an
 
 When the Host-only `oidcAccounts.accountIdentity` capability exists, normal token renewal preserves points, quota and invitation requests; logout, account replacement and a new authorization discard older requests. Points/invitation results may include a random `accountRevision`. The read-only `accountState(profileID)` checks the same revision without fetching points or creating invitations. This revision contains no identity, is not persisted across processes, and grants no authorization. The client rechecks standard credential events, preserving an open invitation when the revision is unchanged and clearing it otherwise. Older OIDC packages remain compatible but conservatively discard pending results on credential changes. Network timeouts are retryable service failures and do not ask users to sign in again.
 
-Enable only with an `ecnu-aiconsole` service for the same Profile and an OIDC client supporting `oidc.account.footer.details`. Optional consent is not required. Points are disabled by default; missing slots leave existing quota functionality intact. Once compatible components are available, the edition can configure:
+Enable only with an `ecnu-aiconsole` service for the same Profile and an OIDC client supporting `oidc.account.footer.details`. Optional consent is not required. The entry is hidden when `points` is absent; missing slots leave existing quota functionality intact. The school edition supplies the configuration below while preserving explicit user settings and server authorization checks:
 
 ```json
 {

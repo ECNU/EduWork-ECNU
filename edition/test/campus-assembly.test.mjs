@@ -12,19 +12,24 @@ const ids=['ecnu-aiconsole','ecnu-feedback','ecnu-cloud','ecnu-platform']
 const json=async path=>JSON.parse(await readFile(path,'utf8'))
 const edition=await json(new URL('../distribution.json',import.meta.url))
 
-test('new feature defaults do not materialize points or change account authorization', {skip:!core}, async()=>{
+test('campus defaults include points without silently changing account authorization', {skip:!core}, async()=>{
   const {pluginConfigurationDefaults}=await import(pathToFileURL(join(core,'dsh-host/configuration-documentation.mjs')))
   const metadata=await json(new URL('../desktop/configuration-options.json',import.meta.url))
   const defaults=pluginConfigurationDefaults([{insert:edition.plugins.map(({id,config})=>({id,config}))}],metadata)
-  assert.equal(defaults['ecnu-account-resources'].points,undefined)
+  assert.deepEqual(defaults['ecnu-account-resources'].points, {
+    profileID:'ecnu',modelBaseURL:'https://chat.ecnu.edu.cn/open/api/v1',workerBaseURL:'https://chat.ecnu.edu.cn/api/worker/v1',
+  })
   assert.ok(!JSON.stringify(defaults).includes('additionalScopes'))
   const {effectiveDisabledSkills,skillToggleSettings}=await import(pathToFileURL(join(core,'dsh-plugins/skill-settings-native/lib/policy.js')))
   const {loadUserConfig}=await import(pathToFileURL(join(core,'dsh-host/user-config.mjs')))
   const seed=loadUserConfig(fileURLToPath(new URL('../desktop/eduwork.jsonc',import.meta.url)))
+  assert.deepEqual({...seed.pluginConfig['ecnu-account-resources'].points},defaults['ecnu-account-resources'].points)
   const settings=seed.pluginConfig['eduwork-skill-settings']
   assert.ok(effectiveDisabledSkills(settings).has('ecnu-aiconsole'))
   assert.ok(!effectiveDisabledSkills({...settings,...skillToggleSettings(settings,'ecnu-aiconsole',true)}).has('ecnu-aiconsole'))
   const {mergeConfigurationDefaults}=await import(pathToFileURL(join(core,'dsh-host/configuration-documentation.mjs')))
+  const upgraded=mergeConfigurationDefaults({plugins:defaults},{plugins:{'ecnu-account-resources':{profileIDs:['ecnu']}}})
+  assert.deepEqual(upgraded.plugins['ecnu-account-resources'].points,defaults['ecnu-account-resources'].points)
   // The old JSONC empty array is indistinguishable from an explicit preference.
   // Preserve it; do not claim that upgrading silently changes Skill settings.
   const old=mergeConfigurationDefaults({plugins:{'eduwork-skill-settings':settings}},{plugins:{'eduwork-skill-settings':{defaultDisabled:[]}}})

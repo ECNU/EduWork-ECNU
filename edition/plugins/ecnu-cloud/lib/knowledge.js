@@ -78,7 +78,8 @@ export function createKnowledge(service, reader = createProjectReader(service)) 
       await service.ready
       const conversations = [...service.domain.table('conversations').entries()].map(([, row]) => row).filter(row => row.scope === c.scope)
         .slice(0, 2000).map(row => ({ conversationID: row.sourceID, sessionID: row.sessionID, workspaceID: row.workspaceID, projectID: row.projectID }))
-      await current(c); return { bindings, conversations }
+      const projectSessions = await service.projectSessions.list(c)
+      await current(c); return { bindings, conversations, projectSessions }
     }),
     state: (value, signal) => service.browser.run(async () => {
       const p = stateInput.parse(value), { c, row } = await service.projects.selection({ lease: p.lease, projectKey: p.projectKey }, signal)

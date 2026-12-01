@@ -8,7 +8,7 @@ if (!process.env.EDUWORK_UI_TEST_DEPS || !process.env.EDUWORK_TEST_RUNTIME) thro
 const dependencies = process.env.EDUWORK_UI_TEST_DEPS.split(delimiter), runtime = process.env.EDUWORK_TEST_RUNTIME
 const require = createRequire(join(dependencies[0], '../package.json')), { chromium } = require('playwright-core')
 const { build } = createRequire(join(runtime, 'package.json'))('esbuild')
-const primitiveSource = [...['Button', 'Input', 'UserMessageBubble', 'FileTypeIcon', 'Tooltip'].map(n => `export {${n}} from '@deepseek-ai/dsh-client-ui-primitives/src/${n}.tsx'`),
+const primitiveSource = [...['Button', 'Menu', 'Modal', 'Input', 'UserMessageBubble', 'FileTypeIcon', 'Tooltip'].map(n => `export {${n}} from '@deepseek-ai/dsh-client-ui-primitives/src/${n}.tsx'`),
   "export * from '@deepseek-ai/dsh-client-ui-primitives/src/icons/index.tsx'",
   "export {MarkdownText} from '@deepseek-ai/dsh-client-ui-primitives/src/markdown/MarkdownText.tsx'",
   "export {MarkdownDelegateProvider} from '@deepseek-ai/dsh-client-ui-primitives/src/markdown/MarkdownDelegate.tsx'"].join('\n')

@@ -150,7 +150,7 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
   const matches = (value: string) => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
   const navigation = cloudState?.lease === lease.current ? cloudState : null
   const entries = (cloudRows: any[], project: any = null, workspaceID?: string) => conversationEntries({ cloudRows,
-    bindings: navigation?.conversations, workspaceBindings: navigation?.bindings, workspaces: localWorkspaces,
+    bindings: navigation?.conversations, workspaceBindings: navigation?.bindings, projectSessions: navigation?.projectSessions, workspaces: localWorkspaces,
     sessions: localSessions, archived: archivedSessions, project, workspaceID })
   const rows = lease.current ? entries(list?.items ?? []).filter((row: any) => matches(row.title)) : []
   const projectRows = view.kind === 'project' ? entries(detail?.conversations ?? [], view.row, detail?.workspaceID) : []
@@ -159,6 +159,7 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
     const g = generation.current, s = ++selection.current
     const workspace = localWorkspaces.find((w: any) => w.workspaceId === entry.workspaceID)
     if (entry.kind === 'continued' && !navigation?.conversations.some((row: any) => row.conversationID === entry.cloud.conversationID && row.sessionID === entry.sessionID && row.workspaceID === entry.workspaceID)) { setError('会话关联已变化，请刷新列表。'); return }
+    if (entry.kind === 'local' && !navigation?.projectSessions?.some((row: any) => row.sessionID === entry.sessionID && row.workspaceID === entry.workspaceID && row.projectKey === entry.projectKey)) { setError('项目会话来源已变化，请刷新列表。'); return }
     if (!workspace?.sessionIds.includes(entry.sessionID) || archivedSessions.includes(entry.sessionID) || !localSessions[entry.sessionID] || localSessions[entry.sessionID].blank) { setError('这条本地会话已移动或归档，请刷新列表。'); return }
     try { await openSession(entry.sessionID, () => g === generation.current && s === selection.current) }
     catch { if (g === generation.current && s === selection.current) setError('暂时无法打开本地会话，请稍后重试。') }
@@ -170,11 +171,11 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
     {view.kind !== 'home' && <header className="ecnu-topbar"><Button variant="ghost" size="sm" className="ecnu-back" aria-label={view.parent?.kind === 'project' ? '返回项目' : '返回云端列表'} onClick={back}><IconChevronRightOutlineRegular size={18} /></Button><h1 ref={heading} tabIndex={-1}>{view.row.title}</h1><Tooltip label="正在预览 ChatECNU 云端内容；首次发送时在本地接续" side="bottom" delayMs={350} portal><span className="ecnu-caption" tabIndex={0} aria-label="ChatECNU 云端预览" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><IconGlobeOutlineRegular size={14} />ChatECNU</span></Tooltip></header>}
     {error && (view.kind !== 'home' || tab === 'recent' || !lease.current) && <div role="alert" className="ecnu-error">{error}<Button variant="ghost" size="sm" onClick={() => void load(1, true)}>重新读取</Button></div>}
     <div className="ecnu-scroll" key={view.kind + (view.row?.conversationID ?? view.row?.sourceID ?? view.row?.projectKey ?? '')}>
-      {view.kind === 'home' && <div className="ecnu-home"><div className="ecnu-home-heading"><div><h1 ref={heading} tabIndex={-1}>{tab === 'recent' ? '会话' : '项目'}</h1><p className="ecnu-subtitle">{tab === 'recent' ? 'ChatECNU 与本地工作区的会话。' : '查看 ChatECNU 项目、资料和关联工作区。'}</p></div><Button variant="ghost" size="sm" aria-label="刷新云端内容" disabled={busy || projectsBusy} onClick={() => void load(1, true)}><IconRefreshOutlineRegular size={17} /></Button></div>
+      {view.kind === 'home' && <div className="ecnu-home"><div className="ecnu-home-heading"><div><h1 ref={heading} tabIndex={-1}>{tab === 'recent' ? '会话' : '项目'}</h1><p className="ecnu-subtitle">{tab === 'recent' ? '查看 ChatECNU 会话及其本地续聊。' : '查看 ChatECNU 项目、资料和关联工作区。'}</p></div><Button variant="ghost" size="sm" aria-label="刷新云端内容" disabled={busy || projectsBusy} onClick={() => void load(1, true)}><IconRefreshOutlineRegular size={17} /></Button></div>
         <div className="ecnu-toolbar"><Input className="ecnu-search" icon={<IconSearchOutlineRegular size={16} />} aria-label={tab === 'recent' ? '筛选已加载的会话' : '搜索项目'} placeholder={tab === 'recent' ? '查找会话' : '查找项目'} value={query} onChange={e => setQuery(e.target.value)} /></div>
         <div role="region" aria-label={tab === 'recent' ? '全部会话' : '全部项目'}>
         {tab === 'recent' ? <>{busy && !list ? <Loading /> : <ConversationList rows={rows} {...listProps} grouped />}
-          {!busy && !rows.length && <div className="ecnu-empty"><strong>{query ? '没有匹配的会话' : '还没有会话'}</strong>{query ? '试试其他标题关键词。' : 'ChatECNU 普通会话和默认工作区的本地会话会出现在这里。'}</div>}
+          {!busy && !rows.length && <div className="ecnu-empty"><strong>{query ? '没有匹配的会话' : '还没有会话'}</strong>{query ? '试试其他标题关键词。' : 'ChatECNU 会话及其在 EduWork 中的续聊会出现在这里。'}</div>}
           {query && list?.hasMore && <p className="ecnu-caption">正在筛选已加载的会话，可继续加载更早记录。</p>}
           {list?.hasMore && <div className="ecnu-loadmore"><Button variant="ghost" disabled={busy} onClick={() => void load(list.page + 1)}>{busy ? '正在读取…' : '加载更早的会话'}</Button></div>}</>
           : <>{projectsBusy && !projectList ? <Loading /> : <>{projectError && <p role="alert" className="ecnu-notice">{projectError}</p>}{projectList?.incomplete && <p className="ecnu-notice">部分项目会话的关联暂未读取完整，可刷新后重试。资料仍按当前账号权限读取。</p>}
@@ -186,7 +187,6 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
       </div>}
       {view.kind === 'conversation' && (reading ? <div className="ecnu-transcript"><Loading /></div> : preview && <Transcript preview={preview} />)}
       {view.kind === 'project' && <div className="ecnu-home"><div className="ecnu-project-title"><Tooltip label={statusFor(view.row).label} side="top" delayMs={350} portal><span className="ecnu-project-status" data-project-status={statusFor(view.row).kind} tabIndex={0} aria-label={statusFor(view.row).label}><ProjectStatusIcon status={statusFor(view.row)} size={24} /></span></Tooltip><div><h1>{view.row.title}</h1><p className="ecnu-subtitle">{view.row.description || '以云端知识库为基础，在本地工作区开展工作。'}</p></div></div>
-        <p className="ecnu-project-binding">{detail?.workspaceID ? `已关联本地工作区 · 云端资料可检索` : '当前为云端预览。首次发送时设置本地项目工作区。'}</p>
         <Tabs value={projectTab} onChange={setProjectTab} items={[["conversations", '会话'], ["sources", `云端资料${detail ? ' ' + detail.sources.length : ''}`]]} label="项目内容" />
         <div role="tabpanel" id="ecnu-panel-项目内容" aria-labelledby={`ecnu-tab-项目内容-${projectTab}`}>
         {reading ? <Loading /> : detail && (projectTab === 'conversations' ? <><ConversationList rows={projectRows} {...listProps} />{!projectRows.length && <div className="ecnu-empty">{view.row.projectID ? '这个项目还没有会话，可以在下面开始。' : '暂未发现关联的项目会话，仍可查看资料。'}</div>}</>
@@ -210,7 +210,7 @@ export async function apply(ctx: any) {
     }
     const store = createCloudNavigation(api, watch, () => inner.layout.selectPanel('ecnu-cloud'))
     inner.effect(() => () => store.dispose())
-    const createSession = async (workspaceID: string, current: () => boolean) => { if (!current()) throw Error('Expired'); return inner.uiWorkspace.connectWorkspace(workspaceID) }
+    const createSession = async (workspaceID: string, current: () => boolean) => { if (!current()) throw Error('Expired'); return inner.sessions.create({ workspaceId: workspaceID }) }
     const sendSession = async (sessionID: string, prompt: string, current: () => boolean, lease: string, project?: { projectKey: string, workspaceID: string }) => {
       await inner.sessions.refresh()
       await inner.sessions.using(sessionID, { source: 'workspaceOperation' }, async (ref: any) => {

@@ -11,16 +11,18 @@ const projects = [{ projectKey: 'notebook-1', projectID: 'p1', title: '研究项
 const workspaces = [{ workspaceId: 'local-workspace', title: 'default-workspace', path: '/synthetic/default', sessionIds: [] }, { workspaceId: 'project-workspace', title: '研究项目', path: '/synthetic/project', sessionIds: [] }]
 const sessions: Record<string, any> = {}
 const archived: string[] = []
+const projectSessions: any[] = []
 async function api(method: string, input?: any, signal?: AbortSignal) {
   calls.push({ method, input }); signal?.addEventListener('abort', () => aborted.push(method), { once: true })
   if (delayed === method) { delayed = undefined; await new Promise(resolve => { release = resolve; signal?.addEventListener('abort', () => resolve(null), { once: true }) }) }
   if (signal?.aborted) throw Error('Aborted')
   if (method === 'cloudState') return connected ? { state: 'available', lease: 'test-lease' } : { state: 'not_connected' }
   if (!connected) return { state: 'account_changed' }
-  if (method === 'cloudWorkspaceBindings') return { state: 'available', bindings: [...bindings.values()], conversations: [...imports.values()] }
+  if (method === 'cloudWorkspaceBindings') return { state: 'available', bindings: [...bindings.values()], conversations: [...imports.values()], projectSessions }
   if (method === 'cloudWorkspaceState') return { state: 'available', bindingState: bindings.has(input.projectKey) ? 'available' : 'unbound', workspaceID: bindings.get(input.projectKey)?.workspaceID }
   if (method === 'cloudWorkspaceConnect') { bindings.set(input.projectKey, { projectKey: input.projectKey, workspaceID: input.workspaceID, title: '研究项目' }); return { state: 'available', bindingState: 'available', workspaceID: input.workspaceID } }
   if (method === 'cloudWorkspaceDisconnect') { bindings.delete(input.projectKey); return { state: 'available', bindingState: 'unbound' } }
+  if (method === 'cloudRegisterProjectSession') { if (!projectSessions.some(row => row.sessionID === input.sessionID)) projectSessions.push({ projectKey: input.projectKey, workspaceID: input.workspaceID, sessionID: input.sessionID }); return {state: 'available', sessionID: input.sessionID, workspaceID: input.workspaceID} }
   if (method === 'cloudImport') {
     if (!imports.has(input.conversationID)) {
       const sessionID = 'local-' + input.conversationID, row = rows.find(r => r.conversationID === input.conversationID)!
@@ -56,6 +58,7 @@ window.fixture = { async seedLists() {
   workspaces[0].sessionIds.push('ordinary-local', 'ordinary-continued', 'archived', 'blank')
   workspaces[1].sessionIds.push('project-local', 'project-continued')
   Object.assign(sessions, { 'ordinary-local': { title: '默认工作区本地任务', updatedAt: now - 2000 }, 'ordinary-continued': { title: '已改名的本地续聊', updatedAt: now - 1000 }, 'other-continuation': { title: '其他工作区的普通续聊', updatedAt: now - 3000 }, unrelated: { title: '其他工作区无关任务', updatedAt: now }, 'project-local': { title: '项目本地任务', updatedAt: now - 4000 }, 'project-continued': { title: '项目已接续会话', updatedAt: now - 5000 }, archived: { title: '不应展示的归档任务', updatedAt: now }, blank: { title: '不应展示的空白任务', blank: true } })
+  projectSessions.push({projectKey:'notebook-1', workspaceID:'project-workspace', sessionID:'project-local'})
   archived.push('archived')
   imports.set('cloud-1', { conversationID: 'cloud-1', sessionID: 'ordinary-continued', workspaceID: 'local-workspace', projectID: null })
   imports.set('cloud-3', { conversationID: 'cloud-3', sessionID: 'other-continuation', workspaceID: 'extra', projectID: null })

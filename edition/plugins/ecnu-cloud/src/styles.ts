@@ -1,4 +1,5 @@
 export const styles = `
+.ecnu-project-workspace-control{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}.ecnu-bound-workspace{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;overflow-wrap:anywhere}.ecnu-bound-workspace:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
 .ecnu-project-status{display:inline-flex;align-items:center;justify-content:center;width:24px;flex:none;color:var(--ecnu-muted)}.ecnu-project-title>.ecnu-project-status{width:40px;height:40px}
 .ecnu-conversation-row{display:flex;align-items:center;gap:2px}.ecnu-conversation-row>.ecnu-row{flex:1;min-width:0}.ecnu-conversation-row>.ecnu-row>svg{color:var(--ecnu-muted)}.ecnu-conversation-origin{width:28px;flex:none}.ecnu-cloud .ecnu-cloud-icon{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--ecnu-muted);cursor:pointer;height:28px;padding:0}.ecnu-cloud .ecnu-cloud-icon:hover{background:var(--ecnu-soft)}
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Button, IconFolderOpenOutlineRegular, IconCheckOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, Menu, Modal, IconLinkOutlineRegular, IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import { workspaceDisplayTitle } from '@deepseek-ai/dsh-api-workspace-controller/default-workspace'
 
 const messages: Record<string, string> = {
@@ -11,58 +11,73 @@ const messages: Record<string, string> = {
   rate_limited: '项目查询较多，请稍后重试。',
 }
 const errorText = (state: string) => messages[state] ?? '暂未完成关联，请重试。已创建的本地工作区会保留。'
-export function ProjectWorkspace({ project, lease, api, openWorkspace, renderFactorySlot, useWorkspaces }: any) {
+export function ProjectWorkspace({ project, lease, api, renderFactorySlot, useWorkspaces, conversationID, changed, disabled = false, onError }: any) {
   const workspaces = useWorkspaces((state: any) => state.items)
-  const [binding, setBinding] = useState<any>(null), [busy, setBusy] = useState(false), [picker, setPicker] = useState(false), [error, setError] = useState('')
+  const [binding, setBinding] = useState<any>(null), [busy, setBusy] = useState(false), [picker, setPicker] = useState(false), [error, setLocalError] = useState('')
+  const [menu, setMenu] = useState(false), [confirmUnlink, setConfirmUnlink] = useState(false)
   const active = useRef(true), request = useRef<AbortController | null>(null), anchor = useRef<HTMLButtonElement>(null)
+  const setError = (message: string) => { setLocalError(message); onError?.(message) }
   const current = (controller: AbortController) => active.current && request.current === controller && !controller.signal.aborted
-  const input = { lease, projectKey: project.projectKey }
-  async function refresh() {
+  const input = { lease, projectKey: project.projectKey ?? binding?.projectKey }
+  async function refresh(notify = false) {
     const controller = new AbortController(); request.current?.abort(); request.current = controller
     setError('')
-    try { const value = await api('cloudWorkspaceState', input, controller.signal); if (current(controller)) { if (value.state !== 'available') setError(errorText(value.state)); else setBinding(value) } }
+    try {
+      let projectKey = project.projectKey
+      if (!projectKey && conversationID) {
+        const destination = await api('cloudDestination', { lease, conversationID }, controller.signal)
+        if (!current(controller)) return
+        if (destination.state !== 'available') { setError(errorText(destination.state)); return }
+        projectKey = destination.projectKey
+      }
+      if (!projectKey) { setError('项目关联暂未读取完整，请稍后刷新重试。'); return }
+      const value = await api('cloudWorkspaceState', { lease, projectKey }, controller.signal)
+      if (current(controller)) { if (value.state !== 'available') setError(errorText(value.state)); else { setBinding({ ...value, projectKey }); if (notify) changed?.() } }
+    }
     catch { if (current(controller)) setError(errorText('unavailable')) }
   }
   useEffect(() => { active.current = true; void refresh(); return () => { active.current = false; request.current?.abort() } }, [])
   async function connect(workspaceID: string) {
+    if (busy || disabled || !input.projectKey) return
     setPicker(false); setBusy(true); setError('')
     const controller = new AbortController(); request.current?.abort(); request.current = controller
     try {
       const value = await api('cloudWorkspaceConnect', { ...input, workspaceID }, controller.signal)
       if (!current(controller)) return
       if (value.state !== 'available') { setError(errorText(value.state)); return }
-      setBinding(value)
-      await openWorkspace(value.workspaceID, () => current(controller))
+      setBinding({ ...value, projectKey: input.projectKey }); changed?.()
     } catch { if (current(controller)) setError(errorText('unavailable')) }
     finally { if (current(controller)) setBusy(false) }
   }
   async function disconnect() {
-    setBusy(true); setError('')
+    if (busy || disabled || !binding?.workspaceID) return
+    setMenu(false); setBusy(true); setError('')
     const controller = new AbortController(); request.current?.abort(); request.current = controller
-    try { const value = await api('cloudWorkspaceDisconnect', { ...input, workspaceID: binding.workspaceID }, controller.signal); if (current(controller)) { if (value.state !== 'available') setError(errorText(value.state)); else setBinding(value) } }
+    try { const value = await api('cloudWorkspaceDisconnect', { ...input, workspaceID: binding.workspaceID }, controller.signal); if (current(controller)) { if (value.state !== 'available') setError(errorText(value.state)); else { setBinding({ ...value, projectKey: input.projectKey }); setConfirmUnlink(false); changed?.() } } }
     catch { if (current(controller)) setError(errorText('unavailable')) }
-    finally { if (current(controller)) setBusy(false) }
-  }
-  async function open() {
-    const controller = new AbortController(); request.current?.abort(); request.current = controller
-    setBusy(true); setError('')
-    try { await openWorkspace(binding.workspaceID, () => current(controller)) } catch { if (current(controller)) setError('暂时无法打开本地工作区，请检查目录后重试。') }
     finally { if (current(controller)) setBusy(false) }
   }
   const bound = binding?.bindingState === 'available', stale = binding?.workspaceID && !bound
   const workspace = workspaces.find((item: any) => item.workspaceId === binding?.workspaceID)
-  return <section className="ecnu-project-workspace" aria-label="项目工作区">
-    <div className="ecnu-project-workspace-main"><span className="ecnu-folder">{bound ? <IconCheckOutlineRegular size={21} /> : <IconFolderOpenOutlineRegular size={22} />}</span>
-      <div className="ecnu-project-workspace-copy"><strong>{bound ? `已关联 ${workspace ? workspaceDisplayTitle(workspace.title, '默认工作区') : '本地工作区'}` : '在本地开展这个项目'}</strong>
-        <p>{bound ? '工作区内已启用本项目的知识库检索与资料读取。' : '创建或选择工作区，其中的会话会自动获得本项目的只读检索能力。'}</p></div>
-      {bound ? <Button variant="primary" className="ecnu-continue-primary" disabled={busy} onClick={() => void open()}>打开工作区</Button>
-        : !stale && <Button ref={anchor} variant="primary" className="ecnu-continue-primary" disabled={busy || !binding} aria-haspopup="menu" aria-expanded={picker} onClick={() => setPicker(true)}>{busy ? '正在关联…' : '创建项目工作区'}</Button>}
-    </div>
-    {renderFactorySlot('workspace.picker', { open: picker, anchorRef: anchor, selectedId: binding?.workspaceID, onPick: (id: string) => { if (!busy) void connect(id) }, onClose: () => setPicker(false) })}
-    <div className="ecnu-project-workspace-foot"><span>云端资料按需读取，任务和产物保存在本地工作区。</span>{binding?.workspaceID && <Button variant="ghost" size="sm" disabled={busy} onClick={() => void disconnect()}>解除关联</Button>}</div>
-    {stale && <p role="alert" className="ecnu-notice">{errorText(binding.bindingState)}</p>}
-    {error && <p role="alert" className="ecnu-notice">{error}<Button variant="ghost" size="sm" disabled={busy} onClick={() => void refresh()}>刷新关联状态</Button></p>}
-  </section>
+  return <div className="ecnu-project-workspace-control" role="group" aria-label="项目工作区">
+    {(bound || !stale) && <Button ref={anchor} variant="ghost" size="sm" disabled={busy || disabled || !binding} aria-haspopup="menu" aria-expanded={bound ? menu : picker}
+      title={bound ? `${workspace?.path ?? ''} · 此项目的会话共用该工作区，已启用云端资料检索。点击管理关联。` : '为此项目选择或新建一个本地工作区；项目内的会话共用它。'}
+      onClick={() => bound ? setMenu(true) : setPicker(true)}>
+      {busy ? '正在处理…' : bound ? workspace ? workspaceDisplayTitle(workspace.title, '默认工作区') : '本地工作区' : !binding && !error ? '正在读取工作区…' : '选择项目工作区'}
+      {bound && <IconLinkOutlineRegular size={13} aria-hidden="true" />}<IconChevronDownOutlineRegular size={13} />
+    </Button>}
+    <Menu open={menu && bound} anchor={null} anchorRef={anchor} side="top" portal items={[{ id: 'unlink', label: '解除项目关联…', disabled: busy || disabled }]}
+      onClose={() => setMenu(false)} onSelect={() => { if (!busy && !disabled) { setMenu(false); setConfirmUnlink(true) } }} />
+    <Modal open={confirmUnlink} title="解除项目关联？" closeLabel="关闭" onClose={() => { if (!busy) setConfirmUnlink(false) }}
+      footer={<><Button variant="ghost" disabled={busy} data-modal-autofocus onClick={() => setConfirmUnlink(false)}>取消</Button><Button variant="primary" style={{ color: 'var(--dsw-static-neutral-bluish-00,#fff)' }} disabled={busy || disabled} onClick={() => void disconnect()}>{busy ? '正在解除…' : '解除关联'}</Button></>}>
+      <p>解除「{project.title || '当前项目'}」与「{workspace ? workspaceDisplayTitle(workspace.title, '默认工作区') : '本地工作区'}」的关联后，该工作区将停止使用此项目的云端资料检索。</p>
+      <p>本地会话、文件和当前草稿都会保留，不会删除或移动。之后可重新选择项目工作区。</p>
+      {error && <p role="alert">{error}</p>}
+    </Modal>
+    {renderFactorySlot('workspace.picker', { open: picker, anchorRef: anchor, selectedId: binding?.workspaceID, onPick: (id: string) => { if (!busy && !disabled) void connect(id) }, onClose: () => setPicker(false) })}
+    {stale && <span role="alert">{errorText(binding.bindingState)}<Button variant="ghost" size="sm" disabled={busy || disabled} onClick={() => setConfirmUnlink(true)}>解除失效关联</Button></span>}
+    {error && <>{!onError && <span role="alert">{error}</span>}<Button variant="ghost" size="sm" disabled={busy || disabled} onClick={() => void refresh(true)}>重试</Button></>}
+  </div>
 }
 
 /** Local grants stay manageable even after the cloud project is no longer visible. */

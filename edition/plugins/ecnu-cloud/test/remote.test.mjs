@@ -21,6 +21,13 @@ test('official Gateway accepts import cancellation without serializing signals a
   assert.equal(calls.length, 1); assert.equal(calls[0].endpoint, 'ecnuCloud/cloudImport')
   assert.deepEqual(JSON.parse(JSON.stringify(calls[0].payload)), { args: { input } })
   controller.abort(); assert.equal(calls[0].signal.aborted, true)
+  // The project workspace picker resolves a conversation before it has a projectKey.
+  const destinationInput = { lease: input.lease, conversationID: input.conversationID }, destinationSignal = new AbortController()
+  assert.equal((await ctx.remote.ecnuCloud.cloudDestination(destinationInput, destinationSignal.signal)).ok, true)
+  assert.equal(calls.at(-1).endpoint, 'ecnuCloud/cloudDestination')
+  assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).payload)), { args: { input: destinationInput } })
+  destinationSignal.abort(); assert.equal(calls.at(-1).signal.aborted, true)
+  assert.equal((await ctx.remote.ecnuCloud.cloudDestination(destinationInput)).ok, true)
   const projectSignal = new AbortController(), projectInput = { lease: input.lease, refresh: true }
   assert.equal((await ctx.remote.ecnuCloud.cloudProjects(projectInput, projectSignal.signal)).ok, true)
   assert.deepEqual(JSON.parse(JSON.stringify(calls.at(-1).payload)), { args: { input: projectInput } })
@@ -28,8 +35,8 @@ test('official Gateway accepts import cancellation without serializing signals a
   const projects = descriptorsFor('cloudProjects'), detail = descriptorsFor('cloudProject')
   assert.deepEqual(projects.parse({ lease: input.lease, refresh: true }), { lease: input.lease, refresh: true })
   assert.throws(() => detail.parse({ lease: input.lease, projectKey: 'notebook-30', refresh: true }))
-  for (const method of ['cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings']) {
-    const cancellation = new AbortController(), args = { lease: input.lease, ...(method === 'cloudWorkspaceBindings' ? {} : { projectKey: 'notebook-30', workspaceID: 'workspace' }), ...(method === 'cloudWorkspaceState' ? { sessionID: 'session-synthetic' } : {}) }
+  for (const method of ['cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings', 'cloudRegisterProjectSession']) {
+    const cancellation = new AbortController(), args = { lease: input.lease, ...(method === 'cloudWorkspaceBindings' ? {} : { projectKey: 'notebook-30', workspaceID: 'workspace' }), ...(['cloudWorkspaceState', 'cloudRegisterProjectSession'].includes(method) ? { sessionID: 'session-synthetic' } : {}) }
     assert.equal((await ctx.remote.ecnuCloud[method](args, cancellation.signal)).ok, true)
     const call = calls.at(-1); assert.equal(call.endpoint, 'ecnuCloud/' + method)
     assert.deepEqual(JSON.parse(JSON.stringify(call.payload)), { args: { input: args } })

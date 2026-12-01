@@ -28,8 +28,8 @@ test('official Gateway accepts import cancellation without serializing signals a
   const projects = descriptorsFor('cloudProjects'), detail = descriptorsFor('cloudProject')
   assert.deepEqual(projects.parse({ lease: input.lease, refresh: true }), { lease: input.lease, refresh: true })
   assert.throws(() => detail.parse({ lease: input.lease, projectKey: 'notebook-30', refresh: true }))
-  for (const method of ['cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings']) {
-    const cancellation = new AbortController(), args = { lease: input.lease, ...(method === 'cloudWorkspaceBindings' ? {} : { projectKey: 'notebook-30', workspaceID: 'workspace' }), ...(method === 'cloudWorkspaceState' ? { sessionID: 'session-synthetic' } : {}) }
+  for (const method of ['cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings', 'cloudRegisterProjectSession']) {
+    const cancellation = new AbortController(), args = { lease: input.lease, ...(method === 'cloudWorkspaceBindings' ? {} : { projectKey: 'notebook-30', workspaceID: 'workspace' }), ...(['cloudWorkspaceState', 'cloudRegisterProjectSession'].includes(method) ? { sessionID: 'session-synthetic' } : {}) }
     assert.equal((await ctx.remote.ecnuCloud[method](args, cancellation.signal)).ok, true)
     const call = calls.at(-1); assert.equal(call.endpoint, 'ecnuCloud/' + method)
     assert.deepEqual(JSON.parse(JSON.stringify(call.payload)), { args: { input: args } })

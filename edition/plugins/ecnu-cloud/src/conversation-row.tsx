@@ -8,7 +8,7 @@ export function ConversationRow({ entry, compact = false, selected = false, open
       <button type="button" className={compact ? 'ecnu-nav-row' : 'ecnu-row'} aria-label={entry.title} aria-current={selected ? 'page' : undefined} onClick={() => open(entry)}>
         <Icon size={compact ? 14 : 17} />
         {compact ? <span className="ecnu-nav-label">{entry.title}</span> : <>
-          <span className="ecnu-row-body"><span className="ecnu-row-title">{entry.title}</span>{entry.workspaceTitle && <span className="ecnu-row-meta">{entry.workspaceTitle}</span>}</span>
+          <span className="ecnu-row-body"><span className="ecnu-row-title">{entry.title}</span>{entry.workspaceTitle && <span className="ecnu-row-meta">{entry.kind === 'local' ? '本地 · ' : ''}{entry.workspaceTitle}</span>}</span>
           <span className="ecnu-row-end">{entry.updatedAt > 0 && <span className="ecnu-date">{new Date(entry.updatedAt).toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}</span>}<IconChevronRightOutlineRegular size={15} /></span>
         </>}
       </button>

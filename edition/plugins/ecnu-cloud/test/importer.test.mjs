@@ -9,11 +9,11 @@ import * as Json from '@deepseek-ai/dsh-storage-json'
 import * as Domains from '@deepseek-ai/dsh-storage-domain'
 import * as Persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import Workspaces from '@deepseek-ai/dsh-workspace'
-import { Session } from '@deepseek-ai/dsh-session'
+import { Session, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import Cloud from '../lib/index.js'
 import { convertHistory } from '../lib/importer.js'
 
-async function fixture(t, reuse) {
+async function fixture(t, reuse, config = {}) {
   const root = reuse ?? await mkdtemp(join(tmpdir(), 'ecnu-import-'))
   if (!reuse) t.after(async () => { if (dirname(resolve(root)) !== resolve(tmpdir()) || !root.split(/[\\/]/).at(-1).startsWith('ecnu-import-')) throw Error('Unsafe cleanup'); await rm(root, { recursive: true, force: true }) })
   const ctx = new Context(), fibers = []; let identity = 'a', closed = false, text = 'VISIBLE ANSWER', project = 'project-one'
@@ -45,8 +45,8 @@ async function fixture(t, reuse) {
         { id: 'assistant-one', role: 'assistant', date: '2026-01-01T00:00:01Z', content: text, thinking: 'PRIVATE THINKING', streaming: false },
       ] } } }
   }))
-  fibers.push(await ctx.plugin(Cloud, { profileID: 'school', modelBaseURL: 'https://example.org/open/api/v1' })); await ctx.ecnuCloud.ready; await ctx.ecnuCloud.importer.ready
-  return { ctx, root, stop, move() { project = 'project-two' }, edit() { text = 'CHANGED' }, change() { identity = 'b'; ctx.emit('oidc/accounts-changed', { profileID: 'school', state: 'connected', authorizationChanged: true }) },
+  fibers.push(await ctx.plugin(Cloud, { profileID: 'school', modelBaseURL: 'https://example.org/open/api/v1', ...config })); await ctx.ecnuCloud.ready; await ctx.ecnuCloud.importer.ready
+  return { ctx, root, stop, move() { project = 'project-two' }, edit() { text = 'CHANGED' }, change(value = 'b') { identity = value; ctx.emit('oidc/accounts-changed', { profileID: 'school', state: 'connected', authorizationChanged: true }) },
     async workspace(name = 'work') { const path = join(root, name); await mkdir(path, { recursive: true }); return ctx.workspaceRegistry.create(path) },
     async input(workspaceID, connect = true) { const state = await ctx.ecnuCloud.cloudState(); await ctx.ecnuCloud.cloudList({ lease: state.lease }); assert.equal((await ctx.ecnuCloud.cloudProjects({ lease: state.lease })).state, 'available'); if (connect) assert.equal((await ctx.ecnuCloud.cloudWorkspaceConnect({ lease: state.lease, projectKey: 'notebook-30', workspaceID })).state, 'available'); const p = await ctx.ecnuCloud.cloudPreview({ lease: state.lease, conversationID: 'cloud-one' }); assert.equal(p.state, 'available'); return { lease: state.lease, conversationID: 'cloud-one', workspaceID, snapshot: p.snapshot, rememberProject: true } },
   }
@@ -163,4 +163,51 @@ test('project send validation checks the actual Session membership, cwd and curr
   await f.ctx.ecnuCloud.cloudWorkspaceDisconnect(grant); await f.ctx.ecnuCloud.cloudWorkspaceConnect(grant)
   release.resolve()
   assert.equal((await pending).state, 'binding_changed', 'regranting the same directory still invalidates an in-flight selection')
+})
+
+
+async function localSession(f, workspace, id) {
+  const header = { version: SESSION_FORMAT_VERSION, id, createdAt: Date.now(), cwd: workspace.path, isSeeded: false, delegationDepth: 0 }
+  const handle = await f.ctx.sessionPersistence.create(header)
+  try { await handle.flush() } finally { await handle.close() }
+  await workspace.attachSession(id)
+  return id
+}
+test('explicit project origin persists across restart; unlink preserves provenance but grants no retrieval', async t => {
+  const f = await fixture(t), w = await f.workspace(), input = await f.input(w.id)
+  const sessionID = await localSession(f, w, 'local-project-one')
+  const args = {lease:input.lease, projectKey:'notebook-30', workspaceID:w.id, sessionID}
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession(args)).state,'available')
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession(args)).reused,true)
+  await localSession(f,w,'ordinary-without-origin')
+  let listed = await f.ctx.ecnuCloud.cloudWorkspaceBindings({lease:input.lease})
+  assert.deepEqual(listed.projectSessions,[{projectKey:'notebook-30', workspaceID:w.id, sessionID}])
+  await f.ctx.ecnuCloud.cloudWorkspaceDisconnect({lease:input.lease,projectKey:'notebook-30',workspaceID:w.id})
+  listed = await f.ctx.ecnuCloud.cloudWorkspaceBindings({lease:input.lease})
+  assert.equal(listed.bindings.length,0);assert.equal(listed.projectSessions.length,1)
+  assert.equal((await f.ctx.sessionPersistence.list()).length,2)
+  await f.stop();const next=await fixture(t,f.root), state=await next.ctx.ecnuCloud.cloudState()
+  assert.deepEqual((await next.ctx.ecnuCloud.cloudWorkspaceBindings({lease:state.lease})).projectSessions,listed.projectSessions)
+  next.change();const other=await next.ctx.ecnuCloud.cloudState()
+  assert.deepEqual((await next.ctx.ecnuCloud.cloudWorkspaceBindings({lease:other.lease})).projectSessions,[])
+})
+test('project origin rejects imported, missing or moved sessions and stale account selections', async t => {
+  const f=await fixture(t),w=await f.workspace(),other=await f.workspace('other'),input=await f.input(w.id)
+  const args={lease:input.lease,projectKey:'notebook-30',workspaceID:w.id}
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession({...args,sessionID:'missing'})).state,'missing_or_moved_session')
+  const imported=await f.ctx.ecnuCloud.cloudImport(input)
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession({...args,sessionID:imported.sessionID})).state,'session_already_bound')
+  const sessionID=await localSession(f,w,'local-project-moved')
+  await w.detachSession(sessionID)
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession({...args,sessionID})).state,'missing_or_moved_session')
+  assert.deepEqual((await f.ctx.ecnuCloud.cloudWorkspaceBindings({lease:input.lease})).projectSessions,[])
+  f.change();assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession({...args,sessionID})).state,'account_changed')
+})
+test('project origins are isolated by Worker endpoint and registering them never authorizes another workspace', async t => {
+  const f=await fixture(t),w=await f.workspace(),input=await f.input(w.id),sessionID=await localSession(f,w,'local-endpoint')
+  const args={lease:input.lease,projectKey:'notebook-30',workspaceID:w.id,sessionID}
+  assert.equal((await f.ctx.ecnuCloud.cloudRegisterProjectSession(args)).state,'available')
+  await f.stop();const next=await fixture(t,f.root,{workerBaseURL:'https://example.org/other-worker/v1'}),state=await next.ctx.ecnuCloud.cloudState()
+  const listed=await next.ctx.ecnuCloud.cloudWorkspaceBindings({lease:state.lease})
+  assert.deepEqual(listed.projectSessions,[]);assert.deepEqual(listed.bindings,[])
 })

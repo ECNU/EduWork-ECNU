@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { principalOf, Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { createBrowser } from './browser.js'
 import { createImporter } from './importer.js'
+import { createProjectSessions } from './project-sessions.js'
 import { createProjects } from './projects.js'
 import { createKnowledge, registerKnowledgeTools } from './knowledge.js'
 import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
@@ -55,6 +56,7 @@ export default class EcnuCloud extends TypertRemoteService {
     this.projects = createProjects(this)
     this.ready = ctx.storageDomain.open(bindingsDomain).then(domain => { this.domain = domain })
     this.knowledge = createKnowledge(this)
+    this.projectSessions = createProjectSessions(this)
     ctx.inject(['tools'], inner => { registerKnowledgeTools(inner, this.knowledge) })
     void this.ready.catch(() => ctx.logger.warn('Cloud bindings storage unavailable'))
     ctx.effect(() => async () => {
@@ -95,6 +97,7 @@ export default class EcnuCloud extends TypertRemoteService {
   cloudWorkspaceBindings(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.knowledge.list(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   cloudWorkspaceConnect(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.knowledge.connect(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   cloudWorkspaceDisconnect(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.knowledge.disconnect(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
+  cloudRegisterProjectSession(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.projectSessions.register(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   operation(work) {
     // Capture the initiating identity before queuing. A queued operation must
     // not silently execute for a newly signed-in account.
@@ -185,6 +188,6 @@ export default class EcnuCloud extends TypertRemoteService {
     })
   }
 }
-for (const method of ['cloudState', 'cloudList', 'cloudPreview', 'cloudDestination', 'cloudImport', 'cloudProjects', 'cloudProject', 'cloudSource', 'cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings']) Remote(method)(EcnuCloud.prototype[method], {
+for (const method of ['cloudState', 'cloudList', 'cloudPreview', 'cloudDestination', 'cloudImport', 'cloudProjects', 'cloudProject', 'cloudSource', 'cloudWorkspaceState', 'cloudWorkspaceConnect', 'cloudWorkspaceDisconnect', 'cloudWorkspaceBindings', 'cloudRegisterProjectSession']) Remote(method)(EcnuCloud.prototype[method], {
   kind: 'method', name: method, static: false, private: false, addInitializer(initialize) { initializers.push(initialize) },
 })

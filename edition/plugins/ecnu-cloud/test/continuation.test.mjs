@@ -19,7 +19,7 @@ const bundle = await build({ entryPoints: [fileURLToPath(new URL('../src/continu
   plugins: [{ name: 'controlled-hooks', setup(b) {
     b.onResolve({ filter: /^(react|@deepseek-ai\/)/ }, a => ({ path: a.path, namespace: 'mock' }))
     b.onLoad({ filter: /.*/, namespace: 'mock' }, a => ({ loader: 'js', contents: a.path === 'react' ? react
-      : a.path.includes('primitives') ? `export const Button='Button',IconChevronDownOutlineRegular='Chevron',IconFolderOpenOutlineRegular='Folder';`
+      : a.path.includes('primitives') ? `export const Button='Button',Menu='Menu',Modal='Modal',IconChevronDownOutlineRegular='Chevron',IconFolderOpenOutlineRegular='Folder',IconLinkOutlineRegular='Link';`
         : `export const workspaceDisplayTitle=(v,f)=>v==='default-workspace'?f:v;` }))
   } }],
 })
@@ -27,15 +27,18 @@ const { Continuation } = await import('data:text/javascript;base64,' + Buffer.fr
 const settle = () => new Promise(resolve => setImmediate(resolve))
 const flatten = node => !node || typeof node !== 'object' ? [] : [node, ...(node.children ?? []).flatMap(child => Array.isArray(child) ? child.flatMap(flatten) : flatten(child))]
 
-async function fixture() {
+async function fixture(unbound = false) {
   Object.assign(hooks, { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] })
-  let workspaceID = 'workspace-a', failSend = true, sessionState = 'available', duringCreate
-  const created = [], sent = [], validation = []
+  let workspaceID = 'workspace-a', failSend = true, sessionState = 'available', originFailure = false, duringCreate
+  const created = [], sent = [], validation = [], methods = []
   const props = {
     preview: { lease: 'synthetic', summary: { projectID: 'project' }, importable: true }, project: { projectKey: 'notebook-1', title: 'Project' },
     api: async (_method, input) => {
+      methods.push(_method)
+      if (_method === 'cloudRegisterProjectSession' && originFailure) return { state: 'unavailable' }
+      if (unbound) return { state: 'available', bindingState: 'unbound' }
       if (input.sessionID) { validation.push(input); if (sessionState !== 'available') return { state: sessionState } }
-      return { state: 'available', bindingState: 'available', workspaceID }
+      return { state: 'available', bindingState: 'available', workspaceID, ...(_method === 'cloudRegisterProjectSession' ? {sessionID: input.sessionID} : {}) }
     },
     createSession: async workspace => { const session = { workspace, sessionID: 'session-in-' + workspace }; created.push(session); duringCreate?.(); return session.sessionID },
     sendSession: async (sessionID, prompt, _current, _lease, project) => { if (failSend) { failSend = false; throw Error('Transient failure before submit') } sent.push({ sessionID, prompt, project }) },
@@ -45,7 +48,8 @@ async function fixture() {
   function render() { hooks.stateIndex = 0; hooks.refIndex = 0; tree = Continuation(props); hooks.first = false }
   render(); for (const effect of hooks.effects) effect(); await settle(); render()
   flatten(tree).find(node => node.type === 'textarea').props.onChange({ target: { value: 'Continue project' } }); render()
-  return { created, sent, validation,
+  return { created, sent, validation, methods,
+    originFailure: value => { originFailure = value },
     rebind: value => { workspaceID = value }, moveSession: () => { sessionState = 'missing_or_moved_session' },
     rebindDuringCreate: () => { duringCreate = () => { workspaceID = 'workspace-b' } },
     async submit() { flatten(tree).find(node => node.type === 'Button' && node.props.variant === 'primary').props.onClick(); await settle(); render() },
@@ -76,4 +80,21 @@ test('a project rebound while its new Session is being created cannot send to th
   const f = await fixture(); f.rebindDuringCreate(); await f.submit(); await f.submit()
   assert.equal(f.sent.length, 0); assert.equal(f.created.length, 1)
   assert.equal(f.draft(), 'Continue project'); assert.match(f.alerts(), /关联已变化/)
+})
+
+
+test('typing or pressing Enter in an unbound project never binds, creates or imports a session', async () => {
+  const f = await fixture(true); await f.submit()
+  assert.deepEqual(f.created, []); assert.deepEqual(f.sent, [])
+  assert.ok(!f.methods.includes('cloudWorkspaceConnect') && !f.methods.includes('cloudImport'))
+  assert.equal(f.draft(), 'Continue project'); assert.match(f.alerts(), /先选择项目工作区/)
+})
+
+
+test('origin storage failure prevents sending and retry registers the same new session', async () => {
+  const f = await fixture(); f.originFailure(true); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent.length, 0); assert.equal(f.draft(), 'Continue project')
+  f.originFailure(false); await f.submit(); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent.length, 1)
+  assert.ok(f.methods.includes('cloudRegisterProjectSession'))
 })

@@ -4,7 +4,7 @@ import { projectStatus, ProjectStatusIcon } from './project-status.js'
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 import { Tooltip, IconGlobeOutlineRegular, IconLinkOutlineRegular, IconChevronRightOutlineRegular, IconRefreshOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 
-const empty = { lease: null, rows: [], projects: [], bindings: [], conversations: [], busy: false, error: '', projectError: '', route: null }
+const empty = { lease: null, rows: [], projects: [], bindings: [], conversations: [], projectSessions: [], busy: false, error: '', projectError: '', route: null }
 export function createCloudNavigation(api: any, watch: any, show: () => void) {
   let state: any = empty, generation = 0, pending: Promise<void> | undefined, sequence = 0
   const listeners = new Set<() => void>()
@@ -25,6 +25,7 @@ export function createCloudNavigation(api: any, watch: any, show: () => void) {
         const [chats, projects, local] = results.map(r => r.status === 'fulfilled' ? r.value : { state: 'unavailable' })
         set({ rows: chats.state === 'available' ? chats.items : [], projects: projects.state === 'available' ? projects.projects : [],
           bindings: local.state === 'available' ? local.bindings : [], conversations: local.state === 'available' ? local.conversations ?? [] : [],
+          projectSessions: local.state === 'available' ? local.projectSessions ?? [] : [],
           error: chats.state === 'available' ? '' : '暂时无法读取云端会话，可重试。', projectError: projects.state === 'available' ? '' : '暂时无法读取项目，可重试。' })
       } catch { if (g === generation) set({ error: '暂时无法读取云端内容，可重试。' }) }
       finally { if (g === generation) { pending = undefined; set({ busy: false }) } }
@@ -77,7 +78,7 @@ export function CloudSidebar({ children, wide, store, api, useWorkspaces, useSes
     catch { if (store.getSnapshot().lease === lease) setDetails(old => ({ ...old, [key]: { state: 'unavailable' } })) }
   }
   const entries = (project: any = null) => conversationEntries({ cloudRows: project ? details[project.projectKey]?.conversations ?? [] : state.rows,
-    bindings: state.conversations, workspaceBindings: state.bindings, workspaces, sessions, archived, project })
+    bindings: state.conversations, workspaceBindings: state.bindings, projectSessions: state.projectSessions, workspaces, sessions, archived, project })
   const chatRow = (entry: any) => {
     const selected = panel === 'ecnu-cloud' ? state.route?.kind === 'conversation' && state.route.row.conversationID === entry.cloud?.conversationID : entry.sessionID === currentSession
     return <ConversationRow key={entry.key} entry={entry} compact selected={selected}

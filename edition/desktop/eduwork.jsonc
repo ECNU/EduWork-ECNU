@@ -75,7 +75,13 @@
       // [eduwork] 提供配额展示的企业 ID 列表。
       "profileIDs": [
         "ecnu"
-      ]
+      ],
+      // 积分与邀请复用学校账户；服务权限随签名的机构登录配置提供。
+      "points": {
+        "profileID": "ecnu",
+        "modelBaseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+        "workerBaseURL": "https://chat.ecnu.edu.cn/api/worker/v1"
+      }
     },
     "chatecnu-campus-search": {
       // [eduwork] 可选环境变量名称；该变量有值时优先于 baseURL，置空关闭环境覆盖。

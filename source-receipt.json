@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-01T08:47:52.042Z",
-  "fileSetSHA256": "ae0798b1ddf3c185b14c37af96ff82217509b6aab507e10405a094833934ed7c",
+  "createdAt": "2026-12-01T12:52:42.722Z",
+  "fileSetSHA256": "336f64c0d3a4dfc5a15cd043115113bc4bf975c4c75486230c148fc4e42660b9",
   "files": [
     {
       "path": ".gitattributes",
@@ -69,7 +69,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "d117294637625f323a83c3ba105902cddd03f5640e42ab4b823696eb7bf5345b"
+      "sha256": "52c83f239975fa5e6745a7e4861dc93a562be58f9df6851e00b07b4fd43efed4"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -413,7 +413,7 @@
     },
     {
       "path": "edition/desktop/eduwork.jsonc",
-      "sha256": "a820815509a03f6be33bd4f1f662976de4ec396f55aede59205947a0717933b7"
+      "sha256": "683fbc6c1b762fe2975041a123ca7aca0710193dbb6c1425af07e5449c15a247"
     },
     {
       "path": "edition/desktop/mac-updates.json",
@@ -433,7 +433,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "bbfceb0935697370b53b36f250042baae476b286f4f2a7d4a3a851f18dac21cb"
+      "sha256": "428b06f5a052812ce4a9539ae1f9deac9408c213abc16df1f4aa11aa101b8c08"
     },
     {
       "path": "edition/macos-signing.json",
@@ -577,11 +577,11 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/README_EN.md",
-      "sha256": "cac873d860f3baffd3e26e28ef1aa3712837ff077e5389926af0ed0bc304b5f9"
+      "sha256": "bc861b6721ba8d85268ce72e643a17c8648a8d7eb6aed9ae6dfe3c036d46058d"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/README.md",
-      "sha256": "2f9cf582f3d6b0a853383d2af2e723c04cfbd944d1501bd7752cf7cc982b5bc3"
+      "sha256": "acaee7c130e3a6d02376e87fb0f325797302bb484db619c517c95dc7b072eaf6"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/src/client.ts",
@@ -1929,7 +1929,7 @@
     },
     {
       "path": "edition/test/campus-assembly.test.mjs",
-      "sha256": "4c36dc1053eb4122188b277829d9fbbe898aa197b31bef585890f2c3e2ba66bc"
+      "sha256": "9ec60fdf9622f596ff7fa3e405fd1c2238918283f54bb4220b3a7e9687875319"
     },
     {
       "path": "edition/test/candidate-failure-evidence.test.mjs",

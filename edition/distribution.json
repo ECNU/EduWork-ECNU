@@ -332,22 +332,6 @@
       "disabled": true
     },
     {
-      "id": "ecnu-aiconsole",
-      "disabled": true
-    },
-    {
-      "id": "ecnu-feedback",
-      "disabled": true
-    },
-    {
-      "id": "ecnu-cloud",
-      "disabled": true
-    },
-    {
-      "id": "ecnu-platform",
-      "disabled": true
-    },
-    {
       "id": "eduwork-skill-settings",
       "config": {
         "defaultDisabled": [

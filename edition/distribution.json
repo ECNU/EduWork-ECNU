@@ -343,6 +343,44 @@
           "ecnu-aiconsole"
         ]
       }
+    },
+    {
+      "id": "auto-approval",
+      "config": {
+        "enabled": true,
+        "preset": "auto-approval",
+        "baseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+        "model": "ecnu-decision",
+        "authMode": "oidc",
+        "oidcProfileId": "ecnu",
+        "credentialRef": "EDUWORK_API_KEY",
+        "timeoutMs": 10000
+      }
+    },
+    {
+      "id": "permission",
+      "config": {
+        "presets": {
+          "read-only": {
+            "sandbox": "read-only",
+            "approval": "ask"
+          },
+          "workspace-write": {
+            "sandbox": "workspace-write",
+            "approval": "ask"
+          },
+          "auto-approval": {
+            "sandbox": "workspace-write",
+            "approval": "ask",
+            "name": "自动审批",
+            "description": "越出沙箱的申请由决策模型审查，拿不准时再由你确认"
+          },
+          "danger-full-access": {
+            "sandbox": "danger-full-access",
+            "approval": "never"
+          }
+        }
+      }
     }
   ],
   "retiredPluginIds": [
@@ -351,5 +389,8 @@
     "eduwork-browser-use",
     "ui-layout",
     "ui-workspace"
-  ]
+  ],
+  "extensionDefaults": {
+    "@eduwork/dsh-auto-approval": true
+  }
 }

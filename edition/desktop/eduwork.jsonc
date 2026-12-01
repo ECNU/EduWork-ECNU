@@ -28,6 +28,39 @@
   },
   // [eduwork] 已安装插件的选项，以插件 ID 为键；不会安装新插件。下方列出可编辑默认值；设置中保存的个人偏好可能优先。
   "plugins": {
+    // 自动审批仅在用户选择对应权限模式时生效，不改变现有会话模式。
+    "auto-approval": {
+      "enabled": true,
+      "preset": "auto-approval",
+      "baseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+      "model": "ecnu-decision",
+      "authMode": "oidc",
+      "oidcProfileId": "ecnu",
+      "credentialRef": "EDUWORK_API_KEY",
+      "timeoutMs": 10000
+    },
+    "permission": {
+      "presets": {
+        "read-only": {
+          "sandbox": "read-only",
+          "approval": "ask"
+        },
+        "workspace-write": {
+          "sandbox": "workspace-write",
+          "approval": "ask"
+        },
+        "auto-approval": {
+          "sandbox": "workspace-write",
+          "approval": "ask",
+          "name": "自动审批",
+          "description": "越出沙箱的申请由决策模型审查，拿不准时再由你确认"
+        },
+        "danger-full-access": {
+          "sandbox": "danger-full-access",
+          "approval": "never"
+        }
+      }
+    },
     // 公共决策插件安装后的学校默认参数；此配置不负责安装 npm 包。
     "decision": {
       "enabled": true,

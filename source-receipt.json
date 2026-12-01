@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-01T12:56:56.151Z",
-  "fileSetSHA256": "4cdd62fbd28076c423b62f702deece5911d2b475d4596bd57d52509e8b7a7505",
+  "createdAt": "2026-12-01T15:31:36.957Z",
+  "fileSetSHA256": "3e4dcea2e9f3363d5461712241906fb68419b98a58c894592429505264a56683",
   "files": [
     {
       "path": ".gitattributes",
@@ -65,11 +65,11 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "49c957d61c0ed48279459d4f3816238c49fb9f40515aca04fd3b13e0ccf9326e"
+      "sha256": "6196210bacaffe445c402aec2f68f6c4d433ad0d693d8b89b08bdcef4bdf808e"
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "52c83f239975fa5e6745a7e4861dc93a562be58f9df6851e00b07b4fd43efed4"
+      "sha256": "93622751bd82bffd1623274b5fd395d921637342ff1d9d246ff893a5502109f5"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -401,7 +401,7 @@
     },
     {
       "path": "edition/desktop/configuration-options.json",
-      "sha256": "907239917c6526d4a1d128dbb5b31eaeab41c54ad9ce2d049d59a4cffef5ce6d"
+      "sha256": "fe6228a36897595c66b9f7f80bc41b8d0ca85a6bc56bfa03b09f333ce21f0a1d"
     },
     {
       "path": "edition/desktop/configuration-policy.json",
@@ -413,7 +413,7 @@
     },
     {
       "path": "edition/desktop/eduwork.jsonc",
-      "sha256": "683fbc6c1b762fe2975041a123ca7aca0710193dbb6c1425af07e5449c15a247"
+      "sha256": "254f41859cd4e9e916df19b9e07ed03ee06b647c5bd2918c08bb2f526e4cdf93"
     },
     {
       "path": "edition/desktop/mac-updates.json",
@@ -433,7 +433,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "428b06f5a052812ce4a9539ae1f9deac9408c213abc16df1f4aa11aa101b8c08"
+      "sha256": "b88cec131dc20e75ed3c23a5a31e48c3a8487a1fff5496f559aed4ca8856e16c"
     },
     {
       "path": "edition/macos-signing.json",
@@ -1948,6 +1948,10 @@
       "sha256": "3350f6d21db82aa345433d2d3f41b743936eb366ca4d0242ec3264fadf9f6e02"
     },
     {
+      "path": "edition/test/interaction-assembly.test.mjs",
+      "sha256": "ac362d3da5571a70128c5d870af63e245f17a33253e7002e3046d0cf3457bbb4"
+    },
+    {
       "path": "edition/test/macos-architecture.test.mjs",
       "sha256": "9aec79c1735fcfc1858140d7ac3552dc30df9062a0f5930ac174e88622b0dd8b"
     },
@@ -1961,7 +1965,7 @@
     },
     {
       "path": "edition/test/optional-packaging.test.mjs",
-      "sha256": "412b81e1295f37f54c37ddc7045cdcd8ce182a3f061feed5236bd1f2105487fb"
+      "sha256": "f8b65c181ae96d1158cdd7e1163cccea80c835c844882a1a0be8a787b31acfd9"
     },
     {
       "path": "edition/test/oss-deltas.test.mjs",

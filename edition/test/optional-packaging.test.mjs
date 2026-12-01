@@ -38,7 +38,7 @@ test('assembled school product follows public npm pins including optional remote
   const recipe=JSON.parse(await readFile(join(process.env.EDUWORK_CORE_ROOT,'config/desktop-build.json'),'utf8'))
   const candidate=dirname(join(process.env.EDUWORK_CORE_ROOT,recipe.sourceLock))
   const published=JSON.parse(await readFile(join(candidate,'source-probe/package.json'),'utf8')).dependencies
-  for(const name of ['@eduwork/dsh-annotation','@eduwork/dsh-side-chat','@eduwork/dsh-decision','@eduwork/dsh-remote-access']){
+  for(const name of ['@eduwork/dsh-annotation','@eduwork/dsh-side-chat','@eduwork/dsh-decision','@eduwork/dsh-remote-access','@eduwork/dsh-message-edit','@eduwork/dsh-auto-approval']){
     assert.ok(identity.bundles.includes(name), `Missing preinstalled bundle: ${name}`)
     assert.match(published[name], /^\d+\.\d+\.\d+$/)
     assert.equal(JSON.parse(await readFile(join(runtime,'node_modules',name,'package.json'),'utf8')).version,published[name])

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-11-30T17:12:22.433Z",
-  "fileSetSHA256": "b24c655bacfb052a89b672a6fe469bc694c1ab6b367d3bff1caf9a6da629fc29",
+  "createdAt": "2026-12-01T02:04:50.413Z",
+  "fileSetSHA256": "1c0c46816f3384589c75f1a6114a416da69bfa1bd0d08fba540dbf57464c598b",
   "files": [
     {
       "path": ".gitattributes",
@@ -69,7 +69,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "97bcfcc01fc5a88000a586937070808d0686d7db52b1ebe91bb18d6fcb3bbacd"
+      "sha256": "d117294637625f323a83c3ba105902cddd03f5640e42ab4b823696eb7bf5345b"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -433,7 +433,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "966ea339ab5e34cd24d4ee09e308d18279f5ec55932cdfb6f2723abb0d642966"
+      "sha256": "bbfceb0935697370b53b36f250042baae476b286f4f2a7d4a3a851f18dac21cb"
     },
     {
       "path": "edition/macos-signing.json",
@@ -1921,7 +1921,7 @@
     },
     {
       "path": "edition/test/campus-assembly.test.mjs",
-      "sha256": "8e99cf05a141754b6491dd1f41bd2e6b40a2a257a8b045a3fdb220673f6873e6"
+      "sha256": "4c36dc1053eb4122188b277829d9fbbe898aa197b31bef585890f2c3e2ba66bc"
     },
     {
       "path": "edition/test/candidate-failure-evidence.test.mjs",

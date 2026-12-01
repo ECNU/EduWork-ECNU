@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {readFile} from 'node:fs/promises'
+import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
 import {createRequire} from 'node:module'
 import {dirname,join,resolve} from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
@@ -30,7 +31,7 @@ test('new feature defaults do not materialize points or change account authoriza
   assert.deepEqual(old.plugins['eduwork-skill-settings'].defaultDisabled,[])
 })
 
-test('assembled campus plugins are optional, importable and enableable with native profile preferences', {skip:!core||!runtime},async()=>{
+test('assembled campus services are active by default and respect native disable preferences', {skip:!core||!runtime},async()=>{
   const require=createRequire(join(resolve(runtime),'package.json'))
   const boot=await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')))
   const {loadDistributionBundleLayers}=await import(pathToFileURL(join(core,'scripts/distribution-config-patches.mjs')))
@@ -43,18 +44,42 @@ test('assembled campus plugins are optional, importable and enableable with nati
   for(const id of ids){
     const entries=rows.filter(row=>row.id===id)
     assert.equal(entries.length,1,id+' installed exactly once')
-    assert.equal(entries[0].disabled,true,id+' defaults to off')
+    assert.notEqual(entries[0].disabled,true,id+' must be active without a fixture enable patch')
     assert.ok(!edition.retiredPluginIds.includes(id),id+' must remain enableable')
     const name='@chatecnu-work/dsh-'+id
     const module=await import(pathToFileURL(require.resolve(name)))
     assert.ok(module.default||module.apply,name+' actual Host module is importable')
   }
-  const enabled=flatten(boot.composeEntries([...layers,composition,ids.map(id=>({id,disabled:false})),policy]))
-  for(const id of ids) assert.notEqual(enabled.find(row=>row.id===id).disabled,true)
+  const disabled=flatten(boot.composeEntries([...layers,composition,ids.map(id=>({id,disabled:true})),policy]))
+  for(const id of ids) assert.equal(disabled.find(row=>row.id===id).disabled,true,id+' explicit opt-out must remain effective')
   assert.notEqual(rows.find(row=>row.id==='ecnu-account-resources').disabled,true)
   assert.notEqual(rows.find(row=>row.id==='chatecnu-campus-search').disabled,true)
   assert.match(await readFile(join(product,'skills/ecnu-aiconsole/SKILL.md'),'utf8'),/name: ecnu-aiconsole/)
   const settings=rows.find(row=>row.id==='eduwork-skill-settings').config
   const {effectiveDisabledSkills}=await import(pathToFileURL(require.resolve('@chatecnu-work/dsh-skill-settings-native/policy')))
   assert.ok(effectiveDisabledSkills(settings).has('ecnu-aiconsole'))
+})
+
+test('upgrading disabled deployment defaults enables campus entries without rewriting user preferences', {skip:!core||!runtime},async t=>{
+  const require=createRequire(join(resolve(runtime),'package.json'))
+  const boot=await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')))
+  const {writeNativeProfile}=await import(pathToFileURL(join(core,'dsh-host/native-profile.mjs')))
+  const {mergeDistributionConfigPatches}=await import(pathToFileURL(join(core,'scripts/distribution-config-patches.mjs')))
+  const patches=mergeDistributionConfigPatches([{insert:edition.plugins.map(({id,name,config})=>({id,name,config}))}],edition.patches,boot.composeEntries)
+  const old=[...patches,...ids.map(id=>({id,disabled:true}))]
+  const root=await mkdtemp(join(tmpdir(),'ecnu-campus-upgrade-'))
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  for(const [label,preferences] of [['fresh',null],['old-defaults',[]],['explicit-off',[{id:'ecnu-cloud',disabled:true}]],['explicit-on',[{id:'ecnu-cloud',disabled:false}]]]){
+    const profile=join(root,label),options={profile,bundles:[]}
+    if(preferences!==null){
+      await writeNativeProfile({...options,patches:old})
+      await writeFile(join(profile,'cordis.patch.yml'),JSON.stringify(preferences))
+    }
+    await writeNativeProfile({...options,patches})
+    const generated=await json(join(profile,'node_modules/@eduwork/generated-profile/cordis.patch.yml'))
+    const saved=await readFile(join(profile,'cordis.patch.yml'),'utf8').catch(error=>{if(error.code==='ENOENT')return '[]';throw error})
+    assert.deepEqual(JSON.parse(saved),preferences??[],label+' must preserve explicit preferences')
+    const rows=boot.composeEntries([generated,JSON.parse(saved)])
+    for(const id of ids)assert.equal(rows.find(row=>row.id===id).disabled===true,label==='explicit-off'&&id==='ecnu-cloud',label+': '+id)
+  }
 })

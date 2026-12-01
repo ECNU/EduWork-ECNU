@@ -6,7 +6,7 @@ function fixture() {
   let epoch = 0, summaries = [{ conversationID: 'chat-1', title: 'Project conversation', updatedAt: 1, projectID: '18' }]
   const calls = [], service = { config: { profileID: 'school', workerBaseURL: 'https://school.example/api/worker/v1' },
     account: async () => ({ epoch, scope: 'account' }), guard: c => { if (c.epoch !== epoch) throw Object.assign(Error(), { code: 'account_changed' }) },
-    projectWorkspace: async () => ({ state: 'available', workspaceID: 'local' }), ctx: { invocation: undefined, get: () => ({ profileID: 'school', read: async (_op, args) => ({ data: { page: args.page, page_size: 20, has_more: args.page * 20 < summaries.length, items: summaries.slice((args.page - 1) * 20, args.page * 20).map(r => ({ id: r.conversationID, topic: r.title, lastUpdate: r.updatedAt, workspaceId: r.projectID })) } }) }) } }
+    projectWorkspace: async () => ({ state: 'available', workspaceID: 'local' }), ctx: { invocation: undefined, get: () => ({ profileID: 'school', read: async (_op, args) => { calls.push(['conversations', args]); return ({ data: { page: args.page, page_size: args.limit, has_more: args.page * args.limit < summaries.length, items: summaries.slice((args.page - 1) * args.limit, args.page * args.limit).map(r => ({ id: r.conversationID, topic: r.title, lastUpdate: r.updatedAt, workspaceId: r.projectID })) } }) } }) } }
   service.browser = createBrowser(service)
   const reader = { mapping: async (c, row) => { calls.push(['mapping', row.projectID]); return 30 }, notebook: async (c, name, args) => {
     await service.browser.current(c); calls.push([name, args])
@@ -80,4 +80,96 @@ test('real MCP transport grants only the exact issuer POST path, with GET kept r
   await assert.rejects(reader.notebook(c, 'notebook_delete', { notebook_id: 30 }), { code: 'permission_denied' }); assert.equal(calls.length, count)
   f.service.ctx.oidcAccounts.authorizedFetch = async () => new Response(null, { status: 429 })
   await assert.rejects(reader.notebook(c, 'notebook_list', {}), error => error.code === 'rate_limited' || error.cause?.code === 'rate_limited')
+})
+
+test('discovery uses 100-item pages, preserves late projects and verifies the correct import page', async () => {
+  const f = fixture(), input = await f.input()
+  f.setSummaries(Array.from({ length: 1501 }, (_, i) => ({ conversationID: `chat-${i}`, title: 'Chat', updatedAt: 1, projectID: i === 1500 ? '18' : null })))
+  const result = await f.projects.list(input)
+  assert.equal(result.state, 'available'); assert.equal(result.incomplete, false)
+  assert.equal(result.projects[0].projectID, '18'); assert.equal(result.projects[0].conversationCount, 1)
+  assert.equal(f.calls.filter(([name]) => name === 'conversations').length, 16)
+  assert.ok(f.calls.filter(([name]) => name === 'conversations').every(([, args]) => args.limit === 100))
+  const c = await f.service.browser.context(input.lease)
+  await f.service.browser.verifySummary(c, 'chat-1500')
+  assert.deepEqual(f.calls.at(-1), ['conversations', { page: 16, limit: 100 }])
+  await f.service.browser.list({ ...input, page: 76 })
+  await f.service.browser.verifySummary(c, 'chat-1500')
+  assert.deepEqual(f.calls.at(-1), ['conversations', { page: 76, limit: 20 }])
+  f.setSummaries([])
+  await assert.rejects(f.service.browser.verifySummary(c, 'chat-1500'), { code: 'history_changed' })
+})
+
+test('simultaneous views share discovery; closing one view leaves the other read running', async () => {
+  const f = fixture(), input = await f.input(), entered = Promise.withResolvers(), release = Promise.withResolvers()
+  const notebook = f.reader.notebook; let reads = 0, sharedSignal
+  f.reader.notebook = async (...args) => { reads++; sharedSignal = args[0].signal; entered.resolve(); await release.promise; return notebook(...args) }
+  const controller = new AbortController(), first = f.projects.list(input, controller.signal)
+  await entered.promise
+  const second = f.projects.list({ ...input, refresh: true })
+  await new Promise(resolve => setImmediate(resolve))
+  controller.abort()
+  assert.equal((await first).state, 'cancelled'); assert.equal(sharedSignal.aborted, false)
+  release.resolve()
+  assert.equal((await second).state, 'available'); assert.equal(reads, 1)
+  const count = f.calls.length
+  assert.equal((await f.projects.list(input)).state, 'available'); assert.equal(f.calls.length, count)
+})
+
+test('cache expires after 30 seconds, explicit refresh bypasses it, and account changes discard it', async t => {
+  const f = fixture(), input = await f.input(); let now = 1000
+  t.mock.method(Date, 'now', () => now)
+  const count = () => f.calls.filter(([name]) => name === 'notebook_list').length
+  await f.projects.list(input); now += 29999
+  await f.projects.list(input); assert.equal(count(), 1)
+  now++
+  await f.projects.list(input); assert.equal(count(), 2)
+  await f.projects.list({ ...input, refresh: true }); assert.equal(count(), 3)
+  const notebook = f.reader.notebook
+  f.reader.notebook = async () => { throw Object.assign(Error(), { code: 'permission_denied' }) }
+  assert.equal((await f.projects.list({ ...input, refresh: true })).state, 'permission_denied')
+  assert.equal((await f.projects.list(input)).state, 'permission_denied', 'failed refresh cannot revive stale cache')
+  f.reader.notebook = notebook; await f.projects.list(input)
+  f.change()
+  assert.equal((await f.projects.list(input)).state, 'account_changed')
+  const next = await f.input()
+  assert.notEqual(next.lease, input.lease)
+  assert.equal((await f.projects.list(next)).state, 'available'); assert.equal(count(), 5)
+})
+
+test('late results from the previous account cannot overwrite the new account cache', async () => {
+  const f = fixture(), input = await f.input(), entered = Promise.withResolvers(), release = Promise.withResolvers()
+  const notebook = f.reader.notebook; let first = true
+  f.reader.notebook = async (...args) => {
+    if (first) { first = false; entered.resolve(); await release.promise }
+    return notebook(...args)
+  }
+  const old = f.projects.list(input); await entered.promise; f.change()
+  const next = await f.input(), result = await f.projects.list(next)
+  assert.equal(result.state, 'available')
+  release.resolve(); assert.notEqual((await old).state, 'available')
+  const count = f.calls.length
+  assert.deepEqual(await f.projects.list(next), result); assert.equal(f.calls.length, count)
+})
+
+test('empty libraries skip conversation scans, incomplete mappings retry, and scan limits remain bounded', async () => {
+  const empty = fixture(); empty.reader.notebook = async () => ({ code: 0, result: [], next: null })
+  const none = await empty.projects.list(await empty.input())
+  assert.equal(none.incomplete, false); assert.deepEqual(none.projects, []); assert.equal(empty.calls.length, 0)
+  const f = fixture(), input = await f.input(), mapping = f.reader.mapping
+  f.reader.mapping = async () => { throw Error('offline') }
+  assert.equal((await f.projects.list(input)).incomplete, true)
+  f.reader.mapping = mapping
+  assert.equal((await f.projects.list(input)).incomplete, false, 'partial results are not cached')
+  f.setSummaries(Array.from({ length: 2100 }, (_, i) => ({ conversationID: `chat-${i}`, title: 'Chat', updatedAt: 1, projectID: null })))
+  const before = f.calls.length, result = await f.projects.list({ ...input, refresh: true })
+  assert.equal(result.incomplete, true)
+  assert.equal(f.calls.slice(before).filter(([name]) => name === 'conversations').length, 20)
+})
+
+test('moving pagination rejects duplicate conversations instead of caching an inconsistent mapping', async () => {
+  const f = fixture()
+  f.service.ctx.get = () => ({ profileID: 'school', read: async (_op, args) => ({ data: { page: args.page, page_size: args.limit, has_more: true,
+    items: [{ id: 'duplicate', topic: 'Chat', lastUpdate: 1, workspaceId: '18' }] } }) })
+  assert.equal((await f.projects.list(await f.input())).state, 'history_changed')
 })

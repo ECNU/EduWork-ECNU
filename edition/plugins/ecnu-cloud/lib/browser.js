@@ -82,11 +82,20 @@ export function createBrowser(service) {
     }
     fail('too_large')
   }
-  return { context, current, history, run,
+  // Host-only paging: UI lists stay at 20; project discovery uses larger pages.
+  async function listPage(c, number, limit) {
+    const result = normalizeConversations(await read(c, 'account_list_conversations', { page: number, limit }), number, limit)
+    for (const row of result.items) { c.summaries.set(row.conversationID, row); c.pages.set(row.conversationID, { number, limit }) }
+    // Bounded owner-only selection cache, never persist cloud content during browsing.
+    while (c.summaries.size > 2000) { const oldest = c.summaries.keys().next().value; c.summaries.delete(oldest); c.pages.delete(oldest) }
+    return { lease: c.lease, ...result }
+  }
+  return { context, current, history, run, listPage,
     async verifySummary(c, conversationID) {
-      const number = c.pages.get(conversationID)
-      if (!number) fail('history_changed')
-      const result = normalizeConversations(await read(c, 'account_list_conversations', { page: number, limit: 20 }), number, 20)
+      const location = c.pages.get(conversationID)
+      if (!location) fail('history_changed')
+      const { number, limit } = location
+      const result = normalizeConversations(await read(c, 'account_list_conversations', { page: number, limit }), number, limit)
       const latest = result.items.find(row => row.conversationID === conversationID)
       if (!latest || JSON.stringify(latest) !== JSON.stringify(c.summaries.get(conversationID))) fail('history_changed')
     },
@@ -94,11 +103,7 @@ export function createBrowser(service) {
     list: (input, signal) => run(async () => {
       const parsed = inputSchema.parse(input), c = await context(parsed.lease), number = parsed.page ?? 1
       c.signal = signal
-      const result = normalizeConversations(await read(c, 'account_list_conversations', { page: number, limit: 20 }), number, 20)
-      for (const row of result.items) { c.summaries.set(row.conversationID, row); c.pages.set(row.conversationID, number) }
-      // Bounded owner-only selection cache, never persist cloud content during browsing.
-      while (c.summaries.size > 2000) { const oldest = c.summaries.keys().next().value; c.summaries.delete(oldest); c.pages.delete(oldest) }
-      return { lease: c.lease, ...result }
+      return listPage(c, number, 20)
     }),
     preview: input => run(async () => {
       const parsed = inputSchema.parse(input), c = await context(parsed.lease)

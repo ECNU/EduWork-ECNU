@@ -9,7 +9,7 @@ export function createCloudNavigation(api: any, watch: any, show: () => void) {
   let state: any = empty, generation = 0, pending: Promise<void> | undefined, sequence = 0
   const listeners = new Set<() => void>()
   const set = (patch: any) => { state = { ...state, ...patch }; listeners.forEach(fn => fn()) }
-  async function refresh() {
+  async function refresh(force = false) {
     if (pending) return pending
     const g = generation
     pending = (async () => {
@@ -20,7 +20,7 @@ export function createCloudNavigation(api: any, watch: any, show: () => void) {
         if (identity.state !== 'available') { set({ ...empty, error: '请登录学校账号后查看云端内容。' }); return }
         if (identity.lease !== state.lease) set({ ...empty, busy: true, lease: identity.lease })
         const lease = identity.lease
-        const results = await Promise.allSettled([api('cloudList', { lease, page: 1 }), api('cloudProjects', { lease }), api('cloudWorkspaceBindings', { lease })])
+        const results = await Promise.allSettled([api('cloudList', { lease, page: 1 }), api('cloudProjects', { lease, refresh: force }), api('cloudWorkspaceBindings', { lease })])
         if (g !== generation || lease !== state.lease) return
         const [chats, projects, local] = results.map(r => r.status === 'fulfilled' ? r.value : { state: 'unavailable' })
         set({ rows: chats.state === 'available' ? chats.items : [], projects: projects.state === 'available' ? projects.projects : [],
@@ -88,7 +88,7 @@ export function CloudSidebar({ children, wide, store, api, useWorkspaces, useSes
   const previewProjects = state.projects.filter((row: any) => row.projectID).slice(0, previewLimit)
   return <div className="ecnu-workspace-flow" data-sidebar-workspace-flow={wide ? 'outer' : undefined}><style>{navigationStyles}</style>{children}{wide && <nav className="ecnu-nav" aria-label="ChatECNU 会话与项目">
     <div className="ecnu-nav-heading"><button className="ecnu-nav-disclosure" aria-label="ChatECNU" aria-expanded={open} aria-controls="ecnu-cloud-sidebar-content" onClick={toggle}><span className="ecnu-nav-leading"><IconGlobeOutlineRegular size={16} className="ecnu-nav-globe" /><IconChevronRightOutlineRegular size={13} className="ecnu-nav-chevron" /></span><span className="ecnu-nav-label">ChatECNU</span></button>
-      {open && <IconButton label="刷新侧栏云端内容" disabled={state.busy} onClick={() => void store.refresh()}><IconRefreshOutlineRegular size={14} /></IconButton>}</div>
+      {open && <IconButton label="刷新侧栏云端内容" disabled={state.busy} onClick={() => void store.refresh(true)}><IconRefreshOutlineRegular size={14} /></IconButton>}</div>
     {open && <div id="ecnu-cloud-sidebar-content" className="ecnu-nav-content">
       {state.busy && !state.lease && <p className="ecnu-nav-note" role="status">正在读取…</p>}
       {state.error && <p className="ecnu-nav-note" role="status">{state.error}</p>}

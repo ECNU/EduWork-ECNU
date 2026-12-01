@@ -27,7 +27,7 @@ async function fixture(t, existingRoot) {
   await mount(Workspaces); await mount(SystemPrompt, {}); await mount(Tools)
   await mount(class extends Service {
     constructor(ctx) { super(ctx, 'ecnuAiconsole'); this.profileID = 'school' }
-    async read(_op, args) { return { data: { page: args.page, page_size: 20, has_more: false, items: [] } } }
+    async read(_op, args) { return { data: { page: args.page, page_size: args.limit, has_more: false, items: [] } } }
   })
   await mount(class extends Service {
     constructor(ctx) { super(ctx, 'oidcAccounts') }
@@ -134,12 +134,12 @@ test('local unlink works after cloud deletion; cancelled and stale results never
   const pending = f.ctx.ecnuCloud.knowledge.execute('search', { query: 'x' }, exec(f.agent(w)))
   const rejected = assert.rejects(pending, { code: 'binding_changed' }); await entered.promise
   f.handlers.notebook_list = () => ({ code: 0, result: [], next: null })
-  await f.ctx.ecnuCloud.cloudProjects({ lease: input.lease })
+  await f.ctx.ecnuCloud.cloudProjects({ lease: input.lease, refresh: true })
   assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceBindings({ lease: input.lease })).bindings[0].workspaceID, w.id)
   assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceDisconnect(input)).state, 'available')
   release.resolve(); await rejected
   assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceBindings({ lease: input.lease })).bindings.length, 0)
-  delete f.handlers.notebook_list; await f.input(); await f.ctx.ecnuCloud.cloudWorkspaceConnect(input)
+  delete f.handlers.notebook_list; await f.ctx.ecnuCloud.cloudProjects({ lease: input.lease, refresh: true }); await f.input(); await f.ctx.ecnuCloud.cloudWorkspaceConnect(input)
   const controller = new AbortController(); controller.abort()
   await assert.rejects(f.ctx.ecnuCloud.knowledge.execute('sources', {}, { agent: f.agent(w), signal: controller.signal }), { name: 'AbortError' })
   await rename(w.path, join(f.root, 'moved'))

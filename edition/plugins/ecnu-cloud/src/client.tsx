@@ -53,18 +53,18 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
   const cancelReads = () => { projectRequest.current?.abort(); detailRequest.current?.abort() }
   const projects = projectList?.projects ?? []
   const clear = () => { cancelReads(); ++generation.current; ++selection.current; ++projectGeneration.current; lease.current = null; setList(null); setPreview(null); setDetail(null); setSource(null); setProjectList(null); setView({ kind: 'home' }); setQuery(''); setError(''); setProjectError(''); setBusy(false); setReading(false); setProjectsBusy(false) }
-  async function loadProjects(currentLease: string, g: number) {
+  async function loadProjects(currentLease: string, g: number, refresh = false) {
     projectRequest.current?.abort(); const controller = new AbortController(); projectRequest.current = controller
     const pg = ++projectGeneration.current; setProjectsBusy(true); setProjectError('')
     try {
-      const value = await api('cloudProjects', { lease: currentLease }, controller.signal)
+      const value = await api('cloudProjects', { lease: currentLease, refresh }, controller.signal)
       if (g !== generation.current || pg !== projectGeneration.current) return
       if (value.state !== 'available') { setProjectError(errorText(value.state)); return }
       setProjectList(value)
     } catch { if (g === generation.current && pg === projectGeneration.current) setProjectError(errorText('unavailable')) }
     finally { if (g === generation.current && pg === projectGeneration.current) setProjectsBusy(false) }
   }
-  async function load(page = 1) {
+  async function load(page = 1, refresh = false) {
     const g = page === 1 ? ++generation.current : generation.current
     if (page === 1) { cancelReads(); ++projectGeneration.current; ++selection.current; setView({ kind: 'home' }); setPreview(null); setDetail(null); setSource(null); setReading(false); setProjectsBusy(false) }
     setBusy(true); setError('')
@@ -74,7 +74,7 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
       if (state.state !== 'available') { clear(); setError(errorText(state.state)); return }
       if (lease.current !== state.lease) { setList(null); setProjectList(null) }
       lease.current = state.lease
-      if (page === 1) void loadProjects(state.lease, g)
+      if (page === 1) void loadProjects(state.lease, g, refresh)
       const value = await api('cloudList', { lease: state.lease, page })
       if (g !== generation.current) return
       if (value.state !== 'available') { setError(errorText(value.state)); return }
@@ -168,9 +168,9 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
   const statusFor = (row: any) => projectStatus(row, navigation?.bindings, localWorkspaces)
   return <section className="ecnu-cloud" aria-label="ChatECNU 云端"><style>{styles}</style>
     {view.kind !== 'home' && <header className="ecnu-topbar"><Button variant="ghost" size="sm" className="ecnu-back" aria-label={view.parent?.kind === 'project' ? '返回项目' : '返回云端列表'} onClick={back}><IconChevronRightOutlineRegular size={18} /></Button><h1 ref={heading} tabIndex={-1}>{view.row.title}</h1><Tooltip label="正在预览 ChatECNU 云端内容；首次发送时在本地接续" side="bottom" delayMs={350} portal><span className="ecnu-caption" tabIndex={0} aria-label="ChatECNU 云端预览" style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><IconGlobeOutlineRegular size={14} />ChatECNU</span></Tooltip></header>}
-    {error && (view.kind !== 'home' || tab === 'recent' || !lease.current) && <div role="alert" className="ecnu-error">{error}<Button variant="ghost" size="sm" onClick={() => void load()}>重新读取</Button></div>}
+    {error && (view.kind !== 'home' || tab === 'recent' || !lease.current) && <div role="alert" className="ecnu-error">{error}<Button variant="ghost" size="sm" onClick={() => void load(1, true)}>重新读取</Button></div>}
     <div className="ecnu-scroll" key={view.kind + (view.row?.conversationID ?? view.row?.sourceID ?? view.row?.projectKey ?? '')}>
-      {view.kind === 'home' && <div className="ecnu-home"><div className="ecnu-home-heading"><div><h1 ref={heading} tabIndex={-1}>{tab === 'recent' ? '会话' : '项目'}</h1><p className="ecnu-subtitle">{tab === 'recent' ? 'ChatECNU 与本地工作区的会话。' : '查看 ChatECNU 项目、资料和关联工作区。'}</p></div><Button variant="ghost" size="sm" aria-label="刷新云端内容" disabled={busy || projectsBusy} onClick={() => void load()}><IconRefreshOutlineRegular size={17} /></Button></div>
+      {view.kind === 'home' && <div className="ecnu-home"><div className="ecnu-home-heading"><div><h1 ref={heading} tabIndex={-1}>{tab === 'recent' ? '会话' : '项目'}</h1><p className="ecnu-subtitle">{tab === 'recent' ? 'ChatECNU 与本地工作区的会话。' : '查看 ChatECNU 项目、资料和关联工作区。'}</p></div><Button variant="ghost" size="sm" aria-label="刷新云端内容" disabled={busy || projectsBusy} onClick={() => void load(1, true)}><IconRefreshOutlineRegular size={17} /></Button></div>
         <div className="ecnu-toolbar"><Input className="ecnu-search" icon={<IconSearchOutlineRegular size={16} />} aria-label={tab === 'recent' ? '筛选已加载的会话' : '搜索项目'} placeholder={tab === 'recent' ? '查找会话' : '查找项目'} value={query} onChange={e => setQuery(e.target.value)} /></div>
         <div role="region" aria-label={tab === 'recent' ? '全部会话' : '全部项目'}>
         {tab === 'recent' ? <>{busy && !list ? <Loading /> : <ConversationList rows={rows} {...listProps} grouped />}

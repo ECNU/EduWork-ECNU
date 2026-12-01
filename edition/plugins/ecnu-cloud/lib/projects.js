@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 const fail = code => { throw Object.assign(new Error(code), { code }) }
 const input = z.object({ lease: z.string().uuid(), projectKey: z.string().max(256).optional(), sourceID: z.number().int().positive().optional() }).strict()
+const listInput = input.extend({ refresh: z.boolean().optional() })
+const listTTL = 30000
 const numericID = value => { if (!Number.isSafeInteger(value) || value <= 0) fail('invalid_response'); return value }
 const text = (value, limit = 300) => typeof value === 'string' ? value.slice(0, limit) : ''
 function unwrap(value) {
@@ -87,7 +89,7 @@ export function createProjectReader(service) {
 
 /** Project discovery is Notebook-backed; a workspace mapping requires explicit server evidence. */
 export function createProjects(service, reader = createProjectReader(service)) {
-  let cache
+  let cache, pending
   async function context(lease, signal) {
     const c = await service.browser.context(lease)
     return { ...c, signal: AbortSignal.any([AbortSignal.timeout(60000), ...(signal ? [signal] : [])]) }
@@ -96,6 +98,72 @@ export function createProjects(service, reader = createProjectReader(service)) {
     const p = input.parse(value), c = await context(p.lease, signal)
     if (!cache || cache.lease !== c.lease || !cache.rows.has(p.projectKey)) fail('account_changed')
     return { p, c, row: cache.rows.get(p.projectKey) }
+  }
+  async function discover(c) {
+    const notebooks = [], conversations = [], seen = new Set()
+    let complete = false
+    for (let page = 0; page < 25; page++) {
+      const raw = await reader.notebook(c, 'notebook_list', { page, page_size: 20 }), rows = unwrap(raw)
+      if (!Array.isArray(rows) || rows.length > 20) fail('invalid_response')
+      notebooks.push(...rows)
+      if (raw.next == null || raw.next === false || rows.length === 0) { complete = true; break }
+    }
+    if (!complete) fail('too_large')
+    complete = notebooks.length === 0
+    // Keep the existing 2,000-conversation bound, with one fifth as many round trips.
+    for (let page = 1; !complete && page <= 20; page++) {
+      const result = await service.browser.run(() => service.browser.listPage(c, page, 100))
+      if (result.state !== 'available') {
+        if (['account_changed', 'sign_in_required', 'not_connected', 'timeout', 'cancelled', 'rate_limited'].includes(result.state)) fail(result.state)
+        // Project knowledge remains usable without conversation-read access.
+        break
+      }
+      for (const row of result.items) {
+        if (seen.has(row.conversationID)) fail('history_changed')
+        seen.add(row.conversationID); conversations.push(row)
+      }
+      if (!result.hasMore) { complete = true; break }
+    }
+    const mapping = new Map(), attempted = new Set(); let mappingIncomplete = !complete
+    for (const summary of conversations.filter(row => row.projectID)) {
+      if (attempted.has(summary.projectID)) continue
+      if (attempted.size >= 50) { mappingIncomplete = true; break }
+      attempted.add(summary.projectID)
+      try { mapping.set(summary.projectID, await reader.mapping(c, summary)) }
+      catch (error) { c.signal.throwIfAborted(); if (['account_changed', 'sign_in_required', 'rate_limited'].includes(error.code)) throw error; mappingIncomplete = true }
+    }
+    const rows = new Map()
+    for (const notebook of notebooks) {
+      const notebookID = numericID(notebook.id), matches = [...mapping].filter(([, id]) => id === notebookID)
+      // Never choose one of two conflicting project mappings.
+      const projectID = matches.length === 1 ? matches[0][0] : null
+      if (matches.length > 1) mappingIncomplete = true
+      const projectKey = `notebook-${notebookID}`, chats = projectID ? conversations.filter(row => row.projectID === projectID) : []
+      if (rows.has(projectKey)) fail('invalid_response')
+      rows.set(projectKey, { projectKey, notebookID, projectID, title: text(notebook.name) || '未命名资料库', description: text(notebook.description, 1000), updatedAt: Number.isFinite(notebook.updateTime) ? notebook.updateTime : 0, conversations: chats, shared: notebook.shared === true })
+    }
+    await service.browser.current(c)
+    const value = { lease: c.lease, projects: [...rows.values()].map(({ notebookID, conversations, ...row }) => ({ ...row, conversationCount: conversations.length })), incomplete: mappingIncomplete }
+    // Partial mappings are selectable, but must not delay a successful retry.
+    cache = { lease: c.lease, rows, value, expiresAt: mappingIncomplete ? 0 : Date.now() + listTTL }
+    return value
+  }
+  function waitFor(flight, signal) {
+    flight.waiters++
+    let aborted
+    return new Promise((resolve, reject) => {
+      aborted = () => reject(signal.reason)
+      signal.addEventListener('abort', aborted, { once: true })
+      flight.promise.then(resolve, reject)
+      if (signal.aborted) aborted()
+    }).finally(() => {
+      signal.removeEventListener('abort', aborted)
+      flight.waiters--
+      if (!flight.settled && flight.waiters === 0) {
+        flight.controller.abort()
+        if (pending === flight) pending = undefined
+      }
+    })
   }
   return {
     selection: selected,
@@ -110,47 +178,22 @@ export function createProjects(service, reader = createProjectReader(service)) {
       return rows[0]
     },
     list: (value, signal) => service.browser.run(async () => {
-      const p = input.parse(value), c = await context(p.lease, signal), notebooks = [], conversations = []
-      let complete = false
-      for (let page = 0; page < 25; page++) {
-        const raw = await reader.notebook(c, 'notebook_list', { page, page_size: 20 }), rows = unwrap(raw)
-        if (!Array.isArray(rows) || rows.length > 20) fail('invalid_response')
-        notebooks.push(...rows)
-        if (raw.next == null || raw.next === false || rows.length === 0) { complete = true; break }
-      }
-      if (!complete) fail('too_large')
-      complete = false
-      for (let page = 1; page <= 100; page++) {
-        const result = await service.browser.list({ lease: c.lease, page }, c.signal)
-        if (result.state !== 'available') {
-          if (['account_changed', 'sign_in_required', 'not_connected', 'timeout', 'cancelled', 'rate_limited'].includes(result.state)) fail(result.state)
-          // Project knowledge remains usable without conversation-read access.
-          break
-        }
-        conversations.push(...result.items)
-        if (!result.hasMore) { complete = true; break }
-      }
-      const mapping = new Map(), attempted = new Set(); let mappingIncomplete = !complete
-      for (const summary of conversations.filter(row => row.projectID)) {
-        if (attempted.has(summary.projectID)) continue
-        if (attempted.size >= 50) { mappingIncomplete = true; break }
-        attempted.add(summary.projectID)
-        try { mapping.set(summary.projectID, await reader.mapping(c, summary)) }
-        catch (error) { c.signal.throwIfAborted(); if (['account_changed', 'sign_in_required', 'rate_limited'].includes(error.code)) throw error; mappingIncomplete = true }
-      }
-      const rows = new Map()
-      for (const notebook of notebooks) {
-        const notebookID = numericID(notebook.id), matches = [...mapping].filter(([, id]) => id === notebookID)
-        // Never choose one of two conflicting project mappings.
-        const projectID = matches.length === 1 ? matches[0][0] : null
-        if (matches.length > 1) mappingIncomplete = true
-        const projectKey = `notebook-${notebookID}`, chats = projectID ? conversations.filter(row => row.projectID === projectID) : []
-        if (rows.has(projectKey)) fail('invalid_response')
-        rows.set(projectKey, { projectKey, notebookID, projectID, title: text(notebook.name) || '未命名资料库', description: text(notebook.description, 1000), updatedAt: Number.isFinite(notebook.updateTime) ? notebook.updateTime : 0, conversations: chats, shared: notebook.shared === true })
-      }
+      const p = listInput.parse(value), c = await context(p.lease, signal)
       await service.browser.current(c)
-      cache = { lease: c.lease, rows }
-      return { lease: c.lease, projects: [...rows.values()].map(({ notebookID, conversations, ...row }) => ({ ...row, conversationCount: conversations.length })), incomplete: mappingIncomplete }
+      if (pending && pending.lease !== c.lease) { pending.controller.abort(); pending = undefined }
+      if (!pending && !p.refresh && cache?.lease === c.lease && cache.expiresAt > Date.now()) return cache.value
+      if (!pending) {
+        // A failed explicit refresh must not make the previous snapshot fresh again.
+        if (cache) cache.expiresAt = 0
+        const controller = new AbortController(), flight = { lease: c.lease, controller, waiters: 0, settled: false }
+        pending = flight
+        flight.promise = discover({ ...c, signal: AbortSignal.any([AbortSignal.timeout(60000), controller.signal]) })
+          .finally(() => { flight.settled = true; if (pending === flight) pending = undefined })
+      }
+      // Cancelling one view must not cancel another view's shared read.
+      const result = await waitFor(pending, c.signal)
+      await service.browser.current(c)
+      return result
     }),
     detail: (value, signal) => service.browser.run(async () => {
       const { c, row } = await selected(value, signal)

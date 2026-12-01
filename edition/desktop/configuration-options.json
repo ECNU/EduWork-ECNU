@@ -253,5 +253,69 @@
       "modelBaseURL": "https://models.example.org/open/api/v1",
       "workerBaseURL": "https://models.example.org/api/worker/v1"
     }
+  ],
+  "plugins.permission.presets": [
+    "会话可选择的权限模式。保留原有模式，自动审批仍使用 workspace-write + ask；不改变现有会话的选择。",
+    {
+      "read-only": {
+        "sandbox": "read-only",
+        "approval": "ask"
+      },
+      "workspace-write": {
+        "sandbox": "workspace-write",
+        "approval": "ask"
+      },
+      "auto-approval": {
+        "sandbox": "workspace-write",
+        "approval": "ask",
+        "name": "自动审批",
+        "description": "越出沙箱的申请由决策模型审查，拿不准时再由你确认"
+      },
+      "danger-full-access": {
+        "sandbox": "danger-full-access",
+        "approval": "never"
+      }
+    },
+    true
+  ],
+  "plugins.auto-approval.enabled": [
+    "启用自动审批服务；只有会话选择对应权限模式时才审查。",
+    true,
+    true
+  ],
+  "plugins.auto-approval.preset": [
+    "自动审批对应的权限模式 ID。",
+    "auto-approval",
+    true
+  ],
+  "plugins.auto-approval.baseURL": [
+    "决策服务 API 基地址，与学校登录授权资源一致。",
+    "https://chat.ecnu.edu.cn/open/api/v1",
+    true
+  ],
+  "plugins.auto-approval.model": [
+    "自动审批使用的决策模型名，不改变聊天模型。",
+    "ecnu-decision",
+    true
+  ],
+  "plugins.auto-approval.authMode": [
+    "学校模式使用 oidc；独立 Key 使用 api-key。",
+    "oidc",
+    true
+  ],
+  "plugins.auto-approval.oidcProfileId": [
+    "复用学校登录的账号 ID。",
+    "ecnu",
+    true
+  ],
+  "plugins.auto-approval.credentialRef": [
+    "独立 Key 模式的凭据引用，不填写 Key 本身。",
+    "EDUWORK_API_KEY",
+    true
+  ],
+  "plugins.auto-approval.timeoutMs": [
+    "一次审查的总超时毫秒；失败或超时继续交给用户确认。",
+    10000,
+    true
   ]
 }

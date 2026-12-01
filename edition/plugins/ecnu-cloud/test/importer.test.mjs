@@ -66,6 +66,29 @@ test('official Session validates imported visible history without model executio
   await f.stop(); const next = await fixture(t, f.root), again = await next.ctx.ecnuCloud.cloudImport(await next.input(workspace.id))
   assert.equal(again.sessionID, a.sessionID); assert.equal(again.reused, true); assert.equal((await next.ctx.sessionPersistence.list()).length, 1)
 })
+test('destination lookup propagates cancellation and remains compatible without a signal', async t => {
+  const f = await fixture(t), w = await f.workspace(), full = await f.input(w.id)
+  const input = { lease: full.lease, conversationID: full.conversationID }
+  const pre = new AbortController(); pre.abort()
+  assert.equal((await f.ctx.ecnuCloud.cloudDestination(input, pre.signal)).state, 'cancelled')
+  const original = f.ctx.ecnuCloud.browser.verifySummary
+  const controller = new AbortController()
+  let started
+  const ready = new Promise(resolve => { started = resolve })
+  f.ctx.ecnuCloud.browser.verifySummary = async c => {
+    assert.equal(c.signal, controller.signal); started()
+    await new Promise(resolve => c.signal.addEventListener('abort', resolve, { once: true }))
+    c.signal.throwIfAborted()
+  }
+  const pending = f.ctx.ecnuCloud.cloudDestination(input, controller.signal)
+  await ready; controller.abort()
+  assert.equal((await pending).state, 'cancelled')
+  f.ctx.ecnuCloud.browser.verifySummary = original
+  const result = await f.ctx.ecnuCloud.cloudDestination(input)
+  assert.equal(result.state, 'available'); assert.equal(result.workspaceID, w.id); assert.equal(result.projectKey, 'notebook-30')
+  assert.equal((await f.ctx.sessionPersistence.list()).length, 0)
+})
+
 test('changed source snapshot and invalid workspace are rejected before any session is created', async t => {
   const f = await fixture(t), w = await f.workspace(), input = await f.input(w.id)
   f.edit(); assert.equal((await f.ctx.ecnuCloud.cloudImport(input)).state, 'history_changed')

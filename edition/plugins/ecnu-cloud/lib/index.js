@@ -88,7 +88,7 @@ export default class EcnuCloud extends TypertRemoteService {
   cloudState() { return principalOf(this.ctx.invocation) === undefined ? this.browser.state() : Promise.resolve({ state: 'permission_denied' }) }
   cloudList(input) { return principalOf(this.ctx.invocation) === undefined ? this.browser.list(input) : Promise.resolve({ state: 'permission_denied' }) }
   cloudPreview(input) { return principalOf(this.ctx.invocation) === undefined ? this.browser.preview(input) : Promise.resolve({ state: 'permission_denied' }) }
-  cloudDestination(input) { return principalOf(this.ctx.invocation) === undefined ? this.importer.destination(input) : Promise.resolve({ state: 'permission_denied' }) }
+  cloudDestination(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.importer.destination(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   cloudImport(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.importer.import(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   cloudProjects(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.projects.list(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }
   cloudProject(input, signal) { return principalOf(this.ctx.invocation) === undefined ? this.projects.detail(input, signal ?? this.ctx.invocation?.signal) : Promise.resolve({ state: 'permission_denied' }) }

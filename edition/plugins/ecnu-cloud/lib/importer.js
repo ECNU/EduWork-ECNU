@@ -58,8 +58,8 @@ export function createImporter(service) {
     if (!project) return null
     return { ...await service.knowledge.projectState(c, project.projectKey), projectKey: project.projectKey }
   }
-  async function destination(input) {
-    const p = request.parse(input), c = await service.browser.context(p.lease)
+  async function destination(input, signal) {
+    const p = request.parse(input), c = { ...await service.browser.context(p.lease), signal }
     if (!c.summaries.has(p.conversationID)) fail('account_changed')
     await ready; await current(c)
     await service.browser.verifySummary(c, p.conversationID)
@@ -150,7 +150,7 @@ export function createImporter(service) {
     return { sessionID: job.sessionID, workspaceID, reused: false }
   }
   return { ready,
-    destination: input => service.browser.run(() => destination(input)),
+    destination: (input, signal) => service.browser.run(() => destination(input, signal)),
     import: (input, signal) => service.browser.run(async () => {
       const parsed = request.parse(input), c = { ...await service.browser.context(parsed.lease), signal }
       if (!c.summaries.has(parsed.conversationID)) fail('account_changed')

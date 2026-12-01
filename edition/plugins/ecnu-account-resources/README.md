@@ -20,7 +20,7 @@ RPC 是本包的 `ecnuAccountResources.configuration()` 和 `quota(profileID)`�
 
 支持 Host-only `oidcAccounts.accountIdentity` 时，普通 Token 续期保持积分、额度和邀请请求，退出、切换账号及重新授权则丢弃旧请求。积分/邀请显示结果包含可选随机 `accountRevision`；只读 `accountState(profileID)` 用相同修订号复核当前状态，不查询积分或创建邀请。修订号不包含账号身份，不跨进程持久化，也不是授权凭据。客户端通过标准凭据事件复核，修订号不变时保留打开的邀请；变化时清除。旧 OIDC 缺少稳定身份接口时仍可使用，但保守地让凭据变化使在途结果失效。网络超时显示暂不可用，可刷新重试，不提示重新登录。
 
-启用时需要同一 Profile 的 `ecnu-aiconsole` 服务，以及支持 `oidc.account.footer.details` 的 OIDC 客户端，不依赖可选补授权机制。缺少插槽时保持现有配额功能；积分默认关闭。发行方在确认对应组件可用后设置本插件的配置：
+启用时需要同一 Profile 的 `ecnu-aiconsole` 服务，以及支持 `oidc.account.footer.details` 的 OIDC 客户端，不依赖可选补授权机制。缺少插槽时保持现有配额功能；插件未配置 `points` 时不显示该入口；学校发行默认提供下列配置，仍保留用户显式设置和服务端权限校验：
 
 ```json
 {

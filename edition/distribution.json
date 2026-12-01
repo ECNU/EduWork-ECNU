@@ -36,7 +36,12 @@
       "config": {
         "profileIDs": [
           "ecnu"
-        ]
+        ],
+        "points": {
+          "profileID": "ecnu",
+          "modelBaseURL": "https://chat.ecnu.edu.cn/open/api/v1",
+          "workerBaseURL": "https://chat.ecnu.edu.cn/api/worker/v1"
+        }
       }
     },
     {

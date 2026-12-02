@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "repository": "ECNU/EduWork-ECNU",
+  "version": "0.4.15-dev.20261202.1",
+  "releaseId": 465838954,
+  "sourceRun": "46798212282",
+  "tag": "v0.4.15-dev.20261202.1",
+  "draft": true,
+  "editionCommit": "dd5f61ecdade68145ff053fef2d0b68c756a2122",
+  "coreCommit": "1b962d8ea898895fb931e589a557b4a1f44abcb5",
+  "bodySHA256": "3c2c283751509c915a096d6598d6ac6fe25f2ab05976919ac547f15656c924d7",
+  "assets": [
+    {
+      "id": 820703317,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-arm64-electron.dmg",
+      "size": 656355132,
+      "digest": "sha256:1af0f0182285cb9be98b0540b54c3cb75393b896a3097a1b189784f6bdcae3f1"
+    },
+    {
+      "id": 820704199,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-arm64-electron.dmg.sha256",
+      "size": 126,
+      "digest": "sha256:d93678b95d9038b95ce131a1fc46f17f9e8694353dbc09508c02665baafdfcb5"
+    },
+    {
+      "id": 820701925,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-arm64-electron.zip",
+      "size": 617603351,
+      "digest": "sha256:ffe9b8cf39792d571d97b760386f9fba8c09e715e2305eb213e5be21eb25ba9b"
+    },
+    {
+      "id": 820703235,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-arm64-electron.zip.sha256",
+      "size": 126,
+      "digest": "sha256:278d6f64997dd575773777e1689ae088a7adc35f8da77bd4bc2920d154cc48f6"
+    },
+    {
+      "id": 820705462,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-x64-electron.dmg",
+      "size": 688369188,
+      "digest": "sha256:a26d9518463d036f15e4a0769f6aa666a923a4bcd730b6436b04bcd0d91fb390"
+    },
+    {
+      "id": 820707305,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-x64-electron.dmg.sha256",
+      "size": 124,
+      "digest": "sha256:d07dbed70c80ac2721645b03e884707a464fdb70a1040c9f32382068c62250a8"
+    },
+    {
+      "id": 820704240,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-x64-electron.zip",
+      "size": 644017324,
+      "digest": "sha256:ab91b4393d795870d447d9ff3433e3090308969cc8eb6bccedb1a12a7bdb3be1"
+    },
+    {
+      "id": 820705399,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-macos-x64-electron.zip.sha256",
+      "size": 124,
+      "digest": "sha256:160521e4c14460fab5a9823e7ad943402310ffe1cb5f438f90875ea95716a609"
+    },
+    {
+      "id": 820697672,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-electron.zip",
+      "size": 688029231,
+      "digest": "sha256:f03b02698394b319b0cf56008e7f2060fae8168947d6a123ffdd8e7d9d1330fe"
+    },
+    {
+      "id": 820699176,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-electron.zip.sha256",
+      "size": 126,
+      "digest": "sha256:c3339ee2c5afe67acd7fabf6da1e226149f616e30f724e6ddfffbba8d2c263a0"
+    },
+    {
+      "id": 820700569,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-setup.exe",
+      "size": 691761208,
+      "digest": "sha256:759d6441568a4400ae874df29bcba1de2e28db23ea92f5a51e965a22d38c6f03"
+    },
+    {
+      "id": 820701771,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-setup.exe.sha256",
+      "size": 123,
+      "digest": "sha256:9e804ba24a8e5d018889dc23610b746de870390cb2bb74da5c7df3ae310b6f7f"
+    },
+    {
+      "id": 820699257,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-setup.zip",
+      "size": 678992278,
+      "digest": "sha256:8c4c52289d7de8edcb623b3c93c6e06dde2bb932698bbd2bc7a5be5796205412"
+    },
+    {
+      "id": 820701836,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-setup.zip.json",
+      "size": 1102,
+      "digest": "sha256:bf9ebd92e999ddb58d8d100be619d186c48d36490f9b4a66878a221acc66f85d"
+    },
+    {
+      "id": 820700519,
+      "name": "EduWork-ECNU-0.4.15-dev.20261202.1-windows-x64-setup.zip.sha256",
+      "size": 123,
+      "digest": "sha256:c9c7eb38f768a6954a100115eb7ec6d8e94633cc7c8133e045b161923fb3077f"
+    },
+    {
+      "id": 820707339,
+      "name": "RELEASE-NOTES.md",
+      "size": 1233,
+      "digest": "sha256:3c2c283751509c915a096d6598d6ac6fe25f2ab05976919ac547f15656c924d7"
+    },
+    {
+      "id": 820704212,
+      "name": "macos-release-receipt.json",
+      "size": 3341,
+      "digest": "sha256:1a53c36380328d009ea02a2d36ce573eb02461f1f56a7dd66c5bcdbc12751988"
+    },
+    {
+      "id": 820707326,
+      "name": "macos-x64-release-receipt.json",
+      "size": 3335,
+      "digest": "sha256:776ad96474930979ff4d616c6b4fdd3ff911ce9c9ba8a50bb7542e07ee6a071e"
+    },
+    {
+      "id": 820701806,
+      "name": "update-windows-amd64.json",
+      "size": 662,
+      "digest": "sha256:0bef2848b94858e16a5b7853cb581c91eeb0ee0b1236294ce6b6e1d8fb86cee7"
+    },
+    {
+      "id": 820701872,
+      "name": "windows-release-receipt.json",
+      "size": 76836,
+      "digest": "sha256:990e74e29602b67d0b7149954f2c62338540c93d0a00c98b7390793c2f3306e1"
+    }
+  ]
+}

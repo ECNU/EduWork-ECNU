@@ -9,6 +9,13 @@ test('school distribution inherits the public optional remote bundle', async () 
   assert.ok(!distribution.retiredPluginIds.includes('eduwork-remote-access'), 'Do not prohibit user installation')
 })
 
+test('school inherits the optional VeryMath bundle without enabling it by default', async () => {
+  const distribution=JSON.parse(await readFile(new URL('../distribution.json',import.meta.url),'utf8'))
+  assert.ok(!(distribution.excludedOptionalBundles??[]).includes('@eduwork/dsh-verymath'))
+  assert.notEqual(distribution.extensionDefaults?.['@eduwork/dsh-verymath'],true)
+  for(const id of ['verymath','tool-verymath','verymath-client']) assert.ok(!distribution.retiredPluginIds.includes(id))
+})
+
 test('music tools are assembled and the school feed supplies the music skill', async () => {
   const distribution=JSON.parse(await readFile(new URL('../distribution.json',import.meta.url),'utf8'))
   assert.ok(distribution.plugins.some(row=>row.id==='chatecnu-music' && row.name==='@chatecnu-work/dsh-tool-ecnu-music'))
@@ -38,9 +45,12 @@ test('assembled school product follows public npm pins including optional remote
   const recipe=JSON.parse(await readFile(join(process.env.EDUWORK_CORE_ROOT,'config/desktop-build.json'),'utf8'))
   const candidate=dirname(join(process.env.EDUWORK_CORE_ROOT,recipe.sourceLock))
   const published=JSON.parse(await readFile(join(candidate,'source-probe/package.json'),'utf8')).dependencies
-  for(const name of ['@eduwork/dsh-annotation','@eduwork/dsh-side-chat','@eduwork/dsh-decision','@eduwork/dsh-remote-access','@eduwork/dsh-message-edit','@eduwork/dsh-auto-approval']){
+  for(const name of ['@eduwork/dsh-annotation','@eduwork/dsh-side-chat','@eduwork/dsh-decision','@eduwork/dsh-remote-access','@eduwork/dsh-message-edit','@eduwork/dsh-auto-approval','@eduwork/dsh-verymath']){
     assert.ok(identity.bundles.includes(name), `Missing preinstalled bundle: ${name}`)
     assert.match(published[name], /^\d+\.\d+\.\d+$/)
     assert.equal(JSON.parse(await readFile(join(runtime,'node_modules',name,'package.json'),'utf8')).version,published[name])
   }
+  assert.ok(identity.optionalBundles.includes('@eduwork/dsh-verymath'))
+  assert.ok(identity.disabledByDefaultBundles.includes('@eduwork/dsh-verymath'))
+  assert.ok(identity.externalPackages.some(x=>x.name==='@eduwork/dsh-verymath'))
 })

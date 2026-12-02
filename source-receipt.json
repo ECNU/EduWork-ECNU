@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-02T01:18:16.603Z",
-  "fileSetSHA256": "bcbc5d08970aff4a68d63ac117434b8a055e8854202c4a99787919a5fc3e322a",
+  "createdAt": "2026-12-02T01:34:54.235Z",
+  "fileSetSHA256": "43b0d1df2208364fa0ddcbda0968df71573826fff12cca5f9fb91bf7389380c2",
   "files": [
     {
       "path": ".gitattributes",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "6196210bacaffe445c402aec2f68f6c4d433ad0d693d8b89b08bdcef4bdf808e"
+      "sha256": "973f847fd0b2b2b2dbb5359157cf87588f6d639b46109d087f4b2d89ac4c0fd9"
     },
     {
       "path": "docs/BUILD.md",
@@ -1969,7 +1969,7 @@
     },
     {
       "path": "edition/test/optional-packaging.test.mjs",
-      "sha256": "f8b65c181ae96d1158cdd7e1163cccea80c835c844882a1a0be8a787b31acfd9"
+      "sha256": "2e8a2aea3170f37c785232125c1ac0383a9338c604e80ca62889d07d5d238a45"
     },
     {
       "path": "edition/test/oss-deltas.test.mjs",

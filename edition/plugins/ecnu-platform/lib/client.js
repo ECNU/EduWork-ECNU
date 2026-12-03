@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
 			}
 			return to;
 		};
-		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule || !__hasOwnProp.call(mod, "default") ? __defProp(target, "default", {
+		var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", {
 			value: mod,
 			enumerable: true
 		}) : target, mod));
@@ -30,7 +30,7 @@ window.__ModuleLoader__.load({
 		react = __toESM(react, 1);
 		let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 		let react_jsx_runtime = require("react/jsx-runtime");
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/util.js
+		//#region node_modules/zod/v4/core/util.js
 		function getEnumValues(entries) {
 			const numericValues = Object.values(entries).filter((v) => typeof v === "number");
 			return Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -355,10 +355,8 @@ window.__ModuleLoader__.load({
 		function finalizeIssue(iss, ctx, config) {
 			var _a;
 			const traits = iss.inst?._zod?.traits;
-			if (traits?.has("$ZodType")) {
-				if (traits.has("$ZodCheck")) (_a = iss).schema ?? (_a.schema = iss.inst);
-				else iss.schema = iss.inst;
-			}
+			if (traits?.has("$ZodType")) if (traits.has("$ZodCheck")) (_a = iss).schema ?? (_a.schema = iss.inst);
+			else iss.schema = iss.inst;
 			const schemaError = iss.schema !== iss.inst ? iss.schema?._zod.def?.error : void 0;
 			const message = iss.message ? iss.message : unwrapMessage(iss.inst?._zod.def?.error?.(iss)) ?? unwrapMessage(schemaError?.(iss)) ?? unwrapMessage(ctx?.error?.(iss)) ?? unwrapMessage(config.customError?.(iss)) ?? unwrapMessage(config.localeError?.(iss)) ?? "Invalid input";
 			const full = {};
@@ -440,7 +438,6 @@ window.__ModuleLoader__.load({
 			return own(inst, key, value, false);
 		}
 		/** Adds members a table derives from the instance: each builds on first read and shadows as own data, and assignment shadows the same way, as when these were own properties. */
-		/* @__NO_SIDE_EFFECTS__ */
 		function derived(computes, table) {
 			for (const key in computes) {
 				const compute = computes[key];
@@ -565,7 +562,7 @@ window.__ModuleLoader__.load({
 			return fn;
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/core.js
+		//#region node_modules/zod/v4/core/core.js
 		var _a$1;
 		const _zodDesc = {
 			value: void 0,
@@ -592,7 +589,6 @@ window.__ModuleLoader__.load({
 			}
 			return new Definition();
 		}
-		/* @__NO_SIDE_EFFECTS__ */
 		function $constructor(name, initializer, proto, params) {
 			const zodProto = {};
 			function Internals(def) {
@@ -672,7 +668,7 @@ window.__ModuleLoader__.load({
 			return globalConfig;
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/errors.js
+		//#region node_modules/zod/v4/core/errors.js
 		function _getMessage() {
 			const internals = this._zod;
 			internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -723,20 +719,19 @@ window.__ModuleLoader__.load({
 				});
 			}
 		};
-		const $ZodError = /* @__PURE__ */ $constructor("$ZodError", initializer$1);
+		const $ZodError = $constructor("$ZodError", initializer$1);
+		$constructor("$ZodError", initializer$1, void 0, { Parent: Error });
 		/** Get-or-create `obj[key]` as an own data property. A path segment naming an inherited member
 		* ("toString", "constructor") would otherwise read through to the prototype, and assigning
 		* "__proto__" would hit the setter instead of creating a key. */
 		function node(obj, key, make) {
-			if (!Object.prototype.hasOwnProperty.call(obj, key)) {
-				if (key === "__proto__") Object.defineProperty(obj, key, {
-					value: make(),
-					writable: true,
-					enumerable: true,
-					configurable: true
-				});
-				else obj[key] = make();
-			}
+			if (!Object.prototype.hasOwnProperty.call(obj, key)) if (key === "__proto__") Object.defineProperty(obj, key, {
+				value: make(),
+				writable: true,
+				enumerable: true,
+				configurable: true
+			});
+			else obj[key] = make();
 			return obj[key];
 		}
 		function flattenError(error, mapper = (issue) => issue.message) {
@@ -787,7 +782,7 @@ window.__ModuleLoader__.load({
 			return fieldErrors;
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/parse.js
+		//#region node_modules/zod/v4/core/parse.js
 		function finalizeParams(callee, params) {
 			return {
 				callee: params?.callee ?? callee,
@@ -990,7 +985,7 @@ window.__ModuleLoader__.load({
 			return _safeParseAsync(_Err)(schema, value, _ctx);
 		};
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/regexes.js
+		//#region node_modules/zod/v4/core/regexes.js
 		/**
 		* @deprecated CUID v1 is deprecated by its authors due to information leakage
 		* (timestamps embedded in the id). Use {@link cuid2} instead.
@@ -1061,7 +1056,7 @@ window.__ModuleLoader__.load({
 		const lowercase = /^[^A-Z]*$/;
 		const uppercase = /^[^a-z]*$/;
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/checks.js
+		//#region node_modules/zod/v4/core/checks.js
 		const $ZodCheck = /*@__PURE__*/ $constructor("$ZodCheck", (inst, def) => {
 			var _a;
 			inst._zod ?? (inst._zod = {});
@@ -1357,7 +1352,7 @@ window.__ModuleLoader__.load({
 			};
 		});
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/doc.js
+		//#region node_modules/zod/v4/core/doc.js
 		var Doc = class {
 			constructor(args = [], closed = {}) {
 				this.content = [];
@@ -1391,14 +1386,14 @@ window.__ModuleLoader__.load({
 			}
 		};
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/versions.js
+		//#region node_modules/zod/v4/core/versions.js
 		const version = {
 			major: 4,
 			minor: 6,
 			patch: 6
 		};
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/schemas.js
+		//#region node_modules/zod/v4/core/schemas.js
 		const $ZodType = /*@__PURE__*/ $constructor("$ZodType", (inst, def) => {
 			var _a;
 			inst ?? (inst = {});
@@ -2637,7 +2632,7 @@ window.__ModuleLoader__.load({
 			}
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/memoizer.js
+		//#region node_modules/zod/v4/core/memoizer.js
 		var $ZodCyclicError = class extends Error {
 			constructor() {
 				super(`Cannot parse a reference cycle that closes through a transform`);
@@ -2890,7 +2885,7 @@ window.__ModuleLoader__.load({
 			return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/locales/en.js
+		//#region node_modules/zod/v4/locales/en.js
 		const error = () => {
 			const Sizable = {
 				string: {
@@ -2998,7 +2993,7 @@ window.__ModuleLoader__.load({
 			return { localeError: error() };
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/registries.js
+		//#region node_modules/zod/v4/core/registries.js
 		var _a;
 		var $ZodRegistry = class {
 			constructor() {
@@ -3045,7 +3040,7 @@ window.__ModuleLoader__.load({
 		(_a = globalThis).__zod_globalRegistry ?? (_a.__zod_globalRegistry = registry());
 		const globalRegistry = globalThis.__zod_globalRegistry;
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/api.js
+		//#region node_modules/zod/v4/core/api.js
 		function snapshotChecks(def) {
 			if (def.checks) def.checks = [...def.checks];
 			return def;
@@ -3554,7 +3549,7 @@ window.__ModuleLoader__.load({
 			return ch;
 		}
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/to-json-schema.js
+		//#region node_modules/zod/v4/core/to-json-schema.js
 		function assignProps(target, ...sources) {
 			for (const source of sources) for (const key of Reflect.ownKeys(source)) if (Object.prototype.propertyIsEnumerable.call(source, key)) assignProp(target, key, source[key]);
 			return target;
@@ -3919,10 +3914,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				}
 			}
 			if (ctx.external) ctx.sharedEmitDoneFor = ctx.external;
-			if (ctx.external) {} else if (Object.keys(defs).length > 0) {
-				if (ctx.target === "draft-2020-12") result.$defs = defs;
-				else result.definitions = defs;
-			}
+			if (ctx.external) {} else if (Object.keys(defs).length > 0) if (ctx.target === "draft-2020-12") result.$defs = defs;
+			else result.definitions = defs;
 			try {
 				const finalized = JSON.parse(JSON.stringify(result));
 				Object.defineProperty(finalized, "~standard", {
@@ -3998,7 +3991,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return finalize(ctx, schema);
 		};
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/core/json-schema-processors.js
+		//#region node_modules/zod/v4/core/json-schema-processors.js
 		const narrowMin = (agg, key, value) => {
 			if (agg[key] === void 0 || value > agg[key]) agg[key] = value;
 		};
@@ -4108,18 +4101,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum ?? Number.NEGATIVE_INFINITY);
 			const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
 			const legacy = ctx.target === "draft-04" || ctx.target === "openapi-3.0";
-			if (exMin) {
-				if (legacy) {
-					json.minimum = exclusiveMinimum;
-					json.exclusiveMinimum = true;
-				} else json.exclusiveMinimum = exclusiveMinimum;
-			} else if (typeof minimum === "number") json.minimum = minimum;
-			if (exMax) {
-				if (legacy) {
-					json.maximum = exclusiveMaximum;
-					json.exclusiveMaximum = true;
-				} else json.exclusiveMaximum = exclusiveMaximum;
-			} else if (typeof maximum === "number") json.maximum = maximum;
+			if (exMin) if (legacy) {
+				json.minimum = exclusiveMinimum;
+				json.exclusiveMinimum = true;
+			} else json.exclusiveMinimum = exclusiveMinimum;
+			else if (typeof minimum === "number") json.minimum = minimum;
+			if (exMax) if (legacy) {
+				json.maximum = exclusiveMaximum;
+				json.exclusiveMaximum = true;
+			} else json.exclusiveMaximum = exclusiveMaximum;
+			else if (typeof maximum === "number") json.maximum = maximum;
 			if (multipleOf) {
 				const divisors = /* @__PURE__ */ new Set();
 				for (const divisor of multipleOf) if (Number.isFinite(divisor) && divisor !== 0) divisors.add(Math.abs(divisor));
@@ -4319,7 +4310,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			seen.ref = def.innerType;
 		};
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/errors.js
+		//#region node_modules/zod/v4/classic/errors.js
 		const _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 		function _lazyMethod(proto, key, make) {
 			Object.defineProperty(proto, key, {
@@ -4369,7 +4360,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		};
 		const ZodRealError = /*@__PURE__*/ $constructor("ZodError", initializer, void 0, { Parent: Error });
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/parse.js
+		//#region node_modules/zod/v4/classic/parse.js
 		const parse = /* @__PURE__ */ _parse(ZodRealError);
 		const parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
 		const safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -4383,7 +4374,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 		const safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 		//#endregion
-		//#region ../../../../../dsh-022-rc3-20261115/runtime-final/node_modules/zod/v4/classic/schemas.js
+		//#region node_modules/zod/v4/classic/schemas.js
 		function _ensureDefaultLocale() {
 			if (!globalConfig.localeError) config(en_default());
 		}
@@ -5614,7 +5605,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const errors = {
 			loading: "正在连接…",
 			not_connected: "请先从左下角登录学校账号。",
-			authorization_required: "请从左下角学校账号更新授权，再打开工作台。",
+			authorization_required: "请重新登录学校账号后重试。",
 			desktop_required: "请使用支持内嵌工作台的 EduWork 桌面版。",
 			disabled: "此工作台尚未启用。",
 			unavailable: "暂时无法连接工作台，请重试。",
@@ -5940,5 +5931,3 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		return module.exports;
 	}
 });
-
-//# sourceMappingURL=client.js.map

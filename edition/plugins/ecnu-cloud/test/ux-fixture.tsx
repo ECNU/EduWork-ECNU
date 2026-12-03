@@ -5,6 +5,7 @@ import { CloudPage } from '../src/client'
 import { CloudSidebar, CloudWorkspaceLink, CloudSessionOrigin, createCloudNavigation, useCloud } from '../src/navigation'
 let connected = true, delayed: string | undefined, release: any, projectFailure = false
 const listeners = new Set<any>(), bindings = new Map<string, any>(), imports = new Map<string, any>()
+const failures = new Map<string, string>()
 const calls: any[] = [], opened: string[] = [], sent: any[] = [], created: string[] = [], aborted: string[] = []
 const rows = [1, 2, 3].map(i => ({ conversationID: `cloud-${i}`, title: `云端示例${['一', '二', '三'][i - 1]}`, projectID: i === 2 ? 'p1' : null, updatedAt: Date.now() - i * 3600000 }))
 const projects = [{ projectKey: 'notebook-1', projectID: 'p1', title: '研究项目', description: '把云端资料和手边工作联系起来。', conversationCount: 1 }, { projectKey: 'notebook-2', projectID: null, title: '历史资料库', conversationCount: 0 }]
@@ -16,6 +17,7 @@ async function api(method: string, input?: any, signal?: AbortSignal) {
   calls.push({ method, input }); signal?.addEventListener('abort', () => aborted.push(method), { once: true })
   if (delayed === method) { delayed = undefined; await new Promise(resolve => { release = resolve; signal?.addEventListener('abort', () => resolve(null), { once: true }) }) }
   if (signal?.aborted) throw Error('Aborted')
+  if (failures.has(method)) return { state: failures.get(method) }
   if (method === 'cloudState') return connected ? { state: 'available', lease: 'test-lease' } : { state: 'not_connected' }
   if (!connected) return { state: 'account_changed' }
   if (method === 'cloudWorkspaceBindings') return { state: 'available', bindings: [...bindings.values()], conversations: [...imports.values()], projectSessions }
@@ -66,7 +68,7 @@ window.fixture = { async seedLists() {
   imports.set('cloud-4', { conversationID: 'cloud-4', sessionID: 'project-continued', workspaceID: 'project-workspace', projectID: 'p1' })
   bindings.set('notebook-1', { projectKey: 'notebook-1', workspaceID: 'project-workspace', title: '研究项目' })
   await store.refresh()
-}, calls, opened, sent, created, aborted, imports, bindings, delay(method: string) { delayed = method }, release() { release?.() }, failProjects(value: boolean) { projectFailure = value }, renew() { listeners.forEach(fn => fn(false)) }, logout() { connected = false; listeners.forEach(fn => fn(false)) }, refresh: () => store.refresh() }
+}, calls, opened, sent, created, aborted, imports, bindings, fail(method: string, code?: string) { code ? failures.set(method, code) : failures.delete(method) }, delay(method: string) { delayed = method }, release() { release?.() }, failProjects(value: boolean) { projectFailure = value }, renew() { listeners.forEach(fn => fn(false)) }, logout() { connected = false; listeners.forEach(fn => fn(false)) }, refresh: () => store.refresh() }
 const sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sprite.style.display = 'none'
 for (const [id, markup] of Object.entries(ICON_SYMBOLS)) { const svg = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, symbol = document.createElementNS(svg.namespaceURI, 'symbol'); symbol.id = id; for (const { name, value } of svg.attributes) if (!['width', 'height', 'xmlns', 'class', 'aria-hidden'].includes(name)) symbol.setAttribute(name, value); symbol.append(...[...svg.childNodes].map(node => document.importNode(node, true))); sprite.append(symbol) }
 document.body.append(sprite)

@@ -1,4 +1,5 @@
 import { AccountReadError, CONSOLE_URL, readRequest } from './operations.js'
+import { insufficientScope, authorizationMessage } from './access.js'
 
 const MAX_RESPONSE_BYTES = 1_048_576
 const secretFields = new Set(['apikey', 'key', 'keyvalue', 'plaintextkey', 'secret', 'clientsecret', 'token', 'accesstoken', 'refreshtoken', 'idtoken', 'authorization', 'password', 'credential', 'credentials'])
@@ -63,7 +64,11 @@ async function jsonResponse(response, signal) {
     reader.releaseLock()
   }
 }
-function responseError(status, scope) {
+export async function responseError(response, scope, signal) {
+  const status = response.status
+  try {
+    if (await insufficientScope(response, signal)) return new AccountReadError('authorization_required', authorizationMessage)
+  } finally { await response.body?.cancel().catch(() => {}) }
   if (status === 401) return new AccountReadError('sign_in_required', '学校登录已失效，请重新登录后查询。')
   if (status === 403) return new AccountReadError('permission_denied', `当前学校登录暂时无法使用此查询（接口要求 ${scope}）。请联系管理员核查服务配置与账户资格，或自行前往 ${CONSOLE_URL} 查询。`)
   if (status === 404 || status === 501) return new AccountReadError('unavailable', '该查询暂不可用，或记录不存在/无权访问。')
@@ -97,8 +102,7 @@ export function createAccountReader(ctx, raw) {
           method: 'GET', headers: { accept: 'application/json' }, redirect: 'error', signal,
         }, { serviceURL: request.url })
         if (!response.ok) {
-          await response.body?.cancel()
-          throw responseError(response.status, request.spec.scope)
+          throw await responseError(response, request.spec.scope, signal)
         }
         const body = await jsonResponse(response, signal)
         signal.throwIfAborted()

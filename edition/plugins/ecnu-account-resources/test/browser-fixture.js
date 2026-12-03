@@ -5,7 +5,7 @@ const connected = profileID => ({ profileID, state: 'connected', credentialReady
 let account = connected('ecnu'), reads = 0, calls = [], pending = false, quotaReleases = [], remaining = 90, quotaFailure = null
 let quotaOverride = null
 const pointsEnabled = new URLSearchParams(location.search).has('points')
-let pointReads = 0, invitationCalls = 0, denied = false, delayInvitation = false, releaseInvitation
+let pointReads = 0, invitationCalls = 0, denied = false, pointFailure = null, delayInvitation = false, releaseInvitation
 let delayPoints = new URLSearchParams(location.search).has('slowPoints'), pointReleases = []
 let accountRevision = '10000000-0000-4000-8000-000000000001'
 const registrations = [], events = new Map(), localEvents = new Map(), loaded = []
@@ -29,11 +29,11 @@ const ctx = {
       accountState: () => ok({ state: account.credentialReady ? 'available' : 'not_connected', accountRevision }),
       points: async () => {
         pointReads++
-        const snapshot = { ...(denied ? { state: 'permission_denied' } : { state: 'available', currentPoints: 156, nextExpiryAt: '2099-05-01T00:00:00Z', nextExpiryPoints: 42, expiryNotice: '最近到期信息由平台提供。' }), accountRevision }
+        const snapshot = { ...(pointFailure ? { state: pointFailure } : denied ? { state: 'permission_denied' } : { state: 'available', currentPoints: 156, nextExpiryAt: '2099-05-01T00:00:00Z', nextExpiryPoints: 42, expiryNotice: '最近到期信息由平台提供。' }), accountRevision }
         if (delayPoints) await new Promise(resolve => { pointReleases.push(resolve) })
         return ok(snapshot)
       },
-      invitation: async () => { invitationCalls++; const revision = accountRevision; if (delayInvitation) await new Promise(resolve => { releaseInvitation = resolve }); return ok({ ...(denied ? { state: 'permission_denied' } : { state: 'available', referralCode: 'SYNTHETIC', inviteURL: 'https://example.org/html/#/invite/SYNTHETIC', expiresAt: '2099-11-24T12:00:00Z' }), accountRevision: revision }) },
+      invitation: async () => { invitationCalls++; const revision = accountRevision; if (delayInvitation) await new Promise(resolve => { releaseInvitation = resolve }); return ok({ ...(pointFailure ? { state: pointFailure } : denied ? { state: 'permission_denied' } : { state: 'available', referralCode: 'SYNTHETIC', inviteURL: 'https://example.org/html/#/invite/SYNTHETIC', expiresAt: '2099-11-24T12:00:00Z' }), accountRevision: revision }) },
       quota: async id => {
       reads++; calls.push(id)
       if (quotaFailure === 'rpc') throw new Error('Synthetic quota RPC failure')
@@ -83,7 +83,7 @@ window.mountFixture = async () => {
     renew: async () => { account = { ...account }; await emit('credentials/reference-updated') },
     replaceAccount: async () => { accountRevision = '10000000-0000-4000-8000-000000000002'; account = { ...account }; await emit('credentials/reference-updated') },
     reconnect: async () => { accountRevision = '10000000-0000-4000-8000-000000000003'; await Promise.all([...(localEvents.get('connection/reset') ?? [])].map(listener => listener())) },
-    deny: () => { denied = true },
+    deny: () => { denied = true }, pointFailure: state => { pointFailure = state },
     collapse: () => { wide = false; render() },
     delayInvite: () => { delayInvitation = true }, releaseInvite: () => { delayInvitation = false; releaseInvitation?.() },
     delayPoints: () => { delayPoints = true }, releasePoints: () => { delayPoints = false; pointReleases.splice(0).forEach(resolve => resolve()) },

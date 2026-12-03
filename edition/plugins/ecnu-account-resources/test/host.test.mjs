@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { fixture } from './helpers/oidc-http-fixture.mjs'
 import { Context, Service } from '@deepseek-ai/cordis'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
+import { z } from 'zod'
 const require = createRequire(import.meta.url)
 const publicRoot = resolve(process.env.DSH_OIDC_PACKAGE_ROOT || dirname(require.resolve('@eduwork/dsh-oidc/package.json')))
 const extensionRoot = resolve(process.env.ECNU_ACCOUNT_PACKAGE_ROOT || fileURLToPath(new URL('../', import.meta.url)))
@@ -15,6 +16,18 @@ const { quotaResult } = await import(pathToFileURL(resolve(extensionRoot, 'lib/t
 const { default: TYPERT } = await import(pathToFileURL(resolve(extensionRoot, 'lib/typert.host.js')))
 const { default: Oidc } = await import(pathToFileURL(resolve(publicRoot, 'lib/index.js')))
 const { TYPERT: publicTypes } = await import(pathToFileURL(resolve(publicRoot, 'lib/typert.host.js')))
+
+test('points and invitation recovery states survive strict Host-to-client result codecs', () => {
+  for (const method of ['points', 'invitation']) {
+    const codec = TYPERT.invocations.find(row => row.method === method).result.create()
+    for (const state of ['authorization_required', 'sign_in_required', 'permission_denied', 'unavailable']) {
+      const value = { state }
+      assert.deepEqual(z.decode(codec, JSON.parse(JSON.stringify(z.encode(codec, value)))), value)
+    }
+    assert.equal(codec.safeParse({ state: 'unrecognized-server-message' }).success, false)
+    assert.equal(codec.safeParse({ state: 'authorization_required', token: 'private' }).success, false)
+  }
+})
 
 const raw = { provider_id: 'fixture-ai', unit: 'credits', windows: [
   { type: 'fixed_168h', limit: 100, used: 10, remaining: 90, reset_at: '2026-09-17T00:00:00Z' },

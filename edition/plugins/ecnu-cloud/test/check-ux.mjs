@@ -34,6 +34,8 @@ try {
   const color = await scenarios(page, snap, checks)
   const { listScenarios } = await import('./list-scenarios.mjs')
   await listScenarios(page, snap, checks)
+  const { recoveryScenarios } = await import('./recovery-scenarios.mjs')
+  await recoveryScenarios(page, snap, checks)
   assert.deepEqual(errors, []); assert.deepEqual(network, [])
   await writeFile(new URL('ux-checks.json', output), JSON.stringify({ checks, errors, network, color }, null, 2))
   console.log(JSON.stringify({ checks, errors, network, color }))

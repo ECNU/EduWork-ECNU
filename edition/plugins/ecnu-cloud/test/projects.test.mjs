@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createBrowser } from '../lib/browser.js'
 import { createProjects, createProjectReader } from '../lib/projects.js'
+import { responseError } from '../../ecnu-aiconsole/lib/reader.js'
+import { AccountReadError } from '../../ecnu-aiconsole/lib/operations.js'
 function fixture() {
   let epoch = 0, summaries = [{ conversationID: 'chat-1', title: 'Project conversation', updatedAt: 1, projectID: '18' }]
   const calls = [], service = { config: { profileID: 'school', workerBaseURL: 'https://school.example/api/worker/v1' },
@@ -172,4 +174,24 @@ test('moving pagination rejects duplicate conversations instead of caching an in
   f.service.ctx.get = () => ({ profileID: 'school', read: async (_op, args) => ({ data: { page: args.page, page_size: args.limit, has_more: true,
     items: [{ id: 'duplicate', topic: 'Chat', lastUpdate: 1, workspaceId: '18' }] } }) })
   assert.equal((await f.projects.list(await f.input())).state, 'history_changed')
+})
+
+test('real MCP transport preserves scope denial separately from expiry, forbidden and transport failures', async () => {
+  for (const [status, body, expected] of [[403, { code: 'insufficient_scope' }, 'authorization_required'], [401, {}, 'sign_in_required'], [403, {}, 'permission_denied']]) {
+    const f = fixture(), get = f.service.ctx.get
+    f.service.ctx.get = () => ({ ...get(), responseError })
+    f.service.ctx.oidcAccounts = { authorizedFetch: async () => Response.json(body, { status }) }
+    const projects = createProjects(f.service)
+    assert.equal((await projects.list(await f.input())).state, expected)
+    await assert.rejects(createProjectReader(f.service).mapping(await f.service.browser.context(), { conversationID: 'chat-1' }), { code: expected })
+  }
+})
+
+test('missing conversation authorization cannot look like an empty project or an incomplete mapping', async () => {
+  for (const phase of ['conversations', 'mapping']) {
+    const f = fixture(), denied = new AccountReadError('authorization_required', 'safe')
+    if (phase === 'conversations') f.service.ctx.get = () => ({ profileID: 'school', read: async () => { throw denied } })
+    else f.reader.mapping = async () => { throw denied }
+    assert.deepEqual(await f.projects.list(await f.input()), { state: 'authorization_required' })
+  }
 })

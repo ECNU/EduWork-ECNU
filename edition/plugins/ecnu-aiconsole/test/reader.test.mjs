@@ -123,6 +123,42 @@ test('HTTP failures are actionable and never reflect server secrets or silently 
   await assert.rejects(f.reader.read('account_get_profile'), { code: 'sign_in_required' })
 })
 
+test('only an explicit insufficient_scope error requests renewed authorization', async t => {
+  const f = fixture(t)
+  const cases = [
+    [Response.json({ code: 'insufficient_scope', message: 'private-token' }, { status: 403 }), 'authorization_required'],
+    [Response.json({ error: 'insufficient_scope' }, { status: 403 }), 'authorization_required'],
+    [Response.json({ error: { code: 'insufficient_scope' } }, { status: 403 }), 'authorization_required'],
+    [new Response(null, { status: 403, headers: { 'www-authenticate': 'Bearer realm="school", error="insufficient_scope"' } }), 'authorization_required'],
+    [Response.json({ code: 'forbidden', message: 'insufficient_scope private-token' }, { status: 403 }), 'permission_denied'],
+    [Response.json({ code: 'insufficient_scope' }, { status: 500 }), 'service_error'],
+    [Response.json({ code: 'insufficient_scope' }, { status: 401 }), 'sign_in_required'],
+    [new Response('insufficient_scope private-token', { status: 403 }), 'permission_denied'],
+    [new Response('{', { status: 403, headers: { 'content-type': 'application/json' } }), 'permission_denied'],
+    [Response.json({ code: 'insufficient_scope', padding: 'x'.repeat(16384) }, { status: 403 }), 'permission_denied'],
+    [Response.json({ code: 'insufficient_scope' }, { status: 403, headers: { 'content-length': '20000' } }), 'permission_denied'],
+  ]
+  for (const [response, code] of cases) {
+    f.accounts.authorizedFetch = async () => response
+    await assert.rejects(f.reader.read('account_get_profile'), error => error.code === code && !error.message.includes('private-token'))
+    assert.equal(response.body?.locked ?? false, false)
+  }
+})
+
+test('error-body decoding obeys timeout and account cancellation without forwarding stale authorization errors', async t => {
+  for (const change of ['timeout', 'account']) {
+    let cancelled = false
+    const f = fixture(t, () => new Response(new ReadableStream({ cancel() { cancelled = true } }), { status: 403, headers: { 'content-type': 'application/json' } }), { requestTimeoutMs: 100 })
+    const timer = setTimeout(() => {}, 2000); t.after(() => clearTimeout(timer))
+    const pending = f.reader.read('account_get_profile')
+    const rejected = assert.rejects(pending, { code: change === 'timeout' ? 'timeout' : 'cancelled' })
+    await new Promise(resolve => setImmediate(resolve))
+    if (change === 'account') f.change({ profileID: 'school', state: 'not_connected' })
+    await rejected
+    assert.equal(cancelled, true)
+  }
+})
+
 test('rejects malformed, mismatched and oversized responses rather than inventing empty data', async t => {
   const f = fixture(t)
   for (const response of [new Response('<html>login</html>', { headers: { 'content-type': 'text/html' } }), Response.json({}), success('account_get_quota', {}), new Response('{', { headers: { 'content-type': 'application/json' } })]) {

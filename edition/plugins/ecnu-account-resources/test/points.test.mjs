@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createPointsService, normalizePoints, normalizeInvitation, businessTime } from '../lib/points.js'
+import { responseError } from '../../ecnu-aiconsole/lib/reader.js'
+import { AccountReadError } from '../../ecnu-aiconsole/lib/operations.js'
 const config = { profileID: 'school', modelBaseURL: 'https://example.org/open/api/v1', workerBaseURL: 'https://example.org/api/worker/v1' }
 const invitation = { referralCode: 'SYNTHETIC', invite_url: 'https://example.org/html/#/invite/SYNTHETIC', expiresAt: '2099-11-24T20:00:00' }
 function fixture(overrides = {}) {
@@ -81,5 +83,15 @@ test('account changes and plugin disposal discard delayed points and invitation 
     if (change === 'account') f.events.get('oidc/accounts-changed')({ profileID: 'school', state: 'signed_out' })
     else f.effects.forEach(dispose => dispose())
     release(); assert.deepEqual(await request, { state: 'not_connected' })
+  }
+})
+
+test('points and invitation preserve explicit login and authorization recovery states', async () => {
+  for (const [status, body, state] of [[403, { code: 'insufficient_scope' }, 'authorization_required'], [401, {}, 'sign_in_required'], [403, {}, 'permission_denied']]) {
+    const f = fixture({ authorizedFetch: async () => Response.json(body, { status }) })
+    f.ctx.ecnuAiconsole.responseError = responseError
+    f.ctx.ecnuAiconsole.read = async () => { throw new AccountReadError(state, 'safe') }
+    assert.deepEqual(await f.service.points('school'), { state })
+    assert.deepEqual(await f.service.invitation('school'), { state })
   }
 })

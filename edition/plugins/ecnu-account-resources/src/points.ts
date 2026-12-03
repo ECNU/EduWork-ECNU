@@ -4,7 +4,7 @@ import { pointsStyles } from './points-styles.js'
 const h = React.createElement
 
 const date = (value: string) => new Date(value).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) + '（北京时间）'
-const messages: Record<string, string> = { unavailable: '服务暂不可用，请稍后重试。', not_configured: '此功能尚未启用。', not_connected: '请重新登录学校账户。', permission_denied: '当前账户暂时无法使用此功能，请到 ChatECNU 查看或联系管理员。', expired: '邀请链接已过期，请重新获取。' }
+const messages: Record<string, string> = { unavailable: '服务暂不可用，请稍后重试。', not_configured: '此功能尚未启用。', not_connected: '请从左下角学校账号重新登录。', sign_in_required: '学校登录已失效，请重新登录。', authorization_required: '请重新登录学校账号后重试。', permission_denied: '当前账户暂时无法使用此功能，请到 ChatECNU 查看或联系管理员。', expired: '邀请链接已过期，请重新获取。' }
 const gift = h('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, 'aria-hidden': true }, h('path', { d: 'M4 10h16v11H4zM3 6h18v4H3zM12 6v15M12 6H8a2.5 2.5 0 1 1 2.5-2.5L12 6Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 6Z' }))
 
 export function PointsFooter({ profile, status, wide, pointsProfileID, readPoints, getInvitation, watchAccount }: any) {
@@ -90,7 +90,7 @@ export function PointsFooter({ profile, status, wide, pointsProfileID, readPoint
     catch { setNotice('无法自动复制，请选中链接手动复制。') }
   }
   if (!enabled) return null
-  const balance = points?.state === 'available' ? `${points.currentPoints.toLocaleString()} 积分` : points ? '积分暂不可用' : '积分读取中…'
+  const balance = points?.state === 'available' ? `${points.currentPoints.toLocaleString()} 积分` : points ? messages[points.state] || messages.unavailable : '积分读取中…'
   const available = points?.state === 'available'
   const hint = [balance, points?.expiryNotice, '点击查看积分与邀请'].filter(Boolean).join(' · ')
   return h(React.Fragment, null,
@@ -104,7 +104,7 @@ export function PointsFooter({ profile, status, wide, pointsProfileID, readPoint
         h('div', { className: 'ecnu-rewards-summary-heading' }, h('span', null, '当前积分'),
           h(Tooltip, { label: '刷新积分', side: 'left', delayMs: 350 }, h(Button, { variant: 'ghost', size: 'sm', 'aria-label': '刷新积分', disabled: busy || checking || identityChecking, onClick: () => void act('points') }, h(IconRefreshOutlineRegular, { size: 15 })))),
         available ? h('div', { className: 'ecnu-rewards-total' }, points.currentPoints.toLocaleString(), h('span', null, '积分'))
-          : h('p', { className: 'ecnu-rewards-unavailable' }, balance),
+          : h('p', { role: 'alert', className: 'ecnu-rewards-unavailable' }, balance),
         points?.expiryNotice && h('p', { className: 'ecnu-rewards-expiry' }, points.expiryNotice),
         !points?.expiryNotice && points?.nextExpiryAt && h('p', { className: 'ecnu-rewards-expiry' }, h('strong', null, `${points.nextExpiryPoints ?? '部分'} 积分`), `将于 ${date(points.nextExpiryAt)}到期`)),
       h('section', { className: 'ecnu-rewards-sharing', 'aria-labelledby': 'ecnu-invite-heading' },

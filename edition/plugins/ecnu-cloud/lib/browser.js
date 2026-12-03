@@ -9,6 +9,7 @@ const inputSchema = z.object({ lease: z.string().uuid(), page: page.optional(), 
 const fail = code => { throw Object.assign(new Error(code), { code }) }
 const safeCodes = new Set(['not_connected', 'identity_unavailable', 'account_changed', 'not_configured', 'permission_denied', 'sign_in_required', 'rate_limited', 'unsupported_history', 'history_changed', 'too_large', 'invalid_response', 'missing_workspace', 'missing_directory', 'missing_or_moved_session', 'binding_needs_repair', 'workspace_changed', 'binding_changed', 'workspace_not_linked', 'project_already_linked', 'workspace_already_linked', 'timeout', 'cancelled'])
 for (const code of ['session_already_bound', 'project_mapping_unavailable', 'project_unbound', 'project_workspace_mismatch', 'project_missing_workspace', 'project_missing_directory']) safeCodes.add(code)
+safeCodes.add('authorization_required')
 export function normalizeConversations(data, requestedPage, limit) {
   if (!data || !Array.isArray(data.items) || data.items.length > limit || data.page !== requestedPage || data.page_size !== limit || typeof data.has_more !== 'boolean') fail('invalid_response')
   const seen = new Set()

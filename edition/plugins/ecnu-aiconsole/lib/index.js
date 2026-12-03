@@ -1,7 +1,7 @@
 import { Service } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { CONSOLE_URL, READ_OPERATIONS } from './operations.js'
-import { createAccountReader, resolveConfig } from './reader.js'
+import { createAccountReader, resolveConfig, responseError } from './reader.js'
 
 export const name = 'ecnu-aiconsole'
 export class EcnuAiconsole extends Service {
@@ -37,5 +37,7 @@ export class EcnuAiconsole extends Service {
     }
   }
   read(operation, args, options) { return this.reader.read(operation, args, options) }
+  // Host-only classification shared with school UI services; not a tool/RPC.
+  responseError(response, scope, signal) { return responseError(response, scope, signal) }
 }
 export default EcnuAiconsole

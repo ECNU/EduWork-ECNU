@@ -3,5 +3,10 @@
     "sourceRun": "44212508007",
     "editionCommit": "ff2f4b402248e84f2500e084a4abc6f5a67251f1",
     "coreCommit": "3035acdbda78d0770dd48b8aa8ee83fcb3362fc4"
+  },
+  "0.4.15": {
+    "sourceRun": "47011494623",
+    "editionCommit": "a714488734f85ac1479e3bbe6385f842a996fd0f",
+    "coreCommit": "6a4ec9be29cea2378a14d840fd61f8ad65d12350"
   }
 }

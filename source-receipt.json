@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-03T01:14:55.210Z",
-  "fileSetSHA256": "39566700d293536493993c02c94f56d3518641389128d69afd9210506de4b9eb",
+  "createdAt": "2026-12-03T01:30:12.305Z",
+  "fileSetSHA256": "0abd947ed2944576653e09ceac71150cde8ebb2d073842764c3eddd5e5d0ac35",
   "files": [
     {
       "path": ".gitattributes",
@@ -1729,7 +1729,7 @@
     },
     {
       "path": "edition/release/macos-signing/formal-drafts.json",
-      "sha256": "5a8c4f488e65b0196489244e3d821a89e51128a7deb48b08011af246dc083001"
+      "sha256": "b9d1179e5a538c7bd9ae0b8d329fea25e8e8216733d57150ad419b3513a8c76a"
     },
     {
       "path": "edition/release/macos-signing/github.mjs",
@@ -2021,7 +2021,7 @@
     },
     {
       "path": "edition/test/windows-signing.test.mjs",
-      "sha256": "b23352ad182d3650a136025bb46e8c0cebdf4f02a42ac3611a1a6dafd28c5f71"
+      "sha256": "00a893dbf106f859626374978ad4537458c9bfb07aee46fb047094762547b360"
     },
     {
       "path": "edition/windows-signing.json",

@@ -380,7 +380,10 @@ test('a development preview can be fully staged for Mac signing without becoming
 
 test('formal draft staging is restricted to the reviewed run and cannot publish unsigned Mac files',async t=>{
   const {publishPrepared}=await import('../release/windows-signing/publish.mjs')
-  const { '0.4.14': pins }=JSON.parse(await readFile(new URL('../release/macos-signing/formal-drafts.json',import.meta.url)))
+  const registry=JSON.parse(await readFile(new URL('../release/macos-signing/formal-drafts.json',import.meta.url)))
+  const { '0.4.14': pins }=registry
+  const unregisteredVersion='99.0.0'
+  assert.equal(Object.hasOwn(registry,unregisteredVersion),false,'Rejection fixture must stay unregistered')
   const file={name:'synthetic.zip',bytes:5,sha256:'a'.repeat(64)}
   const release={id:10,draft:true,tag_name:'v0.4.14',target_commitish:pins.editionCommit,name:'Approved',body:'notes',prerelease:false,assets:[{name:file.name,size:file.bytes,digest:'sha256:'+file.sha256,state:'uploaded'}],html_url:'https://example.invalid/draft'}
   t.mock.method(globalThis,'fetch',async(url,options)=>{
@@ -394,5 +397,5 @@ test('formal draft staging is restricted to the reviewed run and cannot publish 
   assert.equal(await publishPrepared(prepared,env),release.html_url)
   await assert.rejects(publishPrepared(prepared,{...env,STAGE_DRAFT:'false'}),/Stage this formal candidate/)
   await assert.rejects(publishPrepared({...prepared,sourceRun:'123'},env),/sourceRun/)
-  await assert.rejects(publishPrepared({...prepared,version:'0.4.15'},env),/Unreviewed formal draft/)
+  await assert.rejects(publishPrepared({...prepared,version:unregisteredVersion},env),/Unreviewed formal draft/)
 })

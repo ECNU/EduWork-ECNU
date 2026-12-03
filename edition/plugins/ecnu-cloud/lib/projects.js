@@ -58,6 +58,14 @@ export function createProjectReader(service) {
       : { serviceURL: url }
     const response = await service.ctx.oidcAccounts.authorizedFetch(service.config.profileID, url, { ...init, signal, redirect: 'error' }, authorization)
     await service.browser.current(c)
+    if (response.status === 401 || response.status === 403) {
+      const reader = service.ctx.get('ecnuAiconsole')
+      if (reader?.profileID === service.config.profileID && typeof reader.responseError === 'function') {
+        const error = await reader.responseError(response, url === `${worker}/mcp/notebook` ? 'mcp.notebook' : 'conversation.read', signal)
+        await service.browser.current(c)
+        throw error
+      }
+    }
     return bounded(response, signal)
   }
   return {
@@ -114,7 +122,7 @@ export function createProjects(service, reader = createProjectReader(service)) {
     for (let page = 1; !complete && page <= 20; page++) {
       const result = await service.browser.run(() => service.browser.listPage(c, page, 100))
       if (result.state !== 'available') {
-        if (['account_changed', 'sign_in_required', 'not_connected', 'timeout', 'cancelled', 'rate_limited'].includes(result.state)) fail(result.state)
+        if (['account_changed', 'sign_in_required', 'authorization_required', 'not_connected', 'timeout', 'cancelled', 'rate_limited'].includes(result.state)) fail(result.state)
         // Project knowledge remains usable without conversation-read access.
         break
       }
@@ -130,7 +138,7 @@ export function createProjects(service, reader = createProjectReader(service)) {
       if (attempted.size >= 50) { mappingIncomplete = true; break }
       attempted.add(summary.projectID)
       try { mapping.set(summary.projectID, await reader.mapping(c, summary)) }
-      catch (error) { c.signal.throwIfAborted(); if (['account_changed', 'sign_in_required', 'rate_limited'].includes(error.code)) throw error; mappingIncomplete = true }
+      catch (error) { c.signal.throwIfAborted(); if (['account_changed', 'sign_in_required', 'authorization_required', 'rate_limited'].includes(error.code)) throw error; mappingIncomplete = true }
     }
     const rows = new Map()
     for (const notebook of notebooks) {

@@ -13,7 +13,9 @@ import { fixture as oidcFixture } from '../../ecnu-account-resources/test/helper
 import Feedback from '../lib/index.js'
 import { feedbackTarget, readFeedbackTarget } from '../lib/context.js'
 import { createFeedbackService, resolveConfig } from '../lib/service.js'
+import { responseError } from '../../ecnu-aiconsole/lib/reader.js'
 import { descriptors } from '../lib/typert-schemas.js'
+import { z } from 'zod'
 const config = { profileID: 'school', providerID: 'school-ai', modelBaseURL: 'https://example.org/open/api/v1', workerBaseURL: 'https://example.org/api/worker/v1', reasons: ['回答不准确'] }
 function conversation(provider = 'school-ai', end = 'completed') {
   const session = Session.create('session-1', [], { version: SESSION_FORMAT_VERSION, id: 'session-1', createdAt: Date.now(), isSeeded: false })
@@ -82,6 +84,24 @@ test('retraction sends zero and does not reupload question or answer', async () 
   const f = fixture()
   assert.equal((await f.service.submit('session-1', f.messageID, await f.action(0))).favorite, 0)
   assert.deepEqual(JSON.parse(f.requests.find(request => request[2].method === 'POST')[2].body), { conversation_id: 'session-1', favorite: 0 })
+})
+
+test('feedback preserves explicit authorization recovery without retrying a write', async () => {
+  for (const [status, body, state] of [[403, { code: 'insufficient_scope' }, 'authorization_required'], [401, {}, 'sign_in_required'], [403, {}, 'permission_denied']]) {
+    const f = fixture(), action = await f.action()
+    f.ctx.get = () => ({ profileID: 'school', responseError })
+    let reads = 0, writes = 0
+    f.ctx.oidcAccounts.authorizedFetch = async (_id, _url, init) => { init.method === 'POST' ? writes++ : reads++; return Response.json(body, { status }) }
+    for (const method of ['read', 'submit']) {
+      const value = await f.service[method]('session-1', f.messageID, action)
+      const codec = descriptors.find(row => row.method === method).result.create()
+      assert.equal(value.state, state)
+      assert.deepEqual(z.decode(codec, JSON.parse(JSON.stringify(z.encode(codec, value)))), value)
+      assert.equal(codec.safeParse({ state: 'unrecognized-server-message' }).success, false)
+      assert.equal(codec.safeParse({ state, token: 'private' }).success, false)
+    }
+    assert.equal(reads, 1); assert.equal(writes, 1)
+  }
 })
 test('unconfirmed, changed-account, changed-preview and unconfigured-category writes are rejected', async () => {
   for (const change of [{ confirmed: false }, { digest: '0'.repeat(64) }, { accountBinding: 'other' }, { reason: ['unconfigured'] }]) {

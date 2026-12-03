@@ -64,7 +64,7 @@ export function AnnouncementBar({ store, storage = window.localStorage }: any) {
     {expanded && rows.length > 1 && <button className="ecnu-announcement-collapse" onClick={() => expand(false)}>收起公告</button>}
   </aside>
 }
-const errors: any = { loading: '正在连接…', not_connected: '请先从左下角登录学校账号。', authorization_required: '请从左下角学校账号更新授权，再打开工作台。', desktop_required: '请使用支持内嵌工作台的 EduWork 桌面版。', disabled: '此工作台尚未启用。', unavailable: '暂时无法连接工作台，请重试。', closed: '工作台已关闭，可重新打开。', access_denied: '当前账号或客户端不能使用此服务，请联系平台管理员。', handshake_expired: '连接已失效，请重新打开工作台。', invalid_request: '工作台连接参数不被服务端接受。' }
+const errors: any = { loading: '正在连接…', not_connected: '请先从左下角登录学校账号。', authorization_required: '请重新登录学校账号后重试。', desktop_required: '请使用支持内嵌工作台的 EduWork 桌面版。', disabled: '此工作台尚未启用。', unavailable: '暂时无法连接工作台，请重试。', closed: '工作台已关闭，可重新打开。', access_denied: '当前账号或客户端不能使用此服务，请联系平台管理员。', handshake_expired: '连接已失效，请重新打开工作台。', invalid_request: '工作台连接参数不被服务端接受。' }
 export function Workbench({ target, store, api, login, visible = true, onClosed }: any) {
   const account = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const studio = account.applications.find((row: any) => row.target === target), title = studio?.title ?? 'Studio'

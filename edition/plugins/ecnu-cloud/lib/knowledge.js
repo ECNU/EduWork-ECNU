@@ -167,7 +167,7 @@ export function createKnowledge(service, reader = createProjectReader(service)) 
   }
 }
 
-const messages = { workspace_not_linked: '当前工作区未关联云端项目。请在 ChatECNU 云端项目页创建或关联工作区。', binding_changed: '工作区关联已变化，请重新查询。', permission_denied: '当前账号无权读取这份项目资料。', account_changed: '学校账号已变化，请重新查询。', not_connected: '请先登录学校账号。', sign_in_required: '请重新登录学校账号。', rate_limited: '项目查询较多，请稍后重试。' }
+const messages = { workspace_not_linked: '当前工作区未关联云端项目。请在 ChatECNU 云端项目页创建或关联工作区。', binding_changed: '工作区关联已变化，请重新查询。', permission_denied: '当前账号无权读取这份项目资料。', account_changed: '学校账号已变化，请重新查询。', not_connected: '请先登录学校账号。', sign_in_required: '请重新登录学校账号。', authorization_required: '请重新登录学校账号后重试。', rate_limited: '项目查询较多，请稍后重试。' }
 export function registerKnowledgeTools(ctx, knowledge) {
   for (const [operation, name, description, parameters] of [
     ['search', 'ecnu_project_search', '检索当前工作区关联的 ChatECNU 项目知识库。项目由工作区绑定确定；不能切换到其他项目。返回资料片段和来源 ID，回答时注明引用来源。', { query: { type: 'string', required: true, description: '要查找的问题或关键词。' }, source_ids: { type: 'array', items: { type: 'integer' }, description: '可选，仅限本项目已返回的来源 ID。' } }],

@@ -69,7 +69,7 @@ export function createPointsService(ctx, raw) {
       return { ...result, ...(account.revision ? { accountRevision: account.revision } : {}) }
     } catch (error) {
       if (signal.aborted) return fail(account.failureState())
-      const result = fail(error?.code === 'permission_denied' ? 'permission_denied' : 'unavailable')
+      const result = fail(['permission_denied', 'authorization_required', 'sign_in_required'].includes(error?.code) ? error.code : 'unavailable')
       try {
         if (!await account.current()) return fail(account.failureState())
         return { ...result, ...(account.revision ? { accountRevision: account.revision } : {}) }
@@ -89,12 +89,15 @@ export function createPointsService(ctx, raw) {
       } catch { return fail(account.failureState()) }
     },
     points: profileID => run(profileID, async (signal, reader) => normalizePoints((await reader.read('account_get_points', {}, { signal })).data)),
-    invitation: profileID => run(profileID, async (signal, _reader, account) => {
+    invitation: profileID => run(profileID, async (signal, reader, account) => {
       if (!await ctx.oidcAccounts.modelAuthorization(profileID, config.modelBaseURL)) return fail('not_connected')
       if (!await account.current()) return fail(account.failureState())
       const endpoint = `${config.workerBaseURL}/points/invitation`
       const response = await ctx.oidcAccounts.authorizedFetch(profileID, endpoint, { method: 'GET', headers: { accept: 'application/json' }, redirect: 'error', signal }, { serviceURL: endpoint })
-      if (!response.ok) { await response.body?.cancel(); return fail(response.status === 403 ? 'permission_denied' : response.status === 401 ? 'not_connected' : 'unavailable') }
+      if (!response.ok) {
+        if (typeof reader.responseError === 'function') throw await reader.responseError(response, 'invitations.write', signal)
+        await response.body?.cancel(); return fail(response.status === 403 ? 'permission_denied' : response.status === 401 ? 'not_connected' : 'unavailable')
+      }
       try { return normalizeInvitation(await readJSON(response, signal), config.origin) }
       finally { await response.body?.cancel().catch(() => {}) }
     }),

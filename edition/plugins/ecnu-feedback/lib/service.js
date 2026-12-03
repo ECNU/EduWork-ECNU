@@ -77,7 +77,16 @@ export function createFeedbackService(ctx, raw) {
       } else endpoint.searchParams.set('conversation_id', sessionID)
       const response = await accounts.authorizedFetch(config.profileID, endpoint.href, { method: action ? 'POST' : 'GET', headers: { accept: 'application/json', ...(action ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}), redirect: 'error', signal }, action ? { issuerServicePath: endpoint.pathname } : { serviceURL: endpoint.href })
       try {
-        if (!response.ok) return state(response.status === 401 ? 'not_connected' : response.status === 403 ? 'permission_denied' : 'unavailable')
+        if (!response.ok) {
+          const reader = ctx.get?.('ecnuAiconsole')
+          if (reader?.profileID === config.profileID && typeof reader.responseError === 'function') {
+            const error = await reader.responseError(response, action ? 'feedback.write' : 'feedback.read', signal)
+            if (!await checkIdentity() || binding !== accountBinding) return state('not_connected')
+            signal.throwIfAborted()
+            return state(['sign_in_required', 'authorization_required', 'permission_denied'].includes(error.code) ? error.code : 'unavailable')
+          }
+          return state(response.status === 401 ? 'not_connected' : response.status === 403 ? 'permission_denied' : 'unavailable')
+        }
         const result = await readRating(response, signal, messageID)
         if (!await checkIdentity()) return state('not_connected')
         signal.throwIfAborted()

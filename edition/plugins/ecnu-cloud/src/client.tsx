@@ -10,14 +10,8 @@ import { Transcript, ReadOnlyMarkdown } from './reader.js'
 import { styles } from './styles.js'
 import { createCloudNavigation, useCloud, CloudSidebar, CloudWorkspaceLink, CloudSessionOrigin, ProjectContext } from './navigation.js'
 
-const errors: Record<string, string> = {
-  not_connected: '请先在左下角登录学校账号。', sign_in_required: '请先在左下角登录学校账号。',
-  identity_unavailable: '当前登录组件尚不支持云端会话，请更新组件。', permission_denied: '当前学校账号暂时无法读取这项内容。',
-  account_changed: '登录状态已变化，请刷新后重试。', not_configured: '云端服务尚未配置。', rate_limited: '请求较多，请稍后重试。',
-  too_large: '内容超过当前可读取的范围。', history_changed: '云端内容已更新，请重新打开。',
-  timeout: '读取超时，请稍后重试。', cancelled: '读取已取消，可以重新打开。',
-}
-export const errorText = (state: string) => errors[state] ?? '暂时无法读取，请稍后重试。'
+import { errorText } from './errors.js'
+export { errorText } from './errors.js'
 function group(at: number) {
   const now = new Date(); now.setHours(0, 0, 0, 0)
   const days = Math.floor((now.getTime() - at) / 86400000)
@@ -175,10 +169,10 @@ export function CloudPage({ api, watch, openSession, openWorkspace, sendSession,
         <div className="ecnu-toolbar"><Input className="ecnu-search" icon={<IconSearchOutlineRegular size={16} />} aria-label={tab === 'recent' ? '筛选已加载的会话' : '搜索项目'} placeholder={tab === 'recent' ? '查找会话' : '查找项目'} value={query} onChange={e => setQuery(e.target.value)} /></div>
         <div role="region" aria-label={tab === 'recent' ? '全部会话' : '全部项目'}>
         {tab === 'recent' ? <>{busy && !list ? <Loading /> : <ConversationList rows={rows} {...listProps} grouped />}
-          {!busy && !rows.length && <div className="ecnu-empty"><strong>{query ? '没有匹配的会话' : '还没有会话'}</strong>{query ? '试试其他标题关键词。' : 'ChatECNU 会话及其在 EduWork 中的续聊会出现在这里。'}</div>}
+          {!busy && !error && !rows.length && <div className="ecnu-empty"><strong>{query ? '没有匹配的会话' : '还没有会话'}</strong>{query ? '试试其他标题关键词。' : 'ChatECNU 会话及其在 EduWork 中的续聊会出现在这里。'}</div>}
           {query && list?.hasMore && <p className="ecnu-caption">正在筛选已加载的会话，可继续加载更早记录。</p>}
           {list?.hasMore && <div className="ecnu-loadmore"><Button variant="ghost" disabled={busy} onClick={() => void load(list.page + 1)}>{busy ? '正在读取…' : '加载更早的会话'}</Button></div>}</>
-          : <>{projectsBusy && !projectList ? <Loading /> : <>{projectError && <p role="alert" className="ecnu-notice">{projectError}</p>}{projectList?.incomplete && <p className="ecnu-notice">部分项目会话的关联暂未读取完整，可刷新后重试。资料仍按当前账号权限读取。</p>}
+          : <>{projectsBusy && !projectList ? <Loading /> : <>{projectError && <div role="alert" className="ecnu-notice">{projectError}<Button variant="ghost" size="sm" disabled={busy || projectsBusy} onClick={() => void load(1, true)}>重新读取</Button></div>}{projectList?.incomplete && <p className="ecnu-notice">部分项目会话的关联暂未读取完整，可刷新后重试。资料仍按当前账号权限读取。</p>}
             {[true, false].map(linked => { const items = filteredProjects.filter((p: any) => !!p.projectID === linked); return items.length ? <div key={String(linked)}><div className="ecnu-group-label">{linked ? '项目' : '其他资料库'}</div><ul className="ecnu-list">{items.map((row: any) => { const status = statusFor(row); return <li key={row.projectKey}><Tooltip label={status.label} side="top" delayMs={350} portal><button className="ecnu-row" data-project-status={status.kind} aria-label={row.title} onClick={() => void selectProject(row)}><span className="ecnu-project-status"><ProjectStatusIcon status={status} size={20} /></span><span className="ecnu-row-body"><span className="ecnu-row-title">{row.title}</span><span className="ecnu-row-meta">{row.projectID ? '云端知识库' : '查看云端资料'}{row.shared ? ' · 已共享' : ''}</span></span><span className="ecnu-row-end"><IconChevronRightOutlineRegular size={15} /></span></button></Tooltip></li> })}</ul></div> : null })}
             {!projectError && !filteredProjects.length && <div className="ecnu-empty">{query ? '没有匹配的项目' : '还没有可读取的项目'}</div>}</>}
             {lease.current && <WorkspaceBindings key={lease.current + ':' + generation.current} lease={lease.current} {...{ api, useWorkspaces, changed }} />}

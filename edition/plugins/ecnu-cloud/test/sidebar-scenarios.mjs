@@ -111,7 +111,7 @@ export async function scenarios(page, snap, checks) {
   await primary.click()
   await page.waitForFunction(() => window.fixture.calls.some(c => c.method === 'cloudImport' && c.input.conversationID === 'cloud-3'))
   await page.evaluate(() => window.fixture.logout())
-  await page.getByRole('alert').filter({ hasText: '请先在左下角登录学校账号' }).waitFor()
+  await main.getByRole('alert').filter({ hasText: '请先登录学校账号' }).waitFor()
   assert.equal(await page.locator('article').count(), 0)
   assert.ok(await page.evaluate(() => window.fixture.aborted.includes('cloudImport')))
   assert.equal(await page.evaluate(() => window.fixture.sent.length), 3)

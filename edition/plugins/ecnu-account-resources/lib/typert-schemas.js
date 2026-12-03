@@ -4,7 +4,7 @@ const nullableNumber = z.number().nonnegative().nullable()
 // Keep schema for 0.1.5 and provide the codec factory required by 0.1.7.
 const strict = (name, schema) => ({ mode: 'strict', typeSymbol: `${pkg}#${name}`, schema, create: () => schema })
 export const configurationResult = strict('Configuration', z.object({ profileIDs: z.array(z.string().max(64)).max(64), pointsProfileID: z.string().max(64).nullable().optional() }).strict())
-const serviceState = z.enum(['available', 'unavailable', 'not_connected', 'not_configured', 'permission_denied', 'expired'])
+const serviceState = z.enum(['available', 'unavailable', 'not_connected', 'not_configured', 'sign_in_required', 'authorization_required', 'permission_denied', 'expired'])
 const accountRevision = z.string().uuid().optional()
 export const accountStateResult = strict('AccountState', z.object({ state: serviceState, accountRevision }).strict())
 export const pointsResult = strict('Points', z.object({ state: serviceState, accountRevision, currentPoints: z.number().nonnegative().optional(), nextExpiryAt: z.string().nullable().optional(), nextExpiryPoints: nullableNumber.optional(), expiryNotice: z.string().max(2000).optional() }).strict())

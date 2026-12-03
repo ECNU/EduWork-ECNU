@@ -3,7 +3,7 @@ import { Button, Modal, Toast, Tooltip, IconLikeFillRegular, IconLikeOutlineRegu
 import remote from '../lib/typert.remote-client.js'
 import { styles } from './styles.js'
 const h = React.createElement
-const messages: Record<string, string> = { not_connected: '学校登录已变化，请重新打开反馈。', permission_denied: '当前账户暂时无法使用反馈功能，请稍后重试或联系管理员。', unavailable: '反馈服务暂不可用，请稍后重试。', preview_changed: '问答或学校账号已变化，请重新打开反馈。', too_large: '这轮问答超过反馈接口的长度限制。' }
+const messages: Record<string, string> = { not_connected: '请重新登录后再打开反馈。', sign_in_required: '学校登录已失效，请重新登录后再打开反馈。', authorization_required: '请重新登录学校账号后重试。', permission_denied: '当前账户暂时无法使用反馈功能，请稍后重试或联系管理员。', unavailable: '反馈服务暂不可用，请稍后重试。', preview_changed: '问答或学校账号已变化，请重新打开反馈。', too_large: '这轮问答超过反馈接口的长度限制。' }
 function FeedbackActions({ sessionId, messageId, api, subscribeAccountChanges, configuration, useAccess }: any) {
   const allowed = !useAccess || useAccess('ecnuFeedback/submit')
   const [preview, setPreview] = useState<any>(null), [current, setCurrent] = useState<any>(null)

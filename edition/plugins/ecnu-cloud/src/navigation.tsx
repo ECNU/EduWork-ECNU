@@ -1,3 +1,4 @@
+import { errorText } from './errors.js'
 import { conversationEntries } from './conversation-entries.js'
 import { ConversationRow } from './conversation-row.js'
 import { projectStatus, ProjectStatusIcon } from './project-status.js'
@@ -13,11 +14,11 @@ export function createCloudNavigation(api: any, watch: any, show: () => void) {
     if (pending) return pending
     const g = generation
     pending = (async () => {
-      set({ busy: true, error: '' })
+      set({ busy: true, error: '', projectError: '' })
       try {
         const identity = await api('cloudState')
         if (g !== generation) return
-        if (identity.state !== 'available') { set({ ...empty, error: '请登录学校账号后查看云端内容。' }); return }
+        if (identity.state !== 'available') { set({ ...empty, error: errorText(identity.state) }); return }
         if (identity.lease !== state.lease) set({ ...empty, busy: true, lease: identity.lease })
         const lease = identity.lease
         const results = await Promise.allSettled([api('cloudList', { lease, page: 1 }), api('cloudProjects', { lease, refresh: force }), api('cloudWorkspaceBindings', { lease })])
@@ -26,8 +27,8 @@ export function createCloudNavigation(api: any, watch: any, show: () => void) {
         set({ rows: chats.state === 'available' ? chats.items : [], projects: projects.state === 'available' ? projects.projects : [],
           bindings: local.state === 'available' ? local.bindings : [], conversations: local.state === 'available' ? local.conversations ?? [] : [],
           projectSessions: local.state === 'available' ? local.projectSessions ?? [] : [],
-          error: chats.state === 'available' ? '' : '暂时无法读取云端会话，可重试。', projectError: projects.state === 'available' ? '' : '暂时无法读取项目，可重试。' })
-      } catch { if (g === generation) set({ error: '暂时无法读取云端内容，可重试。' }) }
+          error: chats.state === 'available' ? '' : errorText(chats.state), projectError: projects.state === 'available' ? '' : errorText(projects.state) })
+      } catch { if (g === generation) set({ error: errorText('unavailable') }) }
       finally { if (g === generation) { pending = undefined; set({ busy: false }) } }
     })()
     return pending
@@ -92,11 +93,11 @@ export function CloudSidebar({ children, wide, store, api, useWorkspaces, useSes
       {open && <IconButton label="刷新侧栏云端内容" disabled={state.busy} onClick={() => void store.refresh(true)}><IconRefreshOutlineRegular size={14} /></IconButton>}</div>
     {open && <div id="ecnu-cloud-sidebar-content" className="ecnu-nav-content">
       {state.busy && !state.lease && <p className="ecnu-nav-note" role="status">正在读取…</p>}
-      {state.error && <p className="ecnu-nav-note" role="status">{state.error}</p>}
+      {state.error && <div className="ecnu-nav-note" role="alert">{state.error}<button type="button" className="ecnu-nav-more" disabled={state.busy} onClick={() => void store.refresh(true)}>重新读取</button></div>}
       {state.lease && <><PreviewHeading title="会话" hint={recentChats.length ? `最近 ${recentChats.length} 条` : ''} expanded={sections.chats} toggle={() => setSections(v => ({ ...v, chats: !v.chats }))} allLabel="查看全部会话" openAll={() => store.go('home')} />
         {sections.chats && <div className="ecnu-nav-section-body">{recentChats.map(chatRow)}</div>}
         <PreviewHeading title="项目" hint={previewProjects.length ? `预览 ${previewProjects.length} 项` : ''} expanded={sections.projects} toggle={() => setSections(v => ({ ...v, projects: !v.projects }))} allLabel="查看全部项目" openAll={() => store.go('home', undefined, { tab: 'projects' })} />
-        {sections.projects && <div className="ecnu-nav-section-body">{state.projectError && <p className="ecnu-nav-note">{state.projectError}</p>}
+        {sections.projects && <div className="ecnu-nav-section-body">{state.projectError && <div className="ecnu-nav-note" role="alert">{state.projectError}<button type="button" className="ecnu-nav-more" disabled={state.busy} onClick={() => void store.refresh(true)}>重新读取</button></div>}
           {previewProjects.map((project: any) => {
             const status = projectStatus(project, state.bindings, workspaces)
             const projectChats = entries(project), shownChats = projectChats.slice(0, previewLimit)

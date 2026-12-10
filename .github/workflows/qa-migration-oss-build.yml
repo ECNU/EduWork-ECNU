@@ -1,0 +1,64 @@
+name: Exercise Windows portable and installed distributions
+on:
+  push:
+    branches: [qa/oss-migration-20261210]
+    paths: ['.github/workflows/qa-migration-oss-build.yml', 'qa-fixture/build-bridge.mjs']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        minor: [17, 18]
+    runs-on: windows-latest
+    env:
+      QA_VERSION: 0.4.${{ matrix.minor }}-dev.20261210.1
+      QA_FEED: https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com/chatecnu-work/qa/windows-migration/20261210-42bd7a
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          ref: 70dc524c62718732992cead911a683a28c0ba270
+          path: institution
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ECNU/EduWork
+          ref: 25bdd36908a7662e47181f3a232ef8e25b46bfae
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24.22.1'}
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26.6', cache: false}
+      - name: Qualify original school inputs
+        shell: bash
+        run: node core/scripts/ci-eduwork-windows-release.mjs --core-root ./core --edition-root ./institution --distribution-config edition/distribution.json --recipe pinned-source --version "$QA_VERSION" --output "$RUNNER_TEMP/ew-candidate" --development
+      - name: Build isolated portable and installed distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node qa-fixture/build-bridge.mjs
+          npm ci --ignore-scripts --no-audit --no-fund --prefix core/scripts/electron-builder
+          node core/scripts/assemble-windows-installed-candidate.mjs --workspace "$RUNNER_TEMP/ew-candidate" --output "$RUNNER_TEMP/ew-installed" --installed-update-url "$QA_FEED/installed"
+          node core/scripts/pack-windows-installer.mjs --candidate "$RUNNER_TEMP/ew-installed/electron-candidate" --installed-receipt "$RUNNER_TEMP/ew-installed/installed-candidate-receipt.json" --output "$RUNNER_TEMP/qa-installer" --upstream "$RUNNER_TEMP/ew-candidate/upstream" --electron-builder-cli "$GITHUB_WORKSPACE/core/scripts/electron-builder/node_modules/electron-builder/cli.js" --icon "$GITHUB_WORKSPACE/core/assets/eduwork/icon.ico"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-portable-${{ matrix.minor }}
+          path: ${{ runner.temp }}/qa-bridge/*
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-installed-${{ matrix.minor }}
+          path: |
+            ${{ runner.temp }}/qa-installer/installer-candidate-receipt.json
+            ${{ runner.temp }}/qa-installer/artifacts/*.exe
+            ${{ runner.temp }}/qa-installer/artifacts/*.yml
+            ${{ runner.temp }}/qa-installer/artifacts/*.blockmap
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-10T06:16:08.909Z",
-  "fileSetSHA256": "c815f40795517846ae91275f4ece2886c62b313e008e463d595f2e6c0fdd55c7",
+  "createdAt": "2026-12-10T07:55:09.337Z",
+  "fileSetSHA256": "e50d08f3b913f5a7ee42de2b330f76d83dd65283789cf4846db565d739007343",
   "files": [
     {
       "path": ".gitattributes",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "648fc168fe81a64f732e29f1790fb35aad1d71f4468eabea16d633c8bb7c402a"
+      "sha256": "1d98aecd042d1c1fdbd4d67ab3ab0b47be048c7b229c8703c50c44427e5df531"
     },
     {
       "path": "docs/BUILD.md",
@@ -1873,7 +1873,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "1dfbe10442f4e557548859628a1ab2d4f8027ef2b26467144c34c2448d7b3d88"
+      "sha256": "ee745a163c2c99f34f10c10dee5c466b02fbfd81d95292c12df68ada0b2b23d4"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",

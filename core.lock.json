@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "repository": "https://github.com/ecnu/EduWork.git",
   "version": "0.4.15",
-  "commit": "6a4ec9be29cea2378a14d840fd61f8ad65d12350",
-  "sourceFileSetSHA256": "775a3cd950a9de2e86012657dadf437310b8a2db38caece2a639fb52005e6b3e",
+  "commit": "51f632ee841201ddf1e0f7beebb6f2671c85d71b",
+  "sourceFileSetSHA256": "13b66fb679666485990043cc9e2306633686b10a5185b8dff341aecd67e27cec",
   "distributionConfig": "edition/distribution.json",
   "readiness": "source-candidate"
 }

@@ -145,3 +145,20 @@ test('pilot plan keeps the ZIP lineage unchanged and never writes a stable route
   }
   assert.throws(()=>pilotPlan(portable,version,assets,'https://example.org/development/'+version+'/'))
 })
+
+test('only the four locked unsigned DLLs with absent certificate tables allow preparation',async t=>{
+  const {nativeInputs}=await import('../release/windows-signing/native-inputs.mjs')
+  const {prepareDigestInput,verifyDigestImage}=await import('../release/windows-signing/native-signing-input.mjs')
+  const rows=[...nativeInputs.values()].filter(x=>x.absentCertificateTable)
+  assert.deepEqual(rows.map(x=>x.path.split('/').at(-1)),['msvcr100.dll','zlib1.dll','tcl86t.dll','tk86t.dll'])
+  const file=join(await fixture(t),'foreign.dll')
+  await writeFile(file,'unchanged')
+  for(const {path,status,absentCertificateTable:record} of rows){
+    assert.equal(status,'NotSigned')
+    assert.match(record.preparedSHA256,/^[a-f0-9]{64}$/)
+    await assert.rejects(prepareDigestInput(path,file),/Unexpected DLL source/)
+    await assert.rejects(verifyDigestImage(path,file))
+  }
+  await prepareDigestInput('resources/runtime/node.exe',file)
+  assert.equal(await readFile(file,'utf8'),'unchanged')
+})

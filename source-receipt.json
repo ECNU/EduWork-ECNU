@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-12T19:13:54.175Z",
-  "fileSetSHA256": "7092735c60d0a81e7ae49df2ae6cc194a383be4a61b6b0a7877bcd88448292ef",
+  "createdAt": "2026-12-12T20:47:21.670Z",
+  "fileSetSHA256": "9773226145917b3fd73d3c0cdb0a3f9a1f0041f0fc7a8792fe3d372723829c75",
   "files": [
     {
       "path": ".gitattributes",
@@ -1881,11 +1881,15 @@
     },
     {
       "path": "edition/release/windows-signing/native-inputs.json",
-      "sha256": "3719aa40e7395f1540883a387b7fdbc5ea59f274638fc1b7f3f1ed5c82adc555"
+      "sha256": "e3241c1545bc01fd6d3062119f2e8eb021c6138e0334f3740453e509cb1f3ca6"
     },
     {
       "path": "edition/release/windows-signing/native-inputs.mjs",
       "sha256": "819cbe97c8b48dd54f429e7a7bd7d6e8a4351d6c47b45c8fcc00daa328da969f"
+    },
+    {
+      "path": "edition/release/windows-signing/native-signing-input.mjs",
+      "sha256": "d7bdf8124f3bb7c01d4ed2407f70e329e8cff779069b5b667ad8011d9a9d83f3"
     },
     {
       "path": "edition/release/windows-signing/nsis-input.mjs",
@@ -1897,7 +1901,7 @@
     },
     {
       "path": "edition/release/windows-signing/operations.mjs",
-      "sha256": "76345cfb7608ba3046f3760a16a2df8cc327885da56e9fcbb4c4348fc818ed34"
+      "sha256": "26b3c98fa409c413acaf29e8597764e8eadeb8cf3f125ef06a919f8284d22285"
     },
     {
       "path": "edition/release/windows-signing/packaging.mjs",
@@ -2101,7 +2105,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "bd795f844acb4296ed37499d6434caa59adb1ca53b49f740d6654ed60e27b37b"
+      "sha256": "e9f9c047b133e453ce7e5997db497cc181c5874802025b3bfbce1f673edc6ef6"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",

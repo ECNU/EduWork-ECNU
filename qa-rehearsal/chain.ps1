@@ -20,28 +20,32 @@ function Invoke-TestNode {
   if ($LASTEXITCODE) {throw "Failed $($args[0]) $($args[1])"}
 }
 function Wait-ReadyDesktop($version,$oldId=0) {
-  $until=(Get-Date).AddMinutes(7)
+  $until=(Get-Date).AddMinutes(4)
+  $state='no receipt yet'
   do {
     Start-Sleep -Seconds 2
     try {
       $record=Get-Content -Raw -LiteralPath $launch | ConvertFrom-Json
+      $state="receipt $($record.productVersion), PID $($record.pid)"
       if ($record.productVersion -ne $version -or $record.pid -eq $oldId) {continue}
       $proc=Get-Process -Id $record.pid
+      $state+=" window $($proc.MainWindowHandle) live $($proc.Responding) path $($proc.Path -eq $exe)"
       if ($proc.Path -ne $exe -or $proc.MainWindowHandle -eq 0 -or !$proc.Responding){continue}
       $meta=Get-Content -Raw -LiteralPath "$root/resources/app/eduwork.desktop.json" | ConvertFrom-Json
       if ($meta.productVersion -ne $version -or $meta.dataLayout -ne 'installed'){continue}
       Start-Sleep -Seconds 6
       $proc.Refresh()
       if (!$proc.HasExited -and $proc.Responding) { Write-Host "Responsive $version PID $($proc.Id)"; return $proc }
-    } catch { }
+    } catch { $state=$_.Exception.Message }
   } while ((Get-Date) -lt $until)
-  throw "Did not see responsive $version"
+  throw "Did not see responsive $version. Last observed: $state"
 }
 function Close-TestDesktop($proc) {
   if ($proc.Path -ne $exe -or !$proc.CloseMainWindow() -or !$proc.WaitForExit(60000)){throw 'Expected a clean desktop exit'}
 }
 function Start-ProbedDesktop($phase) {
-  $proc=Start-Process -FilePath $exe -ArgumentList @('--remote-debugging-port=18826','--remote-debugging-address=127.0.0.1') -WindowStyle Hidden -PassThru -RedirectStandardOutput "$qa/$phase.out" -RedirectStandardError "$qa/$phase.err"
+  # Show the actual application under test in this disposable runner so it has a main HWND.
+  $proc=Start-Process -FilePath $exe -ArgumentList @('--remote-debugging-port=18826','--remote-debugging-address=127.0.0.1') -WindowStyle Normal -PassThru -RedirectStandardOutput "$qa/$phase.out" -RedirectStandardError "$qa/$phase.err"
   return $proc.Id
 }
 $report=[ordered]@{scenario=$env:SCENARIO; stage='setup'}
@@ -107,6 +111,10 @@ try {
   $report.fallback=$diag.Contains('fallback to full download')
   $report.multiRejected=$diag.Contains('multipart/byteranges')
   $report.deltaAttempted=$diag.Contains('To download:')
+  $report.startReceipt=Test-Path $launch
+  $report.feedExists=Test-Path "$root/resources/app-update.yml"
+  $report.hostStarted=Test-Path "$data/data/eduwork-chatecnu-electron/logs/desktop-host.log"
+  $report.logErrors=@([regex]::Matches($diag,'ERR_[A-Z_]+|E[A-Z]{3,}|HTTP [45]\d\d|[a-zA-Z]+Error:') | ForEach-Object { $_.Value } | Select-Object -Unique -Last 10)
   $report.active=@(Get-Process -Name 'EduWork-Electron','EduWork@ECNU-Setup-*' -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,MainWindowTitle,Responding)
   Save-Report
   Get-Content "$evidence/chain.json"

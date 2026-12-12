@@ -68,7 +68,7 @@ const browser=await chromium.connectOverCDP('http://127.0.0.1:18826')
 const page=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().startsWith('dsh-app://app/'))
 assert.ok(page)
 const log={action,phase:'start'}
-const save=()=>write(join(evidence,action+'.json'),log)
+const save=()=>{write(join(evidence,action+'.json'),log);console.log('UI phase',JSON.stringify({action,phase:log.phase,settings:log.settings,readyMs:log.readyMs,sha:log.fileSHA256}))}
 const buttons=()=>page.evaluate(()=>Array.from(document.querySelectorAll('button')).map(b=>b.innerText?.trim()).filter(x=>x&&/更新|下载|版本|重启|开发版|公测版/.test(x)).slice(-15))
 const button=name=>page.locator('button').filter({hasText:new RegExp('^'+name+'$')}).last()
 const click=async(name,timeout=40000)=>{
@@ -114,6 +114,6 @@ try{
  process.exit(0)
 }catch(e){
  log.buttons=await buttons().catch(()=>[])
- log.alerts=await page.evaluate(()=>Array.from(document.querySelectorAll('[role=alert]')).map(x=>x.innerText?.slice(0,150)).slice(-4)).catch(()=>[])
+ log.alerts=await page.evaluate(()=>Array.from(document.querySelectorAll('[role=alert], [class*=error]')).map(x=>x.innerText?.slice(0,150)?.replace(/https?:\/\/\S+/g,'[url]')).filter(Boolean).slice(-4)).catch(()=>[])
  save();console.log(log);throw e
 }

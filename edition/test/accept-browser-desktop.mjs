@@ -8,6 +8,7 @@ import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
+import { prepareInstalledProfile } from './installed-browser-profile.mjs'
 import { makeRedactor, readEvidence } from '../release/collect-candidate-failure.mjs'
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true')
@@ -19,12 +20,12 @@ assert.ok(values.core && values.candidate, 'Use --core <pinned core> --candidate
 const core = resolve(values.core), candidate = resolve(values.candidate)
 const { runNode, sleep } = await import(pathToFileURL(join(core, 'scripts/lib/build-util.mjs')))
 const json = async file => JSON.parse(await readFile(file, 'utf8'))
-let product, executable
+let product, executable, installedApp
 if (process.platform === 'win32') {
   const app = values.installed
     ? join(process.env.LOCALAPPDATA, 'Programs/EduWork/eduwork-chatecnu')
     : join(candidate, 'unpacked/EduWork-ECNU')
-  if (values.installed) assert.equal((await json(join(app,'resources/app/eduwork.desktop.json'))).dataLayout, 'installed')
+  if (values.installed) installedApp = app
   product = join(app, 'resources/product'); executable = join(app, 'EduWork-Electron.exe')
 } else {
   assert.equal(process.platform, 'darwin')
@@ -46,6 +47,12 @@ await writeFile(config, JSON.stringify({ schemaVersion: 1, desktop: { closeActio
   schemaVersion: 'dsh-oidc/v1alpha1', id: 'ci-example', displayName: 'CI example',
   oidc: { issuer: 'https://identity.example.test', clientId: 'synthetic-ci-client', scopes: ['openid', 'profile'] },
 }] }))
+// Installation was exercised on this runner. Make the same synthetic fresh
+// choice as the public smoke test before launching the actual installed app.
+const profile = installedApp
+  ? await prepareInstalledProfile({ core, app: installedApp, output })
+  : data
+const logPrefix = installedApp ? 'data/data/' + identity.distribution + '-electron/logs/' : 'data/logs/'
 const listener = createServer()
 await new Promise(resolve => listener.listen(0, '127.0.0.1', resolve))
 const port = listener.address().port
@@ -70,7 +77,7 @@ try {
   }
   assert.ok(ready, 'School desktop must become ready within acceptance limit')
   phase = 'full-desktop'
-  await runNode(join(core, 'dsh-electron/tests/desktop-smoke.mjs'), ['--product', product, '--cdp', cdp, '--data-root', data, '--evidence', evidence])
+  await runNode(join(core, 'dsh-electron/tests/desktop-smoke.mjs'), ['--product', product, '--cdp', cdp, '--data-root', profile, '--evidence', evidence])
   const result = await json(join(evidence, 'result.json'))
   assert.equal(result.scope, 'full-desktop')
   assert.equal(result.passed, true)
@@ -97,7 +104,7 @@ if (failure) {
     const { redactDiagnostic } = await import(pathToFileURL(join(core, 'dsh-host/diagnostics.mjs')))
     const redact = makeRedactor(redactDiagnostic, process.env)
     const report = { passed: false, phase, error: redact(failure.message).slice(0, 4096), logs: [] }
-    for (const name of ['stdout.log', 'stderr.log', 'data/logs/startup-error.log', 'data/logs/desktop-host.log']) {
+    for (const name of ['stdout.log', 'stderr.log', logPrefix + 'startup-error.log', logPrefix + 'desktop-host.log']) {
       const entry = { file: name, status: 'missing' }; report.logs.push(entry)
       try {
         const { body, ...status } = await readEvidence(output, name, 'log')

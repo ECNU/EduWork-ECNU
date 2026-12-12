@@ -1,5 +1,5 @@
-import { fetchUninstaller } from './nsis-input.mjs'
-import { hasDevInstaller, setupFile, uninstaller } from './installed-id.mjs'
+import { fetchNSISInputs } from './nsis-input.mjs'
+import { hasDevInstaller, setupFile, uninstaller, nsisInputs } from './installed-id.mjs'
 import { buildInstalled, exerciseInstaller, projectLayout, signedFeed } from './installed-candidate.mjs'
 // Two request rounds and finalization. The only outputs are Actions artifacts.
 import assert from 'node:assert/strict'
@@ -61,8 +61,8 @@ try {
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
     if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
     if(hasDevInstaller(receipt.version)) {
-      const src=await fetchUninstaller(github,env.SOURCE_RUN_ID,output)
-      await copyFile(src,join(payload,uninstaller),1)
+      const src=await fetchNSISInputs(github,env.SOURCE_RUN_ID,output)
+      for(const name of nsisInputs) await copyFile(join(src,name),join(payload,name),1)
     }
     request=await createSigningRequest({stage:'inner',policy,context:{...common,version:receipt.version,product:receipt.edition,distribution:receipt.distribution,requestRun:env.GITHUB_RUN_ID,parentRun:null},root:payload,work:join(output,'digest')})
   } else {
@@ -90,7 +90,9 @@ try {
       state.inner=record
       state.innerFiles=await ingestSigningResponse({request:previous,response,root:payload,work:join(output,'ingest')})
       // Carry the NSIS input separately. It must never enter the portable ZIP.
-      if(hasDevInstaller(receipt.version)) await rename(join(payload,uninstaller),join(stateRoot,uninstaller))
+      if(hasDevInstaller(receipt.version)) {
+        for(const name of nsisInputs) await rename(join(payload,name),join(stateRoot,name))
+      }
       const approved=new Set(previous.entries.map(e=>e.path))
       for(const file of state.originalManifest.files) {
         if(!approved.has(file.path)) assert.deepEqual(await fileIdentity(join(payload,file.path)),{bytes:file.bytes,sha256:file.sha256},`Unsigned file changed: ${file.path}`)

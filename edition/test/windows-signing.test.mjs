@@ -428,7 +428,11 @@ test('native signatures cross dispatch boundaries only as a single complete appr
   req.context.version='0.4.16-dev.20261213.1'
   assert.throws(()=>validateRequest(req))
   req.entries.push(entry('Uninstall EduWork-Electron.exe'))
+  const tool=entry('7za.exe')
+  req.entries.push(tool)
   for (const path of supplement) req.entries.push({...entry(path),inputSHA256:nativeInputs.get(path).sha256})
+  assert.throws(()=>validateRequest(req),/Unexpected 7za input/)
+  tool.inputSHA256='223b873c50380fe9a39f1a22b6abf8d46db506e1c08d08312902f6f3cd1f7ac3'
   validateRequest(req)
   const changed=structuredClone(req)
   changed.entries.at(-1).inputSHA256=sha256('unreviewed')

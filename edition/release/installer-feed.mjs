@@ -1,0 +1,46 @@
+// Generate a deployment plan only. Upload and activation remain separate.
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { hasDevInstaller, feedURL, setupFile } from './windows-signing/installed-id.mjs'
+import { validateInstalledFeed } from './windows-signing/installed-validation.mjs'
+import { validateSigningReceipt } from './windows-signing/receipt.mjs'
+import { localSigningPolicy } from './windows-signing/io.mjs'
+import { fileIdentity } from './windows-signing/operations.mjs'
+
+export function pilotPlan(manifest,version,assets,baseURL) {
+  assert(hasDevInstaller(version))
+  assert.equal(manifest.channel,'development')
+  assert.equal(manifest.distribution,'eduwork-chatecnu')
+  assert.equal(manifest.version,version)
+  assert.equal(manifest.target,'windows-amd64')
+  assert(!('portableMigration' in manifest || 'portableMigrationSameVersion' in manifest))
+  const origin=new URL(feedURL).origin
+  const bridge=origin+'/chatecnu-work/releases-bridge/development/'
+  assert.equal(baseURL,bridge+version+'/')
+  const [exe,map,channel]=assets
+  assert.deepEqual(assets.map(f=>f.name),[setupFile(version),setupFile(version)+'.blockmap','dev.yml'])
+  for(const f of assets) {
+    assert(Number.isSafeInteger(f.bytes)&&f.bytes>0&&f.bytes<2**31)
+    assert.match(f.sha256,/^[0-9a-f]{64}$/)
+  }
+  const target={fileName:exe.name,bytes:exe.bytes,sha256:exe.sha256}
+  return {
+    manifest:{...manifest,portableMigrationSameVersion:target},
+    plan:{version,channel:'development',
+      immutable:[{...exe,url:bridge+exe.name},...[exe,map].map(f=>({...f,url:feedURL+'/'+f.name}))],
+      installedPointer:{...channel,url:feedURL+'/dev.yml'}}
+  }
+}
+
+export async function preparePilot(manifest,receipt,archiveDirectory,baseURL) {
+  const policy=await localSigningPolicy(fileURLToPath(new URL('../../',import.meta.url)))
+  validateSigningReceipt(receipt,policy)
+  const assets=await validateInstalledFeed(archiveDirectory,receipt)
+  for(const {name,bytes,sha256} of assets) {
+    assert.deepEqual(await fileIdentity(join(archiveDirectory,name)),{bytes,sha256})
+    assert.equal((await readFile(join(archiveDirectory,name+'.sha256'),'utf8')).trim(),sha256+'  '+name)
+  }
+  return pilotPlan(manifest,receipt.version,assets,baseURL)
+}

@@ -6,13 +6,22 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ecnu-web-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   local-web:
     # Both repositories are public. Fork PRs build with the read-only token;
     # do not depend on repository variables or cross-repository secrets.
+    timeout-minutes: 35
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Configure shared cache paths
+        shell: bash
+        run: |
+          echo "EDUWORK_CACHE_ROOT=$RUNNER_TEMP/eduwork-cache" >> "$GITHUB_ENV"
+          echo "npm_config_cache=$RUNNER_TEMP/npm-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
         with:
           path: institution
           persist-credentials: false
@@ -23,20 +32,37 @@ jobs:
           $lock = Get-Content institution/core.lock.json -Raw | ConvertFrom-Json
           if ($lock.repository -ne 'https://github.com/ecnu/EduWork.git' -or $lock.commit -notmatch '^[a-f0-9]{40}$') { throw 'Pin an exact ecnu/EduWork commit.' }
           "commit=$($lock.commit)" >> $env:GITHUB_OUTPUT
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ecnu/EduWork
           ref: ${{ steps.core.outputs.commit }}
           path: core
           persist-credentials: false
           token: ${{ github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24.22.1'
-      - uses: actions/setup-go@v5
+          package-manager-cache: false
+      - uses: actions/setup-go@v6
         with:
           go-version: '1.26.6'
-          cache: false
+          cache: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+          cache-dependency-path: core/dsh-desktop/go.sum
+      - name: Resolve shared cache keys
+        id: cache-keys
+        shell: bash
+        run: node core/scripts/ci-cache-keys.mjs --core ./core --os "${{ runner.os }}" --arch "${{ runner.arch }}" --github-output "$GITHUB_OUTPUT"
+      # Web builds may reuse a full desktop cache but never populate its key.
+      - name: Restore Web npm cache
+        id: restore-dsh-npm
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_key }}
+          restore-keys: |
+            ${{ steps.cache-keys.outputs.dsh_npm_key }}
+            ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
+            ${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
       - name: Verify source build and local profile coordination
         shell: pwsh
         run: |
@@ -63,16 +89,26 @@ jobs:
           node --test institution/edition/plugins/ecnu-account-resources/test/points.test.mjs
           if ($LASTEXITCODE) { throw 'Points and invitation contract checks failed' }
       - name: Build the pinned desktop product with the public core implementation
+        timeout-minutes: 22
         shell: pwsh
         run: node institution/edition/test/build-pinned-product.mjs --core ./core --edition ./institution --output "$env:RUNNER_TEMP/ecnu-pinned-product"
       - name: Validate school adapters and composition with the built Runtime
+        timeout-minutes: 8
         shell: pwsh
         run: |
           & institution/edition/test/test-desktop-candidate.ps1 -CoreRoot (Resolve-Path core).Path -EditionRoot (Resolve-Path institution).Path -Product "$env:RUNNER_TEMP/ecnu-pinned-product/product"
           if ($LASTEXITCODE) { throw 'Institution adapter and composition checks failed' }
+      - name: Save Web npm cache
+        id: save-dsh-npm
+        continue-on-error: true
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-dsh-npm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_key }}
       - name: Retain local Web validation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eduwork-ecnu-local-web-validation
           retention-days: 7

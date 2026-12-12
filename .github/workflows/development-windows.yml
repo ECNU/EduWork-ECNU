@@ -38,6 +38,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   policy:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.validate.outputs.version }}
@@ -45,18 +46,19 @@ jobs:
       mac_targets: ${{ steps.validate.outputs.mac_targets }}
       core_commit: ${{ steps.core.outputs.commit }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: institution
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24.22.1'
+          package-manager-cache: false
       - name: Read the pinned public core
         id: core
         run: |
           node --input-type=module -e "import fs from 'node:fs';const x=JSON.parse(fs.readFileSync('institution/core.lock.json'));if(x.repository.toLowerCase()!=='https://github.com/ecnu/eduwork.git'||!/^[a-f0-9]{40}$/.test(x.commit))throw Error('Invalid core lock');fs.appendFileSync(process.env.GITHUB_OUTPUT,'commit='+x.commit+'\n')"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ECNU/EduWork
           ref: ${{ steps.core.outputs.commit }}
@@ -100,6 +102,7 @@ jobs:
           echo "mac_targets=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).filter(t => t.script === "macos")))' "$targets")" >> "$GITHUB_OUTPUT"
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
   build:
+    timeout-minutes: ${{ matrix.script == 'windows' && 60 || matrix.platform == 'macos-x64' && 130 || 75 }}
     name: Build (${{ matrix.platform }})
     needs: policy
     # Manual, read-only candidate builds may validate a maintainer-selected branch before merge.
@@ -110,32 +113,65 @@ jobs:
         include: ${{ fromJSON(needs.policy.outputs.targets) }}
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Configure shared cache paths
+        shell: bash
+        run: |
+          echo "EDUWORK_CACHE_ROOT=$RUNNER_TEMP/eduwork-cache" >> "$GITHUB_ENV"
+          echo "npm_config_cache=$RUNNER_TEMP/npm-cache" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
         with:
           path: institution
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ECNU/EduWork
           ref: ${{ needs.policy.outputs.core_commit }}
           path: core
           persist-credentials: false
           token: ${{ github.token }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24.22.1'
+          package-manager-cache: false
       - name: Select the shared macOS toolchain
         if: matrix.script == 'macos'
         run: sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: matrix.script == 'macos'
         with:
           python-version: '3.11'
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: '1.26.6'
-          cache: false
+          cache: ${{ matrix.script == 'windows' && github.ref == 'refs/heads/main' }}
+          cache-dependency-path: core/dsh-desktop/go.sum
+      - name: Resolve shared cache keys
+        id: cache-keys
+        shell: bash
+        run: node core/scripts/ci-cache-keys.mjs --core ./core --os "${{ runner.os }}" --arch "${{ runner.arch }}" --github-output "$GITHUB_OUTPUT"
+      - name: Restore downloads cache
+        id: restore-downloads
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/eduwork-cache/downloads
+          key: ${{ steps.cache-keys.outputs.downloads_key }}
+          restore-keys: ${{ steps.cache-keys.outputs.downloads_restore_key }}
+      - name: Restore macOS native compile cache
+        if: matrix.script == 'macos'
+        id: restore-native
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/eduwork-cache/objects
+          key: ${{ steps.cache-keys.outputs.native_key }}
+      - name: Restore shared DSH npm cache
+        id: restore-dsh-npm
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ${{ steps.cache-keys.outputs.dsh_npm_key }}
+          restore-keys: ${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
       - name: Build and validate the exact desktop archive
+        timeout-minutes: ${{ matrix.script == 'windows' && 40 || matrix.platform == 'macos-x64' && 105 || 50 }}
         id: desktop
         shell: bash
         env:
@@ -151,7 +187,7 @@ jobs:
             --distribution-config edition/distribution.json
             --recipe pinned-source
             --version "$RELEASE_VERSION"
-            --output "$RUNNER_TEMP/ew-candidate")
+            --cache-root "$EDUWORK_CACHE_ROOT" --output "$RUNNER_TEMP/ew-candidate")
           if [[ "$DEVELOPMENT_BUILD" == true ]]; then
             [[ "$PUBLISH_RELEASE" != true ]]
             [[ "$RELEASE_NOTES_APPROVED" != true ]]
@@ -162,7 +198,24 @@ jobs:
             args+=(--release-notes-file "$RELEASE_NOTES")
             if [[ "$RELEASE_NOTES_APPROVED" == true ]]; then args+=(--release-notes-approved); fi
           fi
+          if [[ "${{ matrix.script }}" == windows && "$DEVELOPMENT_BUILD" == false && "$RELEASE_VERSION" == "0.4.16-dev.20261213.1" ]]; then
+            args+=(--portable-migration)
+          fi
           node core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
+      - name: Qualify the per-user Windows installer before requesting signatures
+        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.version == '0.4.16-dev.20261213.1'
+        shell: bash
+        env:
+          EDUWORK_CORE_ROOT: ${{ github.workspace }}/core
+        run: |
+          npm ci --prefix core/scripts/electron-builder --ignore-scripts --no-audit --no-fund
+          node institution/edition/release/windows-signing/installer-preflight.mjs "$RUNNER_TEMP/ew-candidate"
+      - uses: actions/upload-artifact@v7
+        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.version == '0.4.16-dev.20261213.1'
+        with:
+          name: windows-nsis-input
+          path: ${{ runner.temp }}/ew-candidate/Uninstall EduWork-Electron.exe
+          if-no-files-found: error
       - name: Verify the assembled school calendar
         shell: bash
         run: node institution/edition/calendar/verify-assembly.mjs "$RUNNER_TEMP/ew-candidate/product" ./core
@@ -172,6 +225,30 @@ jobs:
       - name: Validate institution plugins with the assembled Runtime
         shell: pwsh
         run: ./institution/edition/test/test-desktop-candidate.ps1 -CoreRoot (Resolve-Path ./core).Path -EditionRoot (Resolve-Path ./institution).Path -Product "$env:RUNNER_TEMP/ew-candidate/product"
+      - name: Save downloads cache
+        id: save-downloads
+        continue-on-error: true
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-downloads.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/eduwork-cache/downloads
+          key: ${{ steps.cache-keys.outputs.downloads_key }}
+      - name: Save macOS native compile cache
+        id: save-native
+        continue-on-error: true
+        if: success() && matrix.script == 'macos' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-native.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/eduwork-cache/objects
+          key: ${{ steps.cache-keys.outputs.native_key }}
+      - name: Save shared DSH npm cache
+        id: save-dsh-npm
+        continue-on-error: true
+        if: success() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.restore-dsh-npm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ${{ steps.cache-keys.outputs.dsh_npm_key }}
       - name: Collect bounded first-launch failure evidence
         if: failure() && steps.desktop.outcome == 'failure'
         env:
@@ -180,14 +257,14 @@ jobs:
         run: node institution/edition/release/collect-candidate-failure.mjs
       - name: Retain validation reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform }}-validation
           path: ${{ runner.temp }}/ew-candidate/evidence-public
           retention-days: 7
           if-no-files-found: warn
       - name: Retain candidate files for acceptance before publication
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.platform == 'windows' && 'windows-unsigned' || format('{0}-release', matrix.platform) }}
           path: ${{ runner.temp }}/ew-candidate/publish
@@ -195,6 +272,7 @@ jobs:
           retention-days: 14
           if-no-files-found: error
   compatibility:
+    timeout-minutes: 30
     name: macOS 15 (${{ matrix.platform }})
     needs: [policy, build]
     if: inputs.platform != 'windows'
@@ -204,22 +282,24 @@ jobs:
         include: ${{ fromJSON(needs.policy.outputs.mac_targets) }}
     runs-on: ${{ matrix.compatibilityRunner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: ECNU/EduWork
           ref: ${{ needs.policy.outputs.core_commit }}
           path: core
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '24.22.1'
-      - uses: actions/download-artifact@v4
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.platform }}-release
           path: ${{ runner.temp }}/candidate
       - name: Verify the macOS 26-built archive on macOS 15
+        timeout-minutes: 20
         run: node core/scripts/accept-macos-candidate.mjs "$RUNNER_TEMP/candidate" "$RUNNER_TEMP/macos-15-acceptance"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ matrix.platform }}-macos15-validation

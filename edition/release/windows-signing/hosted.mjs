@@ -1,6 +1,9 @@
+import { fetchUninstaller } from './nsis-input.mjs'
+import { hasDevInstaller, setupFile, uninstaller } from './installed-id.mjs'
+import { buildInstalled, exerciseInstaller, projectLayout, signedFeed } from './installed-candidate.mjs'
 // Two request rounds and finalization. The only outputs are Actions artifacts.
 import assert from 'node:assert/strict'
-import { mkdir, readFile, cp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, cp, rm, writeFile, rename, copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { signingGitHub, localSigningPolicy, candidateWorkflow, unpackSafe } from './io.mjs'
 import { validateRequest, requestHash, sha256, ownedWindowsFiles } from './protocol.mjs'
@@ -57,6 +60,10 @@ try {
     await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles,output:thirdParty},join(output,'inventory'))
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
     if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
+    if(hasDevInstaller(receipt.version)) {
+      const src=await fetchUninstaller(github,env.SOURCE_RUN_ID,output)
+      await copyFile(src,join(payload,uninstaller),1)
+    }
     request=await createSigningRequest({stage:'inner',policy,context:{...common,version:receipt.version,product:receipt.edition,distribution:receipt.distribution,requestRun:env.GITHUB_RUN_ID,parentRun:null},root:payload,work:join(output,'digest')})
   } else {
     assert.match(env.PARENT_RUN_ID,/^[1-9][0-9]*$/);assert.notEqual(env.PARENT_RUN_ID,env.GITHUB_RUN_ID)
@@ -82,6 +89,8 @@ try {
     if(env.SIGNING_STAGE==='outer-request') {
       state.inner=record
       state.innerFiles=await ingestSigningResponse({request:previous,response,root:payload,work:join(output,'ingest')})
+      // Carry the NSIS input separately. It must never enter the portable ZIP.
+      if(hasDevInstaller(receipt.version)) await rename(join(payload,uninstaller),join(stateRoot,uninstaller))
       const approved=new Set(previous.entries.map(e=>e.path))
       for(const file of state.originalManifest.files) {
         if(!approved.has(file.path)) assert.deepEqual(await fileIdentity(join(payload,file.path)),{bytes:file.bytes,sha256:file.sha256},`Unsigned file changed: ${file.path}`)
@@ -93,9 +102,14 @@ try {
       const deliveredManifest=JSON.parse(archiveReader.read(archiveReader.entries.find(e=>e.name===receipt.edition+'/RELEASE-MANIFEST.json')).toString('utf8'))
       compareManifests(state.originalManifest,deliveredManifest)
       state.prepared=await buildSetup(signedArchive,join(stateRoot,'extractor'))
+      if (hasDevInstaller(receipt.version)) {
+        // The signed portable payload is the sole input. Keep both outer
+        // executables for the request, never the unsigned update metadata.
+        await buildInstalled({portable:payload,receipt,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
+      }
       request=await createSigningRequest({stage:'outer',policy,context:{...previous.context,requestRun:env.GITHUB_RUN_ID,parentRun:env.PARENT_RUN_ID},root:join(stateRoot,'extractor'),work:join(output,'digest')})
       await rm(join(stateRoot,'payload'),{recursive:true});await rm(join(stateRoot,'signed'),{recursive:true})
-      // The Setup now contains the immutable signed archive. Only that EXE and
+      // The portable Setup contains the immutable archive. Only the outer executables and
       // small receipts need to cross to the final run.
       for(const name of [state.prepared.receipt.asset.name,state.prepared.receipt.asset.name+'.sha256']) await rm(join(stateRoot,'extractor',name))
     } else {
@@ -105,7 +119,7 @@ try {
       await recoverArchive(join(stateRoot,'extractor',`${receipt.edition}-Setup.exe`),state.prepared,signedArchive)
       const checks=await acceptSignedPackage({output,archive:signedArchive,extractorDirectory:join(stateRoot,'extractor'),prepared:state.prepared,receipt})
       const delivered=join(output,'unpacked',receipt.edition)
-      const innerFiles=await verifyOwnedFiles(delivered,state.inner.request,join(output,'verify-inner'))
+      const innerFiles=await verifyOwnedFiles(delivered,state.inner.request,join(output,'verify-inner'),stateRoot)
       assert.deepEqual(innerFiles,state.innerFiles)
       compareManifests(state.originalManifest,JSON.parse(await readFile(join(delivered,'RELEASE-MANIFEST.json'),'utf8')))
       const {createWindowsDeltas}=await coreModule('scripts/windows-update-delta.mjs')
@@ -121,9 +135,21 @@ try {
         checkInventory(signing.finalNativePE,'delivered',policy,signing.files)
       }
       const setupName=`EduWork-ECNU-${receipt.version}-windows-x64-setup.exe`
-      const completed={...receipt,passed:true,publication:'signed-and-verified',asset:checks.asset,portableExtractor:checks.portableExtractorAssets,setupExecutable:{name:setupName,bytes:outerFiles[0].bytes,sha256:outerFiles[0].sha256},deltas,checks:{sourceAndDependencies:receipt.checks.sourceAndDependencies,...checks,authenticode:'passed'},signing}
+      const portableSetup=outerFiles.find(f=>f.path===receipt.edition+'-Setup.exe')
+      const completed={...receipt,passed:true,publication:'signed-and-verified',asset:checks.asset,portableExtractor:checks.portableExtractorAssets,setupExecutable:{name:setupName,bytes:portableSetup.bytes,sha256:portableSetup.sha256},deltas,checks:{sourceAndDependencies:receipt.checks.sourceAndDependencies,...checks,authenticode:'passed'},signing}
       delete completed.checks.asset;delete completed.checks.portableExtractorAssets
       validateSigningReceipt(completed,policy)
+      if(hasDevInstaller(receipt.version)){
+        const executable=join(stateRoot,'extractor',setupFile(receipt.version))
+        // Verify against a fresh copy: portable first-launch checks may
+        // have initialized files under the unpacked configuration directory.
+        const pristine=join(output,'pristine')
+        await unpackSafe(signedArchive,pristine)
+        const candidate=await projectLayout(join(pristine,receipt.edition),join(output,'installed-reference'),receipt)
+        await rm(pristine,{recursive:true})
+        const installation=await exerciseInstaller({executable,candidate,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis-acceptance')})
+        completed.signedInstaller={...await signedFeed({executable,version:receipt.version,publish}),installation}
+      }
       await cp(signedArchive,join(publish,receipt.asset.name));await cp(signedArchive+'.sha256',join(publish,receipt.asset.name+'.sha256'))
       await cp(join(output,'gui/extractor-publish'),publish,{recursive:true,errorOnExist:true})
       await cp(join(stateRoot,'extractor','EduWork-ECNU-Setup.exe'),join(publish,setupName))

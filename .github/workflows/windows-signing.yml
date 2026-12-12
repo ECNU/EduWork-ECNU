@@ -103,6 +103,10 @@ jobs:
         with:
           go-version: '1.26.6'
           cache: false
+      - name: Install the source-pinned Windows builder for packaging or final block maps
+        if: inputs.stage == 'outer-request' || inputs.stage == 'finalize'
+        shell: bash
+        run: npm ci --prefix core/scripts/electron-builder --ignore-scripts --no-audit --no-fund
       - name: Validate source and perform hosted stage without a private key
         shell: pwsh
         env:

@@ -14,14 +14,17 @@ assert.equal(process.env.GITHUB_ACTIONS, 'true')
 assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted')
 assert.equal(process.env.GITHUB_REPOSITORY, 'ECNU/EduWork-ECNU')
 assert.equal(process.env.GITHUB_EVENT_NAME, 'workflow_dispatch')
-const { values } = parseArgs({ options: { core: { type: 'string' }, candidate: { type: 'string' } } })
+const { values } = parseArgs({ options: { core: { type: 'string' }, candidate: { type: 'string' }, installed: { type: 'boolean' } } })
 assert.ok(values.core && values.candidate, 'Use --core <pinned core> --candidate <native candidate workspace>')
 const core = resolve(values.core), candidate = resolve(values.candidate)
 const { runNode, sleep } = await import(pathToFileURL(join(core, 'scripts/lib/build-util.mjs')))
 const json = async file => JSON.parse(await readFile(file, 'utf8'))
 let product, executable
 if (process.platform === 'win32') {
-  const app = join(candidate, 'unpacked/EduWork-ECNU')
+  const app = values.installed
+    ? join(process.env.LOCALAPPDATA, 'Programs/EduWork/eduwork-chatecnu')
+    : join(candidate, 'unpacked/EduWork-ECNU')
+  if (values.installed) assert.equal((await json(join(app,'resources/app/eduwork.desktop.json'))).dataLayout, 'installed')
   product = join(app, 'resources/product'); executable = join(app, 'EduWork-Electron.exe')
 } else {
   assert.equal(process.platform, 'darwin')

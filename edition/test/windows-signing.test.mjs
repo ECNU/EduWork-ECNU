@@ -427,6 +427,7 @@ test('native signatures cross dispatch boundaries only as a single complete appr
   const req=request()
   req.context.version='0.4.16-dev.20261213.1'
   assert.throws(()=>validateRequest(req))
+  req.entries.push(entry('Uninstall EduWork-Electron.exe'))
   for (const path of supplement) req.entries.push({...entry(path),inputSHA256:nativeInputs.get(path).sha256})
   validateRequest(req)
   const changed=structuredClone(req)

@@ -1,3 +1,5 @@
+import { hasDevInstaller } from './installed-id.mjs'
+import { verifyUninstallerSource } from './nsis-input.mjs'
 // Local hardware-key operation. All approval fields are mandatory; this script
 // never accepts a digest in isolation or reads a PIN from an input/environment.
 import assert from 'node:assert/strict'
@@ -35,6 +37,7 @@ else {
   payloadRoot=join(output,'hosted-files')
   await github.download(filesArtifact,join(output,'hosted-files.zip'),payloadRoot)
 }
+if(request.stage==='inner' && hasDevInstaller(request.context.version)) await verifyUninstallerSource(github,request,output)
 await checkSigningPayload(request,payloadRoot,join(output,'regenerated'))
 const response={schemaVersion:1,kind:'eduwork-windows-signing-response',requestSHA256:requestHash(request),stage:request.stage,sourceRun:request.context.sourceRun,requestRun:request.context.requestRun,entries:[]}
 for(const entry of request.entries){

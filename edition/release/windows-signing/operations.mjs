@@ -1,3 +1,4 @@
+import { prepareDigestInput, verifyDigestImage } from './native-signing-input.mjs'
 import { outerTargets, nsisInputs } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile, lstat, copyFile } from 'node:fs/promises'
@@ -30,7 +31,9 @@ export async function createSigningRequest({stage,context,policy,root,work}) {
   const paths=stage==='inner'?signingTargets(context.version):outerTargets(context.product,context.version),entries=[]
   for(const path of paths){
     const id=sha256(path).slice(0,32),file=join(root,path),identity=await fileIdentity(file)
+    await prepareDigestInput(path,file)
     const generated=await digestFor(file,policy,join(work,id))
+    await verifyDigestImage(path,file)
     // SignTool /dg may align or rewrite the unsigned PE certificate area.
     // Carry those exact emitted bytes into /di and retain the original hash.
     entries.push({id,path,inputBytes:identity.bytes,inputSHA256:identity.sha256,...await fileIdentity(file),...generated})
@@ -45,6 +48,7 @@ export async function checkSigningPayload(request,root,work){
   for(const entry of request.entries){
     const file=join(root,entry.path)
     assert.deepEqual(await fileIdentity(file),{bytes:entry.bytes,sha256:entry.sha256},`Changed signing target ${entry.path}`)
+    await verifyDigestImage(entry.path,file)
     const directory=join(work,entry.id)
     await mkdir(directory,{recursive:true})
     const copy=join(directory,basename(file));await copyFile(file,copy)
@@ -70,6 +74,7 @@ export async function ingestSigningResponse({request,response,root,work}){
     await signingTool('ingest',{file,policy:request.policy,directory,output},directory)
     const verified=JSON.parse(await readFile(output,'utf8'))
     assert.equal(verified.sha256,await sha256File(file))
+    await verifyDigestImage(entry.path,file)
     files.push({path:entry.path,originalSHA256:entry.inputSHA256,beforeSHA256:entry.sha256,...verified})
   }
   return files
@@ -78,7 +83,9 @@ export async function verifyOwnedFiles(root,request,work,uninstallerRoot){
   const files=[]
   for(const entry of request.entries){
     const output=join(work,entry.id,'verification.json')
-    await signingTool('verify',{file:join(nsisInputs.includes(entry.path)?uninstallerRoot:root,entry.path),policy:request.policy,output},dirname(output))
+    const file=join(nsisInputs.includes(entry.path)?uninstallerRoot:root,entry.path)
+    await signingTool('verify',{file,policy:request.policy,output},dirname(output))
+    await verifyDigestImage(entry.path,file)
     files.push({path:entry.path,originalSHA256:entry.inputSHA256,beforeSHA256:entry.sha256,...JSON.parse(await readFile(output,'utf8'))})
   }
   return files

@@ -183,7 +183,14 @@
     "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/msvcr100.dll",
     "sha256": "e8684453d54a1bf9b9ed4b9d32c0e01da034debcd91fc35b2fd66d11b760845b",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "absentCertificateTable": {
+      "bytes": 823808,
+      "offset": 296,
+      "size": 6808,
+      "checksum": 823936,
+      "preparedSHA256": "9c290157164cde28c17e8891f4e426e8902e539374df4b3897ea78560a7298ba"
+    }
   },
   {
     "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/remotion.exe",
@@ -207,7 +214,14 @@
     "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/zlib1.dll",
     "sha256": "fb23ab0f7f3def5a6af4653b2c70b5e3a42b5ae329d1c71ad986ba85ea439cf1",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "absentCertificateTable": {
+      "bytes": 75776,
+      "offset": 296,
+      "size": 13112,
+      "checksum": 90126,
+      "preparedSHA256": "d28694d4827b8e24168f5df8574aba2e6eba6a55b626683ef4d3d3750a6a9d01"
+    }
   },
   {
     "path": "resources/product/d/node_modules/@vscode/ripgrep-win32-x64/bin/rg.exe",
@@ -579,13 +593,27 @@
     "path": "resources/product/r/p/DLLs/tcl86t.dll",
     "sha256": "59488f67a8e75a5d51c7cb865436b5581fbb16014e9233b34db0c22bea6d4765",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "absentCertificateTable": {
+      "bytes": 1859072,
+      "offset": 432,
+      "size": 7408,
+      "checksum": 0,
+      "preparedSHA256": "94e658d82c0a50340d7cbdc22421eeb5ba21384cacfb902cc292e80fc565cb6e"
+    }
   },
   {
     "path": "resources/product/r/p/DLLs/tk86t.dll",
     "sha256": "e9a5815ad39619e22d581b7124bbaa4192e701229956a2edbaffc0c420864561",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "absentCertificateTable": {
+      "bytes": 1534464,
+      "offset": 448,
+      "size": 7408,
+      "checksum": 0,
+      "preparedSHA256": "c371d4d9ad1aea0921adf0a895f990dbe71d86f9a679aa71a0589e3e3721d19b"
+    }
   },
   {
     "path": "resources/product/r/p/DLLs/unicodedata.pyd",

@@ -135,10 +135,7 @@ window.__ModuleLoader__.load({
 		}
 		function mergeDefs(...defs) {
 			const mergedDescriptors = {};
-			for (const def of defs) {
-				const descriptors = Object.getOwnPropertyDescriptors(def);
-				Object.assign(mergedDescriptors, descriptors);
-			}
+			for (const def of defs) Object.assign(mergedDescriptors, Object.getOwnPropertyDescriptors(def));
 			return Object.defineProperties({}, mergedDescriptors);
 		}
 		function esc(str) {
@@ -930,11 +927,10 @@ window.__ModuleLoader__.load({
 		const _encode = (_Err) => {
 			const parse = _parse(_Err);
 			const fn = (schema, value, _ctx, _params) => {
-				const ctx = _ctx ? {
+				return parse(schema, value, _ctx ? {
 					..._ctx,
 					direction: "backward"
-				} : { direction: "backward" };
-				return parse(schema, value, ctx, finalizeParams(fn, _params));
+				} : { direction: "backward" }, finalizeParams(fn, _params));
 			};
 			return fn;
 		};
@@ -948,11 +944,10 @@ window.__ModuleLoader__.load({
 		const _encodeAsync = (_Err) => {
 			const parseAsync = _parseAsync(_Err);
 			const fn = async (schema, value, _ctx, _params) => {
-				const ctx = _ctx ? {
+				return await parseAsync(schema, value, _ctx ? {
 					..._ctx,
 					direction: "backward"
-				} : { direction: "backward" };
-				return await parseAsync(schema, value, ctx, finalizeParams(fn, _params));
+				} : { direction: "backward" }, finalizeParams(fn, _params));
 			};
 			return fn;
 		};
@@ -2416,7 +2411,7 @@ window.__ModuleLoader__.load({
 			inst._zod.optout = "optional";
 			defineLazyInternal(inst, "values", (zod) => {
 				const values = zod.def.innerType._zod.values;
-				return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
+				return values ? new Set([...values, void 0]) : void 0;
 			});
 			defineLazyInternal(inst, "pattern", (zod) => {
 				const pattern = zod.def.innerType._zod.pattern;
@@ -2452,7 +2447,7 @@ window.__ModuleLoader__.load({
 				return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
 			});
 			defineLazyInternal(inst, "values", (zod) => {
-				return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
+				return zod.def.innerType._zod.values ? new Set([...zod.def.innerType._zod.values, null]) : void 0;
 			});
 			inst._zod.parse = (payload, ctx) => {
 				if (payload.value === null) return payload;
@@ -3721,7 +3716,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		/** Keywords `foldIntersection` knows how to combine. Anything else — `$ref`, `patternProperties`,
 		* an annotation like `description` — makes a member unfoldable, so a constraint this does not
 		* understand leaves the `allOf` alone instead of being silently dropped or misattributed. */
-		const FOLDABLE_KEYS = /* @__PURE__ */ new Set([
+		const FOLDABLE_KEYS = new Set([
 			"type",
 			"properties",
 			"required",
@@ -4044,7 +4039,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			json_string: "json-string",
 			regex: ""
 		};
-		const exactPatterns = /* @__PURE__ */ new Map([[base64Charset, base64], [base64urlCharset, base64url]]);
+		const exactPatterns = new Map([[base64Charset, base64], [base64urlCharset, base64url]]);
 		const exactPattern = (p) => exactPatterns.get(p) ?? p;
 		const stringProcessor = (schema, ctx, _json, _params) => {
 			const json = _json;
@@ -4932,12 +4927,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		});
 		function object(shape, params) {
-			const def = {
+			return new ZodObject({
 				type: "object",
 				shape: shape ?? {},
 				...normalizeParams(params)
-			};
-			return new ZodObject(def);
+			});
 		}
 		const ZodUnion = /*@__PURE__*/ $constructor("ZodUnion", (inst, def) => {
 			$ZodUnion.init(inst, def);
@@ -4995,10 +4989,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			};
 		});
 		function _enum(values, params) {
-			const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
 			return new ZodEnum({
 				type: "enum",
-				entries,
+				entries: Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values,
 				...normalizeParams(params)
 			});
 		}
@@ -5776,6 +5769,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		//#region src/quota-styles.ts
 		const quotaStyles = `
 .ecnu-account-tools{display:flex;align-items:center;gap:3px;padding:0 4px 2px;margin-top:-3px;min-width:0}.ecnu-account-tools-rail{flex-direction:column;gap:2px;margin-top:0;padding:0}
+.ecnu-account-tools:not(.ecnu-account-tools-rail) .ecnu-quota-anchor{margin-inline-start:auto}
 .ecnu-quota-anchor{display:inline-flex;flex:none}.ecnu-quota-trigger{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;padding:0}.ecnu-quota-trigger:hover,.ecnu-quota-trigger[aria-expanded=true]{background:var(--dsw-alias-interactive-bg-hover)}.ecnu-quota-trigger:focus-visible{outline:2px solid var(--dsw-alias-state-business-primary);outline-offset:1px}.ecnu-quota-low{color:var(--dsw-alias-state-warn-primary)}
 .ecnu-quota-popover{width:296px;max-width:calc(100vw - 24px);font-size:12px;color:var(--dsw-alias-label-primary)}.ecnu-quota-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px 7px;color:var(--dsw-alias-label-secondary);font-size:12px}.ecnu-quota-heading>span{min-width:0;overflow-wrap:anywhere}.ecnu-quota-heading button{flex:none}
 .ecnu-quota-summary{padding:0 8px 8px;display:grid;gap:12px}.ecnu-quota-line{display:flex;align-items:baseline;justify-content:space-between;gap:14px}.ecnu-quota-line strong{font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.ecnu-quota-window progress{display:block;width:100%;height:4px;margin-top:8px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--dsw-alias-interactive-bg-hover)}.ecnu-quota-window progress::-webkit-progress-bar{background:var(--dsw-alias-interactive-bg-hover);border-radius:4px}.ecnu-quota-window progress::-webkit-progress-value{background:var(--dsw-alias-label-secondary);border-radius:4px}.ecnu-quota-reset{margin:6px 0 0;font-size:11px;color:var(--dsw-alias-label-secondary)}.ecnu-quota-pool{padding:3px 0}.ecnu-quota-empty{margin:6px 8px 12px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
@@ -5948,7 +5942,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		}
 		function AccountFooter(props) {
 			if (!props.status?.credentialReady || !props.profileIDs.includes(props.profile.id)) return null;
-			return h("div", { className: "ecnu-account-tools" + (props.wide ? "" : " ecnu-account-tools-rail") }, h("style", null, quotaStyles), h(QuotaFooter, props), h(PointsFooter, props));
+			return h("div", { className: "ecnu-account-tools" + (props.wide ? "" : " ecnu-account-tools-rail") }, h("style", null, quotaStyles), ...(props.wide ? [PointsFooter, QuotaFooter] : [QuotaFooter, PointsFooter]).map((Footer) => h(Footer, {
+				...props,
+				key: Footer === PointsFooter ? "points" : "quota"
+			})));
 		}
 		const inject = ["slots", "remote"];
 		async function apply(ctx) {

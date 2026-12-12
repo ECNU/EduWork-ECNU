@@ -59,7 +59,9 @@ function QuotaDetails({ profile, status, busy, run, refreshAccount, defaultConte
 function AccountFooter(props: any) {
   if (!props.status?.credentialReady || !props.profileIDs.includes(props.profile.id)) return null
   return h('div', { className: 'ecnu-account-tools' + (props.wide ? '' : ' ecnu-account-tools-rail') },
-    h('style', null, quotaStyles), h(QuotaFooter, props), h(PointsFooter, props))
+    h('style', null, quotaStyles),
+    ...(props.wide ? [PointsFooter, QuotaFooter] : [QuotaFooter, PointsFooter])
+      .map(Footer => h(Footer, { ...props, key: Footer === PointsFooter ? 'points' : 'quota' })))
 }
 export const inject = ['slots', 'remote']
 export async function apply(ctx: any) {

@@ -1,3 +1,4 @@
+import { validateInstalledFeed } from './installed-validation.mjs'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -40,7 +41,7 @@ export async function validateSignedFiles(directory,{repository,version,commit,p
   assert.equal(receipt.setupExecutable.name,exeName)
   const signedSetup=receipt.signing.files.find(f=>f.path==='EduWork-ECNU-Setup.exe')
   assert.deepEqual(receipt.setupExecutable,{name:exeName,bytes:signedSetup.bytes,sha256:signedSetup.sha256})
-  const descriptors=[receipt.asset,receipt.portableExtractor.asset,receipt.setupExecutable,...(receipt.deltas??[])]
+  const descriptors=[receipt.asset,receipt.portableExtractor.asset,receipt.setupExecutable,...(receipt.deltas??[]),...await validateInstalledFeed(directory,receipt)]
   const names=descriptors.flatMap(x=>[x.name,x.name+'.sha256'])
   names.push('release-receipt.json','RELEASE-NOTES.md',updateManifestName,receipt.portableExtractor.receipt.name)
   assert.equal(new Set(names).size,names.length)

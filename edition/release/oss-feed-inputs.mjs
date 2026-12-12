@@ -1,3 +1,4 @@
+import { hasDevInstaller } from './windows-signing/installed-id.mjs'
 // Prepare local OSS feed inputs. Uploading or promoting a channel is separate.
 import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir,stat,link,copyFile} from 'node:fs/promises'
@@ -32,7 +33,14 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
  await mkdir(output,{recursive:false})
  const save=(name,value)=>writeFile(join(output,name),JSON.stringify(value,null,2)+'\n',{flag:'wx'})
  if(receipt.platform==='windows'){
-  assert.ok(fullManifest);await save('update-windows-amd64.json',windowsManifest(await json(fullManifest),receipt,baseURL))
+  assert.ok(fullManifest)
+  const manifest=windowsManifest(await json(fullManifest),receipt,baseURL)
+  if(hasDevInstaller(receipt.version)){
+   const {preparePilot}=await import('./installer-feed.mjs')
+   const pilot=await preparePilot(manifest,full,archiveDirectory,baseURL)
+   await save('windows-installed-plan.json',pilot.plan)
+   await save('update-windows-amd64.json',pilot.manifest)
+  }else await save('update-windows-amd64.json',manifest)
  }else{
   assert.equal(receipt.platform,'macos');assert.ok(full.softwareAutoUpdate??full.sparkleEnabled)
   await save('macos-signing-receipt.json',macSigningReceipt(full,receipt))

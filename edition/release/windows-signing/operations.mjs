@@ -1,9 +1,10 @@
+import { outerTargets, uninstaller } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile, lstat, copyFile } from 'node:fs/promises'
 import { join, basename, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { run, sha256File, writeJSON } from './util.mjs'
-import { sha256, base64, innerTargets, validateRequest, validateResponse, validateDigestBinding } from './protocol.mjs'
+import { sha256, base64, signingTargets, validateRequest, validateResponse, validateDigestBinding } from './protocol.mjs'
 
 const helper = fileURLToPath(new URL('./tool.ps1',import.meta.url))
 export async function signingTool(mode, job, directory) {
@@ -26,7 +27,7 @@ async function digestFor(file, policy, directory) {
   return {digest,pkcs7,pkcs7SHA256:sha256(base64(pkcs7))}
 }
 export async function createSigningRequest({stage,context,policy,root,work}) {
-  const paths=stage==='inner'?innerTargets(context.version):[`${context.product}-Setup.exe`],entries=[]
+  const paths=stage==='inner'?signingTargets(context.version):outerTargets(context.product,context.version),entries=[]
   for(const path of paths){
     const id=sha256(path).slice(0,32),file=join(root,path),identity=await fileIdentity(file)
     const generated=await digestFor(file,policy,join(work,id))
@@ -73,11 +74,11 @@ export async function ingestSigningResponse({request,response,root,work}){
   }
   return files
 }
-export async function verifyOwnedFiles(root,request,work){
+export async function verifyOwnedFiles(root,request,work,uninstallerRoot){
   const files=[]
   for(const entry of request.entries){
     const output=join(work,entry.id,'verification.json')
-    await signingTool('verify',{file:join(root,entry.path),policy:request.policy,output},dirname(output))
+    await signingTool('verify',{file:join(entry.path===uninstaller?uninstallerRoot:root,entry.path),policy:request.policy,output},dirname(output))
     files.push({path:entry.path,originalSHA256:entry.inputSHA256,beforeSHA256:entry.sha256,...JSON.parse(await readFile(output,'utf8'))})
   }
   return files

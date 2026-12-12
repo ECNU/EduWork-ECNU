@@ -1,5 +1,7 @@
+import { verifyUninstallerSource } from './nsis-input.mjs'
+import { outerTargets, hasDevInstaller } from './installed-id.mjs'
 import assert from 'node:assert/strict'
-import { validatePolicy, validateRequest, validateResponse, validateArtifact, innerTargets, ownedWindowsFiles, requestHash, sha256 } from './protocol.mjs'
+import { validatePolicy, validateRequest, validateResponse, validateArtifact, signingTargets, ownedWindowsFiles, requestHash, sha256 } from './protocol.mjs'
 
 import { checkInventory, requiresCoverage } from './native-inputs.mjs'
 
@@ -22,13 +24,13 @@ export function validateSigningReceipt(receipt, policy) {
   assert.match(signing.finalRun,/^[1-9][0-9]*$/)
   const runs=[signing.sourceRun,signing.inner.request.context.requestRun,signing.outer.request.context.requestRun,signing.finalRun]
   assert.equal(new Set(runs).size,4,'Signing phases must be separate runs')
-  const paths=[...innerTargets(receipt.version),`${receipt.edition}-Setup.exe`]
+  const paths=[...signingTargets(receipt.version),...outerTargets(receipt.edition,receipt.version)]
   assert.deepEqual(signing.files.map(x=>x.path).sort(),[...paths].sort())
   for(const file of signing.files){
     assert.equal(file.status,'Valid');assert.equal(file.thumbprint,policy.thumbprint);assert.equal(file.subject,policy.subject)
     assert.match(file.timestampThumbprint,/^[A-F0-9]{40}$/);assert.match(file.sha256,/^[a-f0-9]{64}$/)
     assert(Number.isSafeInteger(file.bytes)&&file.bytes>0)
-    const request=file.path.endsWith('-Setup.exe')?signing.outer.request:signing.inner.request
+    const request=outerTargets(receipt.edition,receipt.version).includes(file.path)?signing.outer.request:signing.inner.request
     assert.equal(file.beforeSHA256,request.entries.find(e=>e.path===file.path).sha256)
     assert.equal(file.originalSHA256,request.entries.find(e=>e.path===file.path).inputSHA256)
   }
@@ -49,6 +51,7 @@ export async function verifySigningChain({github,receipt,policy,sourceRun,finalR
   assert.equal(signing.sourceRun,String(sourceRun));assert.equal(signing.finalRun,String(finalRun))
   assert.equal(signing.inner.request.context.repository,repository)
   assert.deepEqual(await github.artifact(sourceRun,'windows-unsigned'),signing.sourceArtifact)
+  if(hasDevInstaller(receipt.version)) await verifyUninstallerSource(github,signing.inner.request,root)
   await github.signingRun(finalRun,receipt.editionCommit)
   const {readFile}=await import('node:fs/promises'),{join}=await import('node:path')
   for(const stage of ['inner','outer']){

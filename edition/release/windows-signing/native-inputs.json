@@ -1,0 +1,860 @@
+[
+  {
+    "path": "d3dcompiler_47.dll",
+    "sha256": "a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "dxcompiler.dll",
+    "sha256": "494a0ca088d1b9dd8ff673d590aaddd6bdcff09c938befef8c88c2016c49ee9a",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "dxil.dll",
+    "sha256": "77e039c905030a641e53658a008b74e90635a5ea9b6b79eabd0f2003bdfca59a",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "ffmpeg.dll",
+    "sha256": "0b4a5071d9cee1c8318f365d977f271ce771be8cce214cd12e24b714e239ff16",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit-win32-x64/bin/dsoffice.exe",
+    "sha256": "c9597966fe8db459e2d1cc0fefe5c070f10957349c4dd3daab211219eb75f933",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-arm64/frame-forwarding.node",
+    "sha256": "0fa51d85ffac1ecbeb57204c7dbad8bef33981a37119a2b43da2d4d6c89421a2",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-x64/frame-forwarding.node",
+    "sha256": "218335f7144a143a7eabd3943824c28747c84498cbdb69f7f74038460a192825",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@esbuild/win32-x64/esbuild.exe",
+    "sha256": "ec02ee9b14ab332416fedd10614dfb80eed5304d94f67745067c011934a8c3c3",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-42.dll",
+    "sha256": "06dab07cc386748513337a31672b1d5269fbc770a14ff403080575665bf0813f",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-cpp-8.18.7.dll",
+    "sha256": "25001dbd05305a0a29119ab49933622c70b4a20ea12ef1d5d20ca40181db53bf",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.5.node",
+    "sha256": "971048779f9c8598df14641dfc03c625885c93f473a788e65ca2deb50d0b083e",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@koromix/koffi-win32-x64/win32_x64/koffi.node",
+    "sha256": "eb0587c804bb76262968bf83028528da4dc2d4322f558845cce205c709e2ba20",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@ladybugdb/core-win32-x64/lbugjs.node",
+    "sha256": "2cec38d3ffe135b697e2e0e23873662eabc4230ce437425952107e8f88eef809",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex-code-mode-host.exe",
+    "sha256": "deaebc21f354f151fcebeac46e12c6e8c4ef75ee448e25e3577502074e04b8d9",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe",
+    "sha256": "444a3f0008050605cae73cd9b7a2dcac61294062dfaab56dd20430fd6498518b",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-path/rg.exe",
+    "sha256": "14231169855ec5205cf5a1b6f1db358ff4aed4247c86b69ce8aae647c77f6680",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-resources/codex-command-runner.exe",
+    "sha256": "3eb267dc1f0d1d80efeacc26a211f26ed0f414466d32a2aa7304a8a0beec170c",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-resources/codex-windows-sandbox-setup.exe",
+    "sha256": "0c3eeb7cee8d2bc4c8644def3c818e8b06760979572dcedc919c38d0f38f64c4",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avcodec-61.dll",
+    "sha256": "f20de600c7a762768705821be4d7c7ec27524bd8f338659937785d7df0650914",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avdevice-61.dll",
+    "sha256": "b83c1035e74bd590bbb60387421a8f9428b69cee531199d6e5d38000979a0b75",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avfilter-10.dll",
+    "sha256": "856f2dc37b14f42e526be3ec378d420d4c6714ec1c191bc60c51de48040bc30b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avformat-61.dll",
+    "sha256": "d143e11641ec99b82787306aa9921348b10cacbe55ffbf4d9439f1b15fbe76a7",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avutil-59.dll",
+    "sha256": "3cbe1a3eaf12996de9915e3c9ad7f7f349912b3557208a470d926ecd34b39597",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe",
+    "sha256": "cec8044dabd562f06fc4a6ed1cd59b8289680f542ef4ccf07d1924c5b340bc68",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/ffprobe.exe",
+    "sha256": "3c7c023ed30f7034daa099f617ddf70dec87492dfb2bfb5000ece5a8768b0769",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libgcc_s_seh-1.dll",
+    "sha256": "22f5d5bafd409871d8041686e55e3af1939d60f37cb1a48e7a4785136d0e9870",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libssp-0.dll",
+    "sha256": "647dbde6fe577e2d8710f96510556c2405a42a4f10fc30e4e10521ce036584b4",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libstdc++-6.dll",
+    "sha256": "65b141802009fd5e12c9ff1cc7c561f1be0607b5ec641971b313d8269e353606",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libvpx-1.dll",
+    "sha256": "e7da5d371cd3607cfe8d9819da040e2761074ad1c58ddcd7f8f47a9ebc088f0f",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libwinpthread-1.dll",
+    "sha256": "e814c9ce497ccb9a79ab4180e0cffaafa987e33a1b7474f12f70cecb1e868705",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/msvcr100.dll",
+    "sha256": "e8684453d54a1bf9b9ed4b9d32c0e01da034debcd91fc35b2fd66d11b760845b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/remotion.exe",
+    "sha256": "99a3152d04c923f2880c8dd8107435c312d90be4b5846e287ea436c182145391",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/swresample-5.dll",
+    "sha256": "e6f1c1196d0cb9ecac3801056a9d43533a56a7c9e7977eda9817aec6be011c21",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/swscale-8.dll",
+    "sha256": "4b97a9efb593bd217d105dfc6e62c5c7fd61b3db57fb072751cd6030aecef860",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/zlib1.dll",
+    "sha256": "fb23ab0f7f3def5a6af4653b2c70b5e3a42b5ae329d1c71ad986ba85ea439cf1",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/@vscode/ripgrep-win32-x64/bin/rg.exe",
+    "sha256": "f9dde63498b3193f098355dbec97af99dc4f6b8fa0df5ed04114a03012c042cb",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-addon-require-builtin-win32-x64-msvc/prebuilt/win32-x64-msvc-napi-v9.node",
+    "sha256": "ead441d11202126827a789a7eb88e79abe8f7f374b16e7273c4244225c8d6c2b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty.node",
+    "sha256": "ec2fd8545c30e051ee3fa17d26127f7e615919814879c7f746cf4c80845226e0",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe",
+    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty/conpty.dll",
+    "sha256": "3319b484b80bb53d1f4d0a9eb0ea60fd0f61da69db7280ca43b84215f19245ff",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty_console_list.node",
+    "sha256": "d46800643f90fc56b9fd67398f04a04a871521de0e825211c8382d187859d3ed",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-arm64/OpenConsole.exe",
+    "sha256": "7fa560be0c9b6c81db5d1b855a4a6e0f3ee5a2ea75d36eebb3ae44443b8d4866",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-arm64/conpty.dll",
+    "sha256": "b3a9f975c51d5b9b96d290bf784e990e3f85203b063c21614457353f566266ff",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-x64/OpenConsole.exe",
+    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-x64/conpty.dll",
+    "sha256": "3319b484b80bb53d1f4d0a9eb0ea60fd0f61da69db7280ca43b84215f19245ff",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-arm64-msvc/reflink.win32-arm64-msvc.node",
+    "sha256": "b7c3fe5620ead8872593acd949fac7bb4d860ec015e320f7e117260fa3b12d96",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-x64-msvc/reflink.win32-x64-msvc.node",
+    "sha256": "370cdee825881d1f0c3e87a85df5589ee51f1a7eec3bca3c252255b6521224dc",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x64.exe",
+    "sha256": "d1a71f9ac1728082c1b276392725c3e010b98714888579b99152e401abedbf11",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x86.exe",
+    "sha256": "017411f3b0b5c0402cc3b2cb87c32c6fc71abd82e5b17ea6108990096c75a65d",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/onnxruntime.dll",
+    "sha256": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/onnxruntime_providers_shared.dll",
+    "sha256": "551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx-c-api.dll",
+    "sha256": "b0801cd8eeead83213c60b92cc004de6f3ac4cd4a9ac7c388c16b97c590f1e99",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx-cxx-api.dll",
+    "sha256": "e709c46a63e4b84f3862aa0c843a804040b42ea054a398b420142f6c8e58ec77",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node",
+    "sha256": "f5fd562bdc4bea167eee8ac981c6acd88c05cc8d2792b67d8951566818e293ca",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/ggml-base.dll",
+    "sha256": "61c9c57f49f380896ed54ed3f71735e10a2d986f482c2b0a55e72b47f731b193",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/ggml-cpu.dll",
+    "sha256": "eb2f1d023e51c40b27463b5ab165600eb48cb60323740f400b1b62e1c8706c56",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/ggml.dll",
+    "sha256": "bcfeaf6e5b59c315fc36e290715aa7a84b22461e968543c13dfcf57df7b1b81d",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/msvcp140.dll",
+    "sha256": "59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/vcomp140.dll",
+    "sha256": "294397f642d824a97de354aa625f993a97f34d729eca1bde56d5a897ae574888",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/vcruntime140.dll",
+    "sha256": "eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/vcruntime140_1.dll",
+    "sha256": "a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/whisper-cli.exe",
+    "sha256": "0ff971e410240a0b97117432d771245698f376e06105c011959d2bfc4bb23311",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/a/whisper.dll",
+    "sha256": "4037a6567fbb08fc7efda18e4d128a95df9c31ba171af20439d1a93b785d007e",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_asyncio.pyd",
+    "sha256": "db9df41d225393d18d6790b3e32d1c3916355b968681e3c82ae3e7a666e0895c",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_bz2.pyd",
+    "sha256": "322e7d083bfc2441f4520ec9680b52345f6b82c7abd27c4a82391110092b07fe",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_ctypes.pyd",
+    "sha256": "92447fd92e39ab5e200d9fb159b1e5f5683421ecf077ce21432445fd21f03852",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_ctypes_test.pyd",
+    "sha256": "261b37bcd5af9028803bd3d0c634ceddb03ad6c5b73e6450ba968262fe82f64a",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_decimal.pyd",
+    "sha256": "4cc5be7abbbc3ed91ba50ab8ca1fa2cf5f8e5ca5711e8ba2bacfb73b696f8824",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_elementtree.pyd",
+    "sha256": "d9b00223c7793faf064fec2ed795cf50ac89f57928d6f3c602d329107a37e22c",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_hashlib.pyd",
+    "sha256": "c3061304ccd88910af89c237265a49470229135e1322a09da2e3e8ebde0676ba",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_lzma.pyd",
+    "sha256": "f1f6ae643dda2c8d9e93c1bb06746f858a8d033a171561015dcfcf1bf1330ad3",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_msi.pyd",
+    "sha256": "276c5791011ead0c65d0de52d0a2a9b9bb2c076293a82a6ae7024c4fd07d3611",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_multiprocessing.pyd",
+    "sha256": "d9240303b620007f01238cb38d5ced81f21f560d44a18ab7d78c7e7fc9832b39",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_overlapped.pyd",
+    "sha256": "4f3ce3650ab1c79c1f68f99adc6ae9ff7041024af88203456c7dea8a8d6d516c",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_queue.pyd",
+    "sha256": "9f9fb8f52d0c6dc39185de0aedc547f8ae266598338f67bc0c40717936cecee0",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_socket.pyd",
+    "sha256": "d45f229cea06a3e1fd372e23af87066200913627df267d2712a53af64d18e4c9",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_sqlite3.pyd",
+    "sha256": "8fbbaa29302a0df43e12da8d71eac868d93afde89cb18a4568c7931de9c47b99",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_ssl.pyd",
+    "sha256": "1a2f2e9f0e9e3372bcdd4a98d58d33db3c0232ccf3ee936a187a36c39ced944b",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testbuffer.pyd",
+    "sha256": "a880feb203495da7e51b874ae7143d6d459594083cf8914abe1c96ca814b70e3",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testcapi.pyd",
+    "sha256": "78911dc0b80346b518e2e00f3f85b2e2d7457e2879400fe89df6cd612e29b5d0",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testclinic.pyd",
+    "sha256": "8b771c35bf5c4f98e9a727cdc99a978469e9382d040e623688847715b90a28be",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testconsole.pyd",
+    "sha256": "d9a92a373be61135c3a269c5025b73e9cf720afb2bfc6b03fdf6555fa5f29a26",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testimportmultiple.pyd",
+    "sha256": "e12e52e7c87af054856623544bf8a03df9726066588f3352b7d78da2a6d2357e",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testinternalcapi.pyd",
+    "sha256": "3b54a3aa474499c1f2a3a4ae8e3b317bbc0e4a4fcd4796ab80e3c7c6daf498b6",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testmultiphase.pyd",
+    "sha256": "a56c7a84d52cf0c4feef2495671852b8b2f01e5e218e18a1390177012d837fac",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_testsinglephase.pyd",
+    "sha256": "3b9b5447bde7283c9946f6341a75ef330d652570b7e61333453cf20a464d8093",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_tkinter.pyd",
+    "sha256": "afa4fd2263109f70be3873c75f97f5f16fdc08e15e081a41f4a0f55103943a25",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_uuid.pyd",
+    "sha256": "652997195ade487997382cb23aac5094169f9aed567b72d4435385b21ae2ede2",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_wmi.pyd",
+    "sha256": "f37bf53c90b0498d712f70aeb7300e748b754c600888b1743b67486b1d21374f",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/_zoneinfo.pyd",
+    "sha256": "d3f3e93151c932a1c334cd557dd2621f61ab68a445d0141e8641de4cc8d3d53a",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/libcrypto-3-x64.dll",
+    "sha256": "c24ab3d9873433e7e1158ccafbef330e558cc63ad30539c2f0515016f4fb20d3",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/libffi-8.dll",
+    "sha256": "f16e3ba6ca377f376fbb73e2bc83a40eaa1a82ca592a280a3338bdc2b470c0b5",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/libssl-3-x64.dll",
+    "sha256": "1a9ac9e9b3da81751b0c19e5f4bcdd32054d4c3e7a8f24ef99a2642944be649a",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/pyexpat.pyd",
+    "sha256": "6058ae38d74e60c80aaf5437e8e51d64395888cba0f9bf936da8a50a2a82dbc7",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/select.pyd",
+    "sha256": "3426a727b6f24a457eb7abb2a0e78ba20430944e172d94b6847f4c9061a1d10a",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/sqlite3.dll",
+    "sha256": "c77ee0f3eb34bda3ed95e9072ba12959bb727d078dd3f2d4900f60aa55a4abfd",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/tcl86t.dll",
+    "sha256": "59488f67a8e75a5d51c7cb865436b5581fbb16014e9233b34db0c22bea6d4765",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/tk86t.dll",
+    "sha256": "e9a5815ad39619e22d581b7124bbaa4192e701229956a2edbaffc0c420864561",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/unicodedata.pyd",
+    "sha256": "795645ca9e675b7bf2cb60dc5deb7b0d96739d67380a0b37c52bbfb5ae0574a1",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/DLLs/winsound.pyd",
+    "sha256": "d752bcb91eb10f713ec09a3c7dd9a4b2545f3c3cb46fe7c094dc61a20356e7b8",
+    "status": "NotSigned",
+    "source": "cpython-3.12.13+20260510-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/t32.exe",
+    "sha256": "5fd873e09786a1eaabaa44261e9e30609d88745da040ebb702c1a5069ab345ca",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe",
+    "sha256": "81f7936c6d05cadd4a185bb9a8a64abe9a72c937ad979ea5afe672de59123fcc",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/t64.exe",
+    "sha256": "acd47a82dc01132e3b8414f683c2e117c18aedbf650a370249fe9fdbc445cda1",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/w32.exe",
+    "sha256": "f27b3724964ff524e837374847d2856f7d10a884516fc34200d0a2332a739789",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe",
+    "sha256": "f6704d3a1022f69ad6b7e604a927d00ce2f9dae515bfad5a7df9a2e3e4bd2448",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/site-packages/pip/_vendor/distlib/w64.exe",
+    "sha256": "55b21889fd3d28799b834fba3d29482e7aa1b0519864b790e3914af7cdda666b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/venv/scripts/nt/python.exe",
+    "sha256": "74e020321eb8f828f0c2cfe865082fcf94aa6e7cf488e8a744d89b9282eaeb83",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/Lib/venv/scripts/nt/pythonw.exe",
+    "sha256": "9519583736ac057d6e60b8c58fe0a499c72c9b850b7c97a1e7dbc4538c18da0e",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/python.exe",
+    "sha256": "e9f7e4baa0da1c21ffc3c2c2a644459b1a38dced56dfc7846e16f801645d520f",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/python3.dll",
+    "sha256": "a7833f2aedec7b7e335a2e9675b61549750a6e0ac5fa848db3d37f77df98d485",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/python312.dll",
+    "sha256": "f6ad19fa4d285626f583224699211cdbb28eae9d0fb5415bde94a117543105b7",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/pythonw.exe",
+    "sha256": "243ff1c1fe9499410b5dffc6fd057a992a3fe82b1eeeb6197b4db356b5ffb92d",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/tcl/dde1.4/tcldde14.dll",
+    "sha256": "c4b2476314444831713fd6a9e91b6050b2a6861752472f420607a681fff6e741",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/tcl/reg1.3/tclreg13.dll",
+    "sha256": "50c249bda9236a6e1b160511fd699df7fd1bca71c834dea0ade16009f1e50222",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/tcl/tix8.4.3/tix84.dll",
+    "sha256": "f3f650a920d4639c2a7a7c937be4740f0081a6fd7e9b8a4e0d37459afce8c4e3",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/vcruntime140.dll",
+    "sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/p/vcruntime140_1.dll",
+    "sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_avif.cp312-win_amd64.pyd",
+    "sha256": "38b5ca8582752f4f25b4a68dede6653573c37697d9c8100a82e52ecde282e573",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imaging.cp312-win_amd64.pyd",
+    "sha256": "6dfd10a98bc81a1999e2b5ddb8be8c1cfb9a2c8e10258c56a52ee0d8930d3d7f",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imagingcms.cp312-win_amd64.pyd",
+    "sha256": "46c59cf197b74954dfa01036d97938291573fa9ec339cd34f90fc7c870001cac",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imagingft.cp312-win_amd64.pyd",
+    "sha256": "fe615fedf586c7206a74bedecddbf58623ffdf57e90ca2f8bca062aebae138c0",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imagingmath.cp312-win_amd64.pyd",
+    "sha256": "e1b3e6bc361fd8735df2c920c9878238dabaf797fbc13041ffaa26f635888d3a",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imagingmorph.cp312-win_amd64.pyd",
+    "sha256": "4b4c11011504a690bc1f55c50adf048fd7fee4d3d0e2ff606bdb891feb3f2db1",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_imagingtk.cp312-win_amd64.pyd",
+    "sha256": "b7de0c367e22ada46a61a156023cc0d30187b45946f4154e077d630f161e2f0e",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/PIL/_webp.cp312-win_amd64.pyd",
+    "sha256": "6af926fd1a58f3912b6f5e290ef37768c26017988bdd2217c0daa8e1107d4f71",
+    "status": "NotSigned",
+    "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/_elementpath.cp312-win_amd64.pyd",
+    "sha256": "9b56c8b723e68b1606240724393d502104d2529bd985f48501d85ce2cce429e8",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/builder.cp312-win_amd64.pyd",
+    "sha256": "8a4a7aa5dba50b607f96b538b87b22566e9a285ae7de15aa60a58ef061a88ba2",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/etree.cp312-win_amd64.pyd",
+    "sha256": "0bed3fb2eb37c5b1036978e22422684cd9cf7ef5730d7a6ef4dd61cdb4c62d3f",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/html/_difflib.cp312-win_amd64.pyd",
+    "sha256": "2ad6516711102c2bb8a00b64781feb76933f53dba73b504175d62ca280ae86fb",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/html/diff.cp312-win_amd64.pyd",
+    "sha256": "8e837c0523cb850b62143cfe4a2d4d5866d30da2beee3e4ca476bc2ff938bcb5",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/objectify.cp312-win_amd64.pyd",
+    "sha256": "f4644b64e8e3494da9e6e4b8f823e6574b95cd44925f5ef33c88145568c146ef",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/sax.cp312-win_amd64.pyd",
+    "sha256": "00053067053e21c88524b89859ece54e705c805e428a36e94b26fc95dbe54f2c",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/t32.exe",
+    "sha256": "6b4195e640a85ac32eb6f9628822a622057df1e459df7c17a12f97aeabc9415b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe",
+    "sha256": "ebc4c06b7d95e74e315419ee7e88e1d0f71e9e9477538c00a93a9ff8c66a6cfc",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/t64.exe",
+    "sha256": "81a618f21cb87db9076134e70388b6e9cb7c2106739011b6a51772d22cae06b7",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/w32.exe",
+    "sha256": "47872cc77f8e18cf642f868f23340a468e537e64521d9a3a416c8b84384d064b",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe",
+    "sha256": "c5dc9884a8f458371550e09bd396e5418bf375820a31b9899f6499bf391c7b2e",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/w64.exe",
+    "sha256": "7a319ffaba23a017d7b1e18ba726ba6c54c53d6446db55f92af53c279894f8ad",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Scripts/python.exe",
+    "sha256": "74e020321eb8f828f0c2cfe865082fcf94aa6e7cf488e8a744d89b9282eaeb83",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/product/r/v/Scripts/pythonw.exe",
+    "sha256": "9519583736ac057d6e60b8c58fe0a499c72c9b850b7c97a1e7dbc4538c18da0e",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "resources/runtime/node.exe",
+    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "status": "Valid",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "vk_swiftshader.dll",
+    "sha256": "a3239fabefee509d40221a55d0bb1711746f59c9b620ffdb34335b450592acbb",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  },
+  {
+    "path": "vulkan-1.dll",
+    "sha256": "f3b192d1df5dc8d046c84d6e15bc575c9f6605fe0497b126d8b6664a9a75032f",
+    "status": "NotSigned",
+    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+  }
+]

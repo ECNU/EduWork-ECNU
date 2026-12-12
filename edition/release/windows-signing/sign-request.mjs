@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, resolve, basename } from 'node:path'
 import { parseArgs } from 'node:util'
 import { validateRequest, validateResponse, requestHash } from './protocol.mjs'
+import { responseParts } from './response-parts.mjs'
 import { checkSigningPayload, signingTool } from './operations.mjs'
 import { signingGitHub, candidateWorkflow } from './io.mjs'
 
@@ -44,4 +45,9 @@ for(const entry of request.entries){
 }
 validateResponse(response,request)
 await writeFile(join(output,'response.json'),JSON.stringify(response),{flag:'wx'})
+if (response.entries.length > 32) {
+  for (const [index,part] of responseParts(response,request).entries()) {
+    await writeFile(join(output,'response-part-' + index + '.json'),JSON.stringify(part),{flag:'wx'})
+  }
+}
 console.log(`Signed ${response.entries.length} approved ${response.stage} files. Response: ${join(output,'response.json')}`)

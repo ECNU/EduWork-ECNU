@@ -399,3 +399,52 @@ test('formal draft staging is restricted to the reviewed run and cannot publish 
   await assert.rejects(publishPrepared({...prepared,sourceRun:'123'},env),/sourceRun/)
   await assert.rejects(publishPrepared({...prepared,version:unregisteredVersion},env),/Unreviewed formal draft/)
 })
+
+import { checkInventory, nativeInputs, supplement } from '../release/windows-signing/native-inputs.mjs'
+import { responseParts, combineParts, loadResponse } from '../release/windows-signing/response-parts.mjs'
+
+test('native coverage preserves vendor binaries, binds reviewed input hashes and verifies complete final inventory', () => {
+  const source = [...nativeInputs.values()].map(row => ({ ...row }))
+  assert(supplement.some(p => p.endsWith('/lbugjs.node')))
+  assert(supplement.some(p => p.endsWith('.pyd')))
+  assert(!supplement.includes('resources/runtime/node.exe'))
+  checkInventory(source,'source',policy)
+  const files = supplement.map(path=>({path,sha256:sha256('signed'+path)}))
+  const delivered = source.map(row=>row.status==='Valid'?row:{
+    path:row.path,sha256:sha256('signed'+row.path),status:'Valid',thumbprint:policy.thumbprint,
+  })
+  checkInventory(delivered,'delivered',policy,files)
+  assert.throws(()=>checkInventory(source.slice(1),'source',policy))
+  assert.throws(()=>checkInventory(source.concat(source[0]),'source',policy))
+  assert.throws(()=>checkInventory(source,'delivered',policy,files))
+  for(const path of [supplement[0],'resources/runtime/node.exe']){
+    const changed=delivered.map(row=>row.path===path?{...row,sha256:sha256('changed')}:row)
+    assert.throws(()=>checkInventory(changed,'delivered',policy,files))
+  }
+})
+
+test('native signatures cross dispatch boundaries only as a single complete approved request', async () => {
+  const req=request()
+  req.context.version='0.4.16-dev.20261213.1'
+  assert.throws(()=>validateRequest(req))
+  for (const path of supplement) req.entries.push({...entry(path),inputSHA256:nativeInputs.get(path).sha256})
+  validateRequest(req)
+  const changed=structuredClone(req)
+  changed.entries.at(-1).inputSHA256=sha256('unreviewed')
+  assert.throws(()=>validateRequest(changed))
+  const reply=response(req)
+  const parts=responseParts(reply,req)
+  assert(parts.length>1)
+  assert(parts.every(p=>Buffer.byteLength(JSON.stringify(p))<28000))
+  assert.deepEqual(combineParts(parts,req),reply)
+  assert.throws(()=>combineParts(parts.slice(0,-1),req))
+  assert.throws(()=>combineParts([parts[0],...parts],req))
+  for(const mutate of [
+    p=>{p.sourceRun='99999'},p=>{p.start=1},p=>{p.requestSHA256=sha256('another')},
+    p=>{p.entries[0].signature=p.entries[1].signature},
+  ]){
+    const invalid=structuredClone(parts);mutate(invalid[0])
+    assert.throws(()=>combineParts(invalid,req))
+  }
+  await assert.rejects(loadResponse({input:{kind:'eduwork-windows-signature-parts',runs:parts.map(()=>'5')},request:req}))
+})

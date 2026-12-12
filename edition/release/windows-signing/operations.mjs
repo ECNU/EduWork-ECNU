@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile, lstat, copyFile } from 'node:fs/promises'
 import { join, basename, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { run, sha256File, writeJSON } from './util.mjs'
-import { sha256, base64, ownedWindowsFiles, validateRequest, validateResponse, validateDigestBinding } from './protocol.mjs'
+import { sha256, base64, innerTargets, validateRequest, validateResponse, validateDigestBinding } from './protocol.mjs'
 
 const helper = fileURLToPath(new URL('./tool.ps1',import.meta.url))
 export async function signingTool(mode, job, directory) {
@@ -26,7 +26,7 @@ async function digestFor(file, policy, directory) {
   return {digest,pkcs7,pkcs7SHA256:sha256(base64(pkcs7))}
 }
 export async function createSigningRequest({stage,context,policy,root,work}) {
-  const paths=stage==='inner'?ownedWindowsFiles:[`${context.product}-Setup.exe`],entries=[]
+  const paths=stage==='inner'?innerTargets(context.version):[`${context.product}-Setup.exe`],entries=[]
   for(const path of paths){
     const id=sha256(path).slice(0,32),file=join(root,path),identity=await fileIdentity(file)
     const generated=await digestFor(file,policy,join(work,id))

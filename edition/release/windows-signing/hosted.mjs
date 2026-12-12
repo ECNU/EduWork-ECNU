@@ -3,12 +3,15 @@ import assert from 'node:assert/strict'
 import { mkdir, readFile, cp, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { signingGitHub, localSigningPolicy, candidateWorkflow, unpackSafe } from './io.mjs'
-import { validateRequest, validateResponse, requestHash, sha256, ownedWindowsFiles } from './protocol.mjs'
+import { validateRequest, requestHash, sha256, ownedWindowsFiles } from './protocol.mjs'
 import { createSigningRequest, ingestSigningResponse, verifyOwnedFiles, signingTool, fileIdentity } from './operations.mjs'
 import { coreRoot, editionRoot, toolsLock, coreModule, verifyInputs, verifyCheckout } from './core.mjs'
 import { validateSigningReceipt } from './receipt.mjs'
 import { compareManifests,validateSignedFiles,validateOriginalReceipt } from './files.mjs'
 import { writeJSON, sha256File, runNode } from './util.mjs'
+
+import { checkInventory, requiresCoverage } from './native-inputs.mjs'
+import { loadResponse } from './response-parts.mjs'
 
 const env=process.env,sourceWorkflow=candidateWorkflow(env.GITHUB_REPOSITORY)
 assert.equal(env.GITHUB_ACTIONS,'true');assert.equal(process.platform,'win32')
@@ -53,6 +56,7 @@ try {
     const thirdParty=join(output,'third-party-pe.json')
     await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles,output:thirdParty},join(output,'inventory'))
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
+    if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
     request=await createSigningRequest({stage:'inner',policy,context:{...common,version:receipt.version,product:receipt.edition,distribution:receipt.distribution,requestRun:env.GITHUB_RUN_ID,parentRun:null},root:payload,work:join(output,'digest')})
   } else {
     assert.match(env.PARENT_RUN_ID,/^[1-9][0-9]*$/);assert.notEqual(env.PARENT_RUN_ID,env.GITHUB_RUN_ID)
@@ -67,7 +71,7 @@ try {
     assert.deepEqual(previous.policy,policy)
     await github.download(parentRequestArtifact,join(output,'parent-request.zip'),join(output,'parent-request'))
     assert.equal(requestHash(JSON.parse(await readFile(join(output,'parent-request/request.json'),'utf8'))),requestHash(previous))
-    const response=JSON.parse(env.SIGNING_RESPONSE);validateResponse(response,previous)
+    const response=await loadResponse({input:JSON.parse(env.SIGNING_RESPONSE),request:previous,github,output})
     const record={request:previous,response,stateArtifact:parentArtifact,requestArtifact:parentRequestArtifact}
     const receipt=state.sourceReceipt,payload=join(stateRoot,'payload',receipt.edition)
     await validateOriginalReceipt(receipt,{repository:env.GITHUB_REPOSITORY,version:receipt.version,commit:env.GITHUB_SHA})
@@ -78,8 +82,9 @@ try {
     if(env.SIGNING_STAGE==='outer-request') {
       state.inner=record
       state.innerFiles=await ingestSigningResponse({request:previous,response,root:payload,work:join(output,'ingest')})
+      const approved=new Set(previous.entries.map(e=>e.path))
       for(const file of state.originalManifest.files) {
-        if(!ownedWindowsFiles.includes(file.path)) assert.deepEqual(await fileIdentity(join(payload,file.path)),{bytes:file.bytes,sha256:file.sha256},`Unsigned file changed: ${file.path}`)
+        if(!approved.has(file.path)) assert.deepEqual(await fileIdentity(join(payload,file.path)),{bytes:file.bytes,sha256:file.sha256},`Unsigned file changed: ${file.path}`)
       }
       await rm(join(payload,'RELEASE-MANIFEST.json'))
       const signedArchive=join(stateRoot,'signed',receipt.asset.name)
@@ -109,6 +114,12 @@ try {
       await mkdir(publish,{recursive:true})
       const deltas=await createWindowsDeltas({archive:signedArchive,bases:await deltaBaseArchives(bases,receipt.version),product:receipt.edition,version:receipt.version,output:publish})
       const signing={schemaVersion:1,kind:'eduwork-windows-detached-signing',toolsCommit:toolsLock.commit,policySHA256:common.policySHA256,sourceRun:env.SOURCE_RUN_ID,sourceArtifact,inner:state.inner,outer:state.outer,finalRun:env.GITHUB_RUN_ID,files:[...innerFiles,...outerFiles],originalManifestSHA256:state.originalManifestSHA256,preservedFiles:'passed',thirdPartyPE:state.thirdPartyPE}
+      if (requiresCoverage(receipt.version)) {
+        const inventory=join(output,'final-native.json')
+        await signingTool('inventory',{root:delivered,exclude:ownedWindowsFiles,output:inventory},join(output,'final-pe'))
+        signing.finalNativePE=JSON.parse(await readFile(inventory,'utf8'))
+        checkInventory(signing.finalNativePE,'delivered',policy,signing.files)
+      }
       const setupName=`EduWork-ECNU-${receipt.version}-windows-x64-setup.exe`
       const completed={...receipt,passed:true,publication:'signed-and-verified',asset:checks.asset,portableExtractor:checks.portableExtractorAssets,setupExecutable:{name:setupName,bytes:outerFiles[0].bytes,sha256:outerFiles[0].sha256},deltas,checks:{sourceAndDependencies:receipt.checks.sourceAndDependencies,...checks,authenticode:'passed'},signing}
       delete completed.checks.asset;delete completed.checks.portableExtractorAssets

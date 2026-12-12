@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { validatePolicy, validateRequest, validateResponse, validateArtifact, ownedWindowsFiles, requestHash, sha256 } from './protocol.mjs'
+import { validatePolicy, validateRequest, validateResponse, validateArtifact, innerTargets, ownedWindowsFiles, requestHash, sha256 } from './protocol.mjs'
+
+import { checkInventory, requiresCoverage } from './native-inputs.mjs'
 
 export function validateSigningReceipt(receipt, policy) {
   assert(policy,'A signed release needs the source-pinned certificate policy');validatePolicy(policy)
@@ -20,7 +22,7 @@ export function validateSigningReceipt(receipt, policy) {
   assert.match(signing.finalRun,/^[1-9][0-9]*$/)
   const runs=[signing.sourceRun,signing.inner.request.context.requestRun,signing.outer.request.context.requestRun,signing.finalRun]
   assert.equal(new Set(runs).size,4,'Signing phases must be separate runs')
-  const paths=[...ownedWindowsFiles,`${receipt.edition}-Setup.exe`]
+  const paths=[...innerTargets(receipt.version),`${receipt.edition}-Setup.exe`]
   assert.deepEqual(signing.files.map(x=>x.path).sort(),[...paths].sort())
   for(const file of signing.files){
     assert.equal(file.status,'Valid');assert.equal(file.thumbprint,policy.thumbprint);assert.equal(file.subject,policy.subject)
@@ -33,6 +35,10 @@ export function validateSigningReceipt(receipt, policy) {
   assert.match(signing.originalManifestSHA256,/^[a-f0-9]{64}$/)
   assert.equal(signing.preservedFiles,'passed');assert(Array.isArray(signing.thirdPartyPE))
   for(const file of signing.thirdPartyPE){assert(['Valid','NotSigned'].includes(file.status));assert(!ownedWindowsFiles.includes(file.path));assert.match(file.sha256,/^[a-f0-9]{64}$/)}
+  if (requiresCoverage(receipt.version)) {
+    checkInventory(signing.thirdPartyPE,'source',policy)
+    checkInventory(signing.finalNativePE,'delivered',policy,signing.files)
+  }
   return signing
 }
 

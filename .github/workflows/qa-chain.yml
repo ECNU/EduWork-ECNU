@@ -1,0 +1,63 @@
+name: Validate isolated Windows update chain
+on:
+  push:
+    branches: [qa/windows-chain-20261212]
+    paths: ['.github/workflows/qa-chain.yml', 'qa-rehearsal/**']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [migrated, sequential]
+    env:
+      SCENARIO: ${{ matrix.path }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ECNU/EduWork
+          ref: 25bdd36908a7662e47181f3a232ef8e25b46bfae
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+      - name: Locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix core/scripts/electron-builder
+      - uses: actions/download-artifact@v4
+        if: matrix.path == 'migrated'
+        with:
+          name: qa-bridge
+          run-id: 48488629043
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/transition-qa/bridge
+      - uses: actions/download-artifact@v4
+        with:
+          name: qa-installed-17
+          run-id: 48529769421
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/transition-qa/installer
+      - name: Upgrade from published portable and import into installed desktop
+        if: matrix.path == 'migrated'
+        shell: pwsh
+        run: |
+          $qa = Join-Path $env:RUNNER_TEMP 'transition-qa'
+          $zip = Join-Path $qa 'bridge/EduWork-ECNU-0.4.16-dev.20261210.1-windows-x64-electron.zip'
+          if ((Get-FileHash $zip).Hash -ne '610bb59b720970356e0d30f9480a5c34ca45ca1abca68be44321c21bdad603a8') { throw 'Unexpected bridge' }
+          ./qa-rehearsal/portable.ps1
+      - name: Verify new data and upgrade through the installed application
+        shell: pwsh
+        run: ./qa-rehearsal/chain.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: update-results-${{ matrix.path }}
+          path: ${{ runner.temp }}/transition-qa/evidence/*.json
+          retention-days: 5
+          if-no-files-found: warn

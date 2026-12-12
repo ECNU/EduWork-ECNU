@@ -6,7 +6,7 @@ on:
         description: 'Generate inner request, ingest inner signatures / generate Setup request, or finalize'
         required: true
         type: choice
-        options: [inner-request, outer-request, finalize]
+        options: [inner-request, response-part, outer-request, finalize]
       source_run_id:
         description: 'Successful ECNU original candidate run at this exact commit'
         required: true
@@ -24,8 +24,51 @@ concurrency:
   group: windows-signing-${{ github.repository }}-${{ inputs.source_run_id }}-${{ inputs.stage }}-${{ inputs.parent_run_id }}
   cancel-in-progress: false
 jobs:
+  # Separate uploads keep each dispatch below both the Actions input limit
+  # and the Windows per-variable limit. Only verified RSA signatures are used.
+  response-part:
+    if: github.repository == 'ECNU/EduWork-ECNU' && inputs.stage == 'response-part'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+      - name: Store public detached signatures
+        env:
+          PART: ${{ inputs.response_json }}
+          SOURCE: ${{ inputs.source_run_id }}
+          PARENT: ${{ inputs.parent_run_id }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { writeFileSync } from 'node:fs'
+          const part = JSON.parse(process.env.PART)
+          assert.equal(part.kind,'eduwork-windows-signing-response')
+          assert.equal(part.stage,'inner')
+          assert.equal(part.sourceRun,process.env.SOURCE)
+          assert.equal(part.requestRun,process.env.PARENT)
+          assert.deepEqual(Object.keys(part).sort(),['entries','kind','requestRun','requestSHA256','schemaVersion','sourceRun','stage','start'])
+          assert.match(part.requestSHA256,/^[a-f0-9]{64}$/)
+          assert(Number.isSafeInteger(part.start) && part.start >= 0 && part.start % 32 === 0)
+          assert(Array.isArray(part.entries) && part.entries.length > 0 && part.entries.length <= 32)
+          for(const entry of part.entries){
+            assert.deepEqual(Object.keys(entry).sort(),['id','signature'])
+            assert.match(entry.id,/^[a-f0-9]{32}$/)
+            assert.match(entry.signature,/^[A-Za-z0-9+/]{683}=$/)
+          }
+          const bytes=JSON.stringify(part)
+          assert(Buffer.byteLength(bytes)<28000)
+          writeFileSync('part.json', bytes, {flag:'wx'})
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-signature-part
+          path: part.json
+          if-no-files-found: error
+          retention-days: 14
   signing:
-    if: github.repository == 'ECNU/EduWork-ECNU'
+    if: github.repository == 'ECNU/EduWork-ECNU' && inputs.stage != 'response-part'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

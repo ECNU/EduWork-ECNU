@@ -4,9 +4,10 @@ import { join } from 'node:path'
 import { coreModule, toolsLock } from './core.mjs'
 import { fileIdentity } from './operations.mjs'
 import { validateSigningReceipt } from './receipt.mjs'
-import { ownedWindowsFiles } from './protocol.mjs'
+import { innerTargets } from './protocol.mjs'
 
 export function compareManifests(original,delivered) {
+  const targets=new Set(innerTargets(original.version ?? '0.0.0'))
   const baseline=new Map(original.files.map(f=>[f.path,f]))
   assert.equal(baseline.size,original.files.length)
   assert.equal(delivered.files.length,baseline.size,'Extra or missing delivered files')
@@ -14,9 +15,9 @@ export function compareManifests(original,delivered) {
   for(const file of delivered.files) {
     assert(!seen.has(file.path));seen.add(file.path)
     const before=baseline.get(file.path);assert(before,'Unexpected delivered file')
-    if(!ownedWindowsFiles.includes(file.path)) assert.deepEqual(file,before,`Unsigned file changed: ${file.path}`)
+    if(!targets.has(file.path)) assert.deepEqual(file,before,`Unsigned file changed: ${file.path}`)
   }
-  for(const name of ownedWindowsFiles) assert(seen.has(name),'Missing signed file')
+  for(const name of targets) assert(seen.has(name),'Missing signed file')
 }
 export async function validateOriginalReceipt(receipt,context) {
   const {validateReceipt}=await coreModule('scripts/publish-windows-release.mjs')

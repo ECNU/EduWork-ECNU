@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash, X509Certificate, verify, constants } from 'node:crypto'
 
+import { nativeInputs, requiresCoverage, supplement } from './native-inputs.mjs'
+
+export function innerTargets(version) {
+  return requiresCoverage(version) ? [...ownedWindowsFiles,...supplement] : ownedWindowsFiles
+}
 export const signingWorkflow = '.github/workflows/windows-signing.yml'
 export const ownedWindowsFiles = Object.freeze(['ChatECNU-Work.exe', 'EduWork.exe', 'EduWork-Electron.exe', 'resources/update/EduWork-Updater.exe'])
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -56,12 +61,17 @@ export function validateRequest(request, expected = {}) {
     else if(key === 'stage') assert.equal(request.stage,value)
     else assert.deepEqual(request.context[key],value,`Unapproved ${key}`)
   }
-  const paths=request.stage === 'inner' ? ownedWindowsFiles : [`${request.context.product}-Setup.exe`]
+  const paths=request.stage === 'inner' ? innerTargets(request.context.version) : [`${request.context.product}-Setup.exe`]
   assert(Array.isArray(request.entries)); assert.equal(request.entries.length,paths.length)
   const seen=new Set()
   for(const entry of request.entries) {
     keys(entry,['id','path','inputBytes','inputSHA256','bytes','sha256','digest','pkcs7','pkcs7SHA256'])
     safePath(entry.path); assert(paths.includes(entry.path)); assert(!seen.has(entry.path),'Duplicate signing target');seen.add(entry.path)
+    if (request.stage === 'inner' && !ownedWindowsFiles.includes(entry.path)) {
+      const locked = nativeInputs.get(entry.path)
+      assert.equal(locked?.status, 'NotSigned')
+      assert.equal(entry.inputSHA256, locked.sha256, 'Unreviewed native binary')
+    }
     assert.equal(entry.id,sha256(entry.path).slice(0,32)); assert.match(entry.sha256,hash)
     assert.match(entry.inputSHA256,hash);assert(Number.isSafeInteger(entry.inputBytes)&&entry.inputBytes>0)
     assert(Number.isSafeInteger(entry.bytes) && entry.bytes>0)
@@ -120,7 +130,7 @@ export function validateResponse(response, request) {
     const {attributes}=validateDigestBinding(entry,request.policy)
     assert(verify('sha256',attributes,{key:cert.publicKey,padding:constants.RSA_PKCS1_PADDING},base64(item.signature,2048)),'Invalid RSA digest signature')
   }
-  assert(Buffer.byteLength(JSON.stringify(response),'utf8')<=60000,'Response exceeds dispatch budget')
+  assert(Buffer.byteLength(JSON.stringify(response),'utf8')<=160000,'Response exceeds reassembly budget')
   return response
 }
 export function validateSigningRun(runObject, expected) {

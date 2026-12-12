@@ -80,7 +80,8 @@ test('development metadata and block map describe only the final executable byte
 test('NSIS keeps the reviewed uninstaller separate from the portable release',async t=>{
   const { default: sign } = await import('../release/windows-signing/nsis-uninstaller.cjs')
   const dir=await fixture(t)
-  const installer=join(dir,setupFile(version))
+  const installer=join(dir,'artifacts',setupFile(version))
+  await mkdir(join(dir,'artifacts'))
   const generated=installer.slice(0,-3)+'__uninstaller.exe'
   const file=join(dir,'Uninstall EduWork-Electron.exe')
   const before={...process.env}
@@ -89,6 +90,12 @@ test('NSIS keeps the reviewed uninstaller separate from the portable release',as
     else process.env[key]=before[key]
   }})
   Object.assign(process.env,{EW_NSIS_EXE:installer,EW_NSIS_UNINSTALLER:file,EW_NSIS_STAGE:'capture'})
+  const staging=join(dir,'installer-project','.nsis-directory-installer')
+  await mkdir(staging,{recursive:true})
+  const tool=join(staging,'7za.exe')
+  await writeFile(tool,'wrong tool')
+  await assert.rejects(sign({path:tool,hash:'sha256'}),/Unexpected 7za input/)
+  await assert.rejects(sign({path:join(dir,'artifacts','7za.exe'),hash:'sha256'}))
   await writeFile(generated,'uninstaller fixture')
   await sign({path:generated,hash:'sha256'})
   assert.equal(await readFile(file,'utf8'),'uninstaller fixture')

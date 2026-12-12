@@ -1,11 +1,13 @@
-import { outerTargets, hasDevInstaller, uninstaller } from './installed-id.mjs'
+import { outerTargets, hasDevInstaller, nsisInputs, installerTool } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { createHash, X509Certificate, verify, constants } from 'node:crypto'
 
 import { nativeInputs, requiresCoverage, supplement } from './native-inputs.mjs'
 
+import nsisSign from './nsis-uninstaller.cjs'
+
 export function signingTargets(version) {
-  return hasDevInstaller(version) ? [...innerTargets(version),uninstaller] : innerTargets(version)
+  return hasDevInstaller(version) ? [...innerTargets(version),...nsisInputs] : innerTargets(version)
 }
 export function innerTargets(version) {
   return requiresCoverage(version) ? [...ownedWindowsFiles,...supplement] : ownedWindowsFiles
@@ -71,7 +73,8 @@ export function validateRequest(request, expected = {}) {
   for(const entry of request.entries) {
     keys(entry,['id','path','inputBytes','inputSHA256','bytes','sha256','digest','pkcs7','pkcs7SHA256'])
     safePath(entry.path); assert(paths.includes(entry.path)); assert(!seen.has(entry.path),'Duplicate signing target');seen.add(entry.path)
-    if (request.stage === 'inner' && !ownedWindowsFiles.includes(entry.path) && entry.path!==uninstaller) {
+    if (entry.path===installerTool) assert.equal(entry.inputSHA256,nsisSign.toolSHA256,'Unexpected 7za input')
+    if (request.stage === 'inner' && !ownedWindowsFiles.includes(entry.path) && !nsisInputs.includes(entry.path)) {
       const locked = nativeInputs.get(entry.path)
       assert.equal(locked?.status, 'NotSigned')
       assert.equal(entry.inputSHA256, locked.sha256, 'Unreviewed native binary')

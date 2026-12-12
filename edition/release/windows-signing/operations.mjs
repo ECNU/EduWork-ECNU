@@ -1,4 +1,4 @@
-import { outerTargets, uninstaller } from './installed-id.mjs'
+import { outerTargets, nsisInputs } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile, lstat, copyFile } from 'node:fs/promises'
 import { join, basename, dirname } from 'node:path'
@@ -78,7 +78,7 @@ export async function verifyOwnedFiles(root,request,work,uninstallerRoot){
   const files=[]
   for(const entry of request.entries){
     const output=join(work,entry.id,'verification.json')
-    await signingTool('verify',{file:join(entry.path===uninstaller?uninstallerRoot:root,entry.path),policy:request.policy,output},dirname(output))
+    await signingTool('verify',{file:join(nsisInputs.includes(entry.path)?uninstallerRoot:root,entry.path),policy:request.policy,output},dirname(output))
     files.push({path:entry.path,originalSHA256:entry.inputSHA256,beforeSHA256:entry.sha256,...JSON.parse(await readFile(output,'utf8'))})
   }
   return files

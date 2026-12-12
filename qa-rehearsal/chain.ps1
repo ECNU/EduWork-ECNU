@@ -59,6 +59,13 @@ try {
     $start=Wait-ReadyDesktop $v17
     $report.firstLaunch=$start.Id
     Close-TestDesktop $start
+    if ($env:SINGLE_RANGES -eq 'yes') {
+      $y=Join-Path $root 'resources/app-update.yml'
+      $feed=Get-Content -LiteralPath $y -Raw
+      if ($feed -notmatch 'provider: generic' -or $feed -match 'useMultipleRangeRequest') {throw 'Unexpected source config'}
+      Add-Content -LiteralPath $y -Value "`nuseMultipleRangeRequest: false`n"
+      $report.rangeSetting='single on installed 17, QA only'
+    }
   } elseif($env:SCENARIO -eq 'sequential') {
     $p=Start-Process $setup[0].FullName -ArgumentList @('/S','/currentuser') -WindowStyle Hidden -PassThru
     if (!$p.WaitForExit(360000) -or $p.ExitCode -ne 0) {throw "Setup failure $($p.ExitCode)"}
@@ -84,10 +91,14 @@ try {
   Save-Report
   Invoke-TestNode qa-rehearsal/next.mjs update
   $report.stage='waiting for native relaunch'
-  $since=Get-Date
+  $json=Get-Content "$evidence/update.json" -Raw
+  $since=[datetimeoffset]::Parse([regex]::Match($json,'"installAt"\s*:\s*"([^"]+)"').Groups[1].Value).LocalDateTime
   if (!$old.WaitForExit(90000)){throw 'Updater did not exit original program'}
+  $report.exitSeconds=($old.ExitTime-$since).TotalSeconds
   $new=Wait-ReadyDesktop $v18 $old.Id
+  $report.untilNewProcessSeconds=($new.StartTime-$since).TotalSeconds
   $report.restartToObservedSeconds=((Get-Date)-$since).TotalSeconds
+  $report.nextBuildSingleRanges=(Get-Content -Raw "$root/resources/app-update.yml") -match 'useMultipleRangeRequest: false'
   $report.automaticPID=$new.Id
   $report.stage='verify before closing auto-launched process'
   Invoke-TestNode qa-rehearsal/next.mjs verify
@@ -100,6 +111,30 @@ try {
   Invoke-TestNode qa-rehearsal/next.mjs cold
   $report.coldPID=$cold.Id
   Close-TestDesktop $cold
+  $report.stage='check Start menu'
+  Save-Report
+  $links=@(Get-ChildItem -LiteralPath ([Environment]::GetFolderPath('Programs')) -Recurse -File -Filter '*EduWork*.lnk' | Where-Object {$_.Name -notmatch 'Uninstall|卸载'})
+  $report.menuCount=$links.Count
+  if ($links.Count -ne 1) { throw "Start menu entries: $($links.Count)" }
+  $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut($links[0].FullName)
+  $report.menuTarget=[IO.Path]::GetFileName($shortcut.TargetPath)
+  if($shortcut.TargetPath -ne $exe){ throw 'Wrong shortcut target' }
+  Start-Process -FilePath $links[0].FullName -WindowStyle Normal
+  $menu=Wait-ReadyDesktop $v18 $cold.Id
+  $report.menuPID=$menu.Id
+  Invoke-TestNode qa-rehearsal/next.mjs verify
+  Close-TestDesktop $menu
+  if ($env:SCENARIO -eq 'migrated'){
+    $report.stage='old portable shortcut'
+    Save-Report
+    $previous=Join-Path $qa 'windows-upgrade-full/EduWork-ECNU/EduWork-Electron.exe'
+    $stub=Start-Process -FilePath $previous -WindowStyle Normal -PassThru
+    if (!$stub.WaitForExit(60000)) {throw 'Old portable did not exit after handoff'}
+    $redirect=Wait-ReadyDesktop $v18 $menu.Id
+    $report.redirectPID=$redirect.Id
+    Invoke-TestNode qa-rehearsal/next.mjs verify
+    Close-TestDesktop $redirect
+  }
   $reg=@(Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object {$_.DisplayName -eq 'EduWork@ECNU'})
   $report.uninstallCount=$reg.Count
   $report.version=$reg[0].DisplayVersion
@@ -114,7 +149,7 @@ try {
   $report.startReceipt=Test-Path $launch
   $report.feedExists=Test-Path "$root/resources/app-update.yml"
   $report.hostStarted=Test-Path "$data/data/eduwork-chatecnu-electron/logs/desktop-host.log"
-  $report.logErrors=@([regex]::Matches($diag,'ERR_[A-Z_]+|E[A-Z]{3,}|HTTP [45]\d\d|[a-zA-Z]+Error:') | ForEach-Object { $_.Value } | Select-Object -Unique -Last 10)
+  $report.logErrors=@([regex]::Matches($diag,'ERR_[A-Z_]+|ECONNRESET|ECONNREFUSED|ETIMEDOUT|HTTP [45]\d\d|[a-zA-Z]+Error:') | ForEach-Object { $_.Value } | Select-Object -Unique -Last 10)
   $report.active=@(Get-Process -Name 'EduWork-Electron','EduWork@ECNU-Setup-*' -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,MainWindowTitle,Responding)
   Save-Report
   Get-Content "$evidence/chain.json"

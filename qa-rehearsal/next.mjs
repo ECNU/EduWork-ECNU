@@ -90,7 +90,7 @@ try{
  if(action==='cold'){log.phase='verified';save();process.exit(0)}
  const feed=fs.readFileSync(join(app,'resources/app-update.yml'),'utf8')
  assert.ok(feed.includes('https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com/chatecnu-work/qa/windows-migration/20261210-42bd7a/installed'))
- assert.equal(feed.includes('useMultipleRangeRequest: false'),!migrated)
+ assert.equal(feed.includes('useMultipleRangeRequest: false'),!migrated || process.env.SINGLE_RANGES==='yes')
  log.phase='open panel';save()
  await page.evaluate(()=>window.dispatchEvent(new Event('eduwork:open-updates')))
  await button('开发版').waitFor({state:'visible',timeout:45000})

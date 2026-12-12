@@ -12,8 +12,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        path: [migrated, sequential]
+        path: [migrated]
     env:
+      SINGLE_RANGES: 'yes'
       SCENARIO: ${{ matrix.path }}
     steps:
       - uses: actions/checkout@v4

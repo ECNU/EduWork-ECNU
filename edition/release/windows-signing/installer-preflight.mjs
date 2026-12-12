@@ -1,7 +1,7 @@
 import { uninstaller } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { readFile, cp } from 'node:fs/promises'
 import { buildInstalled, exerciseInstaller } from './installed-candidate.mjs'
 import { coreModule, coreRoot } from './core.mjs'
 import { writeJSON } from './util.mjs'
@@ -17,7 +17,13 @@ await verifyElectronBuilderLock(join(workspace,'upstream'),join(coreRoot(),'scri
 const uninstallerFile=join(workspace,uninstaller)
 const {path,candidate}=await buildInstalled({uninstallerFile,portable:join(workspace,'desktop/electron-candidate'),
   receipt,work:join(workspace,'nsis-preview')})
-const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidate,work:join(workspace,'nsis-acceptance')})
+const work=join(workspace,'nsis-acceptance')
+const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidate,work}).catch(async error=>{
+  // Only the fixed, redacted diagnostics from accept-browser-desktop.
+  await cp(join(work,'evidence-public/browser-desktop'),join(workspace,'evidence-public/installed-browser'),
+    {recursive:true,errorOnExist:true,force:false}).catch(()=>console.warn('No installed browser diagnostics available'))
+  throw error
+})
 await writeJSON(join(workspace,'evidence-public/nsis-preview.json'),{
   version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,
   signed:false,installation:accepted,

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-12T18:28:18.963Z",
-  "fileSetSHA256": "59b7363086b5ac1275954e14e3ad3e514d1c4ee89a51c89b004a9f9aee22a572",
+  "createdAt": "2026-12-12T19:13:54.175Z",
+  "fileSetSHA256": "7092735c60d0a81e7ae49df2ae6cc194a383be4a61b6b0a7877bcd88448292ef",
   "files": [
     {
       "path": ".gitattributes",
@@ -1873,7 +1873,7 @@
     },
     {
       "path": "edition/release/windows-signing/installer-preflight.mjs",
-      "sha256": "26a70b6b657b3af63b62541abe6f68b4b80ad9e6a10adfedd5d79f07716cc23b"
+      "sha256": "87518c12c255fd2704e86289c769b14412e6d2294ce4cd6e44e636d77d181f92"
     },
     {
       "path": "edition/release/windows-signing/io.mjs",
@@ -1997,7 +1997,7 @@
     },
     {
       "path": "edition/test/accept-browser-desktop.mjs",
-      "sha256": "3e999395c5af4d97b1355286fbd84a32356217bab1560e4035d67e7d4e1ccae5"
+      "sha256": "eda423789148d1b9700c26dd8f7a64d0ac9569bad62b045d0cfeeb6cc1a0277a"
     },
     {
       "path": "edition/test/browser-composition.test.mjs",
@@ -2038,6 +2038,10 @@
     {
       "path": "edition/test/enterprise-config.test.mjs",
       "sha256": "3350f6d21db82aa345433d2d3f41b743936eb366ca4d0242ec3264fadf9f6e02"
+    },
+    {
+      "path": "edition/test/installed-browser-profile.mjs",
+      "sha256": "7d2749b6e50fbde53b4853c903ea59cefb3580d115526d8a7eccf4642c01c92f"
     },
     {
       "path": "edition/test/interaction-assembly.test.mjs",
@@ -2097,7 +2101,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "9642d713004c9eb7b767fbbce2c86105283133223d4821f3549fe459c2cc095f"
+      "sha256": "bd795f844acb4296ed37499d6434caa59adb1ca53b49f740d6654ed60e27b37b"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",

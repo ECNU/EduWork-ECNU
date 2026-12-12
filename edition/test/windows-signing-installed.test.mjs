@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { hasDevInstaller, outerTargets, setupFile, feedURL } from '../release/windows-signing/installed-id.mjs'
+import { prepareInstalledProfile } from './installed-browser-profile.mjs'
 import { projectLayout, signedFeed } from '../release/windows-signing/installed-candidate.mjs'
 import { validateInstalledFeed } from '../release/windows-signing/installed-validation.mjs'
 import { fileIdentity } from '../release/windows-signing/operations.mjs'
@@ -26,6 +27,21 @@ test('only the dual preview requests two outer signatures, never a stable or pre
     assert.deepEqual(await validateInstalledFeed(null,{version:v}),[])
     await assert.rejects(validateInstalledFeed(null,{version:v,signedInstaller:{}}))
   }
+})
+
+test('a fresh installed browser smoke completes both first-run gates before launch',
+  {skip:!process.env.EDUWORK_CORE_ROOT},async t=>{
+  const output=await fixture(t),app=join(output,'app')
+  const params={output,app,core:process.env.EDUWORK_CORE_ROOT}
+  const file=join(app,'resources/app/eduwork.desktop.json')
+  await writeJSON(file,{product:'../product',node:'../runtime/node.exe',distribution,dataLayout:'installed',configurationOwnership:'publisher'})
+  const root=await prepareInstalledProfile(params)
+  assert.equal(root,join(output,'data/data/eduwork-chatecnu-electron'))
+  await writeFile(join(root,'browser/fixture'),'isolated',{flag:'wx'})
+  await assert.rejects(prepareInstalledProfile(params),{code:'EEXIST'})
+  assert.equal(await readFile(join(root,'browser/fixture'),'utf8'),'isolated')
+  await writeFile(file,JSON.stringify({distribution,dataLayout:'portable'}))
+  await assert.rejects(prepareInstalledProfile(params),/installed/)
 })
 
 test('installed projection preserves native and bootstrap files without portability flags or transition launchers',

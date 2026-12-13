@@ -19,9 +19,11 @@ const fixture=async t=>{
   return dir
 }
 
-test('only the dual preview requests two outer signatures, never a stable or previous release',async()=>{
+test('only the two dual previews request two outer signatures, never a stable or previous release',async()=>{
   assert.deepEqual(outerTargets(product,version),['EduWork-ECNU-Setup.exe','EduWork@ECNU-Setup-0.4.16-dev.20261213.1-x64.exe'])
-  for (const v of ['0.4.15-dev.20261202.1','0.4.15','0.4.16','0.4.17',undefined]) {
+  const next = '0.4.16-dev.20261213.2'
+  assert.deepEqual(outerTargets(product,next),['EduWork-ECNU-Setup.exe',setupFile(next)])
+  for (const v of ['0.4.16-dev.20261213.3','0.4.15-dev.20261202.1','0.4.15','0.4.16','0.4.17',undefined]) {
     assert(!hasDevInstaller(v))
     assert.deepEqual(outerTargets(product,v),['EduWork-ECNU-Setup.exe'])
     assert.deepEqual(await validateInstalledFeed(null,{version:v}),[])

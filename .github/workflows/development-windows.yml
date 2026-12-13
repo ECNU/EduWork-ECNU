@@ -42,6 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.validate.outputs.version }}
+      dual_windows: ${{ steps.validate.outputs.dual_windows }}
       targets: ${{ steps.validate.outputs.targets }}
       mac_targets: ${{ steps.validate.outputs.mac_targets }}
       core_commit: ${{ steps.core.outputs.commit }}
@@ -101,6 +102,10 @@ jobs:
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
           echo "mac_targets=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).filter(t => t.script === "macos")))' "$targets")" >> "$GITHUB_OUTPUT"
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
+          node --input-type=module - "$RELEASE_VERSION" >> "$GITHUB_OUTPUT" <<'NODE'
+          import { hasDevInstaller } from './institution/edition/release/windows-signing/installed-id.mjs'
+          console.log('dual_windows=' + hasDevInstaller(process.argv[2]))
+          NODE
   build:
     timeout-minutes: ${{ matrix.script == 'windows' && 60 || matrix.platform == 'macos-x64' && 130 || 75 }}
     name: Build (${{ matrix.platform }})
@@ -177,6 +182,7 @@ jobs:
         env:
           DEVELOPMENT_BUILD: ${{ inputs.development }}
           RELEASE_VERSION: ${{ needs.policy.outputs.version }}
+          DUAL_WINDOWS: ${{ needs.policy.outputs.dual_windows }}
           RELEASE_NOTES: ${{ inputs.release_notes }}
           RELEASE_NOTES_APPROVED: ${{ inputs.notes_approved }}
           PUBLISH_RELEASE: ${{ inputs.publish }}
@@ -198,12 +204,12 @@ jobs:
             args+=(--release-notes-file "$RELEASE_NOTES")
             if [[ "$RELEASE_NOTES_APPROVED" == true ]]; then args+=(--release-notes-approved); fi
           fi
-          if [[ "${{ matrix.script }}" == windows && "$DEVELOPMENT_BUILD" == false && "$RELEASE_VERSION" == "0.4.16-dev.20261213.1" ]]; then
+          if [[ "${{ matrix.script }}" == windows && "$DEVELOPMENT_BUILD" == false && "$DUAL_WINDOWS" == true ]]; then
             args+=(--portable-migration)
           fi
           node core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
       - name: Qualify the per-user Windows installer before requesting signatures
-        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.version == '0.4.16-dev.20261213.1'
+        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.dual_windows == 'true'
         shell: bash
         env:
           EDUWORK_CORE_ROOT: ${{ github.workspace }}/core
@@ -211,7 +217,7 @@ jobs:
           npm ci --prefix core/scripts/electron-builder --ignore-scripts --no-audit --no-fund
           node institution/edition/release/windows-signing/installer-preflight.mjs "$RUNNER_TEMP/ew-candidate"
       - uses: actions/upload-artifact@v7
-        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.version == '0.4.16-dev.20261213.1'
+        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.dual_windows == 'true'
         with:
           name: windows-nsis-input
           path: |

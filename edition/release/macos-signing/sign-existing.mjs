@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { signingSession } from './session.mjs'
-import { inventory, signingOrder, entitlementsFor, validateContentPreserved, validateReleaseMetadata, identity, digest } from './files.mjs'
+import { inventory, signingOrder, entitlementsFor, verifyArchiveCopy, validateContentPreserved, validateReleaseMetadata, identity, digest } from './files.mjs'
 import { validateSignedDetails, validateNotaryResult } from './policy.mjs'
 import { copyReviewedCandidate, readReviewedRelease, releaseAPI, validateRelease } from './github.mjs'
 const exec=promisify(execFile),env=process.env
@@ -43,6 +43,9 @@ try {
   await exec('/usr/bin/ditto',['-x','-k',join(root,'original.zip'),join(root,'unpacked')])
   const app=join(root,'unpacked',appName)
   await exec('/usr/bin/codesign',['--verify','--deep','--strict',app])
+  // Earlier reviewed releases predate the public core's runtime policy.
+  const legacyRuntime = /^0\.4\.(?:13|14|15)(?:-|$)/.test(version)
+  const runtime = legacyRuntime ? null : await import(pathToFileURL(join(core,'scripts/lib/macos-runtime-entitlements.mjs')))
   const before=await inventory(app)
   assert(before.binaries.length>10,'Native inventory unexpectedly empty')
   const metadata=JSON.parse(await readFile(join(app,'Contents/Resources/release.json')))
@@ -57,7 +60,8 @@ try {
     const output=await command('Inspect '+(relative||appName),'/usr/bin/file',['-b',file])
     if(!bundle)assert(output.stdout.includes('Mach-O'),`Not a Mach-O object: ${relative}`)
     const executable=bundle?!relative.endsWith('.framework'):output.stdout.includes('executable')
-    const keys=entitlementsFor(relative,executable),args=['--force','--sign',session.identity,'--keychain',keychain,'--timestamp','--options','runtime']
+    const runtimePolicy = !bundle && executable ? runtime?.macosRuntimeEntitlements(relative, process.arch) : undefined
+    const keys=entitlementsFor(relative,executable,runtimePolicy),args=['--force','--sign',session.identity,'--keychain',keychain,'--timestamp','--options','runtime']
     if(keys.length) {
       const file=join(entitlements,String(keys.join('|').length)+'-'+keys.map(k=>k.split('.').at(-1)).join('-')+'.plist')
       await writeFile(file,`<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>${keys.map(key=>`<key>${key}</key><true/>`).join('')}</dict></plist>`)
@@ -71,6 +75,10 @@ try {
   await command('Verify complete signed application','/usr/bin/codesign',['--verify','--deep','--strict','--verbose=2',app])
   const details=await command('Inspect application identity','/usr/bin/codesign',['--display','--verbose=4',app]);validateSignedDetails(details.stdout+details.stderr,policy)
   for(const path of before.binaries)await command('Verify '+path,'/usr/bin/codesign',['--verify','--strict',join(app,path)])
+  if (runtime) {
+    const checked = await runtime.verifyMacosDesktopRuntimeEntitlements({app, arch:process.arch, requireHardenedRuntime:true})
+    await json(join(evidence,'runtime-entitlements.json'),checked)
+  }
   async function notarize(file,kind) {
     const submission=await command('Notarize '+kind,'/usr/bin/xcrun',['notarytool','submit',file,'--keychain-profile',profile,'--keychain',keychain,'--wait','--output-format','json'])
     const result=JSON.parse(submission.stdout);assert.match(result.id??'',/^[a-f0-9-]{36}$/i)
@@ -90,6 +98,9 @@ try {
   await writeFile(zip+'.sha256',`${await digest(zip)}  ${basename(zip)}\n`)
   await command('Extract final signed ZIP','/usr/bin/ditto',['-x','-k',zip,join(root,'final')])
   const finalApp=join(root,'final',appName)
+  const extracted = await inventory(finalApp)
+  verifyArchiveCopy(after, extracted)
+  await command('Verify extracted application','/usr/bin/codesign',['--verify','--deep','--strict','--verbose=4',finalApp])
   await command('Validate final ZIP ticket','/usr/bin/xcrun',['stapler','validate',finalApp])
   await command('Assess final application','/usr/sbin/spctl',['--assess','--type','execute','--verbose=2',finalApp])
   const {prepareMacosDmg}=await import(pathToFileURL(join(core,'scripts/prepare-macos-dmg.mjs')))

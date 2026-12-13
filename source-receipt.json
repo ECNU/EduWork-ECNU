@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-13T10:38:06.558Z",
-  "fileSetSHA256": "ffed3b6b02b87fddbe5eaa2a04320422f1dd05ada6020c375944fc6348bf2742",
+  "createdAt": "2026-12-13T13:03:02.072Z",
+  "fileSetSHA256": "83c476e06f87f28285291282e29bb0d872aaf13277ce59b32b2fe86a6e04c9cc",
   "files": [
     {
       "path": ".gitattributes",
@@ -1749,7 +1749,7 @@
     },
     {
       "path": "edition/release/macos-signing/files.mjs",
-      "sha256": "a42f5026762de42886279b21c672a1aaf5abb04102dab4350a525e05089d8e8f"
+      "sha256": "e846457eff7933f16c7f42801c7a0d431077840f8d44aa34878b72c27eb95da7"
     },
     {
       "path": "edition/release/macos-signing/formal-drafts.json",
@@ -1813,7 +1813,7 @@
     },
     {
       "path": "edition/release/macos-signing/sign-existing.mjs",
-      "sha256": "4da8c0f74936292e71e5d9483dc3ccb723f2d1ba28a524b0730f7068dd3a46bb"
+      "sha256": "d37b0ad2c356f89c1787ae3325c4b7a8be94d39d6c8040f8d7d04287d20f4d09"
     },
     {
       "path": "edition/release/oss-deltas.mjs",
@@ -2050,6 +2050,10 @@
     {
       "path": "edition/test/macos-signing-release.test.mjs",
       "sha256": "49ecfbd1f40a62bdc3877fb098561448a185b7fb7794815fd0559814c35b67f9"
+    },
+    {
+      "path": "edition/test/macos-signing-runtime.test.mjs",
+      "sha256": "f6e64dbc6c1ef3db3bd0025248ae02e70daf3a65266e8d6a0882f67b68298755"
     },
     {
       "path": "edition/test/macos-signing.test.mjs",

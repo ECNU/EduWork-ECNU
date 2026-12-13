@@ -16,10 +16,10 @@
 ## 操作顺序
 
 1. 合并审核过的源码、证书策略和已确认发布说明；运行 **Build ECNU desktop release candidates**，`platform=both`、`publish=false`。记录成功运行 ID 和精确提交。
-2. 在相同提交运行 **Sign ECNU Windows candidates**，`stage=inner-request`，填写原构建的 `source_run_id`。托管机从经 GitHub artifact SHA256 验证的原包生成 4 个自有 EXE 的 `/dg` 请求，不接触私钥。
+2. 在相同提交运行 **Sign ECNU Windows candidates**，`stage=inner-request`，填写原构建的 `source_run_id`。托管机从经 GitHub artifact SHA256 验证的原包生成 自有程序、核准的未签名原生依赖和本次适用的安装组件的 `/dg` 请求，不接触私钥。
 3. 下载 `windows-signing-request`，核对仓库、版本、提交、原构建、请求运行及请求 SHA256。维护者在接有 USB Key 的本机运行下面的脚本，重新校验实际 PE 内容与 CMS 摘要后执行 `/ds`。脚本默认只下载 `windows-signing-files` 中的签名目标，不下载整个程序目录。
-4. 同一提交运行 `stage=outer-request`，`source_run_id` 不变，`parent_run_id` 为内层请求运行，`response_json` 填本机输出的公开签名 JSON。托管机执行 `/di`、SHA-256 时间戳及完整验签，再重算 manifest/全量 ZIP，用独立锁定的工具构建 Setup 并生成第二轮请求。
-5. 本机按相同检查签署 Setup 请求；运行 `stage=finalize`，父运行改为第二轮请求。托管机回填并验签 Setup，实际解压、验证 4 个内部签名、逐文件比对未签名目标，重新首启并生成差分。最终 ZIP 直接来自该运行，不在本机重新装配。
+4. 同一提交运行 `stage=outer-request`，`source_run_id` 不变，`parent_run_id` 为内层请求运行，`response_json` 填本机输出的公开签名 JSON。超过 32 项时按编号依次运行 `response-part` 回传各分片，核对成功后提交 `{"kind":"eduwork-windows-signature-parts","runs":["第一组运行 ID","第二组运行 ID"]}`，按实际组数列全，运行 ID 使用字符串。托管机执行 `/di`、SHA-256 时间戳及完整验签，再重算 manifest/全量 ZIP，用独立锁定的工具构建 Setup 并生成第二轮请求。
+5. 本机按相同检查签署 Setup 请求；运行 `stage=finalize`，父运行改为第二轮请求。托管机回填并验签 Setup，实际解压、逐一复核内层签名、逐文件比对未签名目标，重新首启并生成差分。最终 ZIP 直接来自该运行，不在本机重新装配。
 6. 在 main 运行 **Publish ECNU desktop candidate**，同时提供原始 `source_run_id` 和最终 `windows_signing_run_id`，先令 `publish=false` 验证三平台及完整来源链。获得发布授权后在 main 以同一对 ID 设置 `publish=true`。发布器直接上传现有 CI 文件，不重建或从维护者电脑转传。
 
 本机命令（PowerShell，路径和运行 ID 替换为已核对值）：
@@ -38,7 +38,9 @@ node edition/release/windows-signing/sign-request.mjs `
 
 请求哈希为 `SHA256(JSON.stringify(request))`，策略哈希为 `SHA256(JSON.stringify(policy))`，不是带缩进 JSON 文件的原始字节哈希。请求生成运行的日志会打印请求哈希。所有字段必须与审核过的运行一致；不能只根据外来摘要调用 Key。可通过 `--payload-root` 复用已下载且逐项哈希一致的签名目标。
 
-PIN 由 SafeNet 提供程序处理，脚本不接受 PIN、PFX 密码或私钥。GitHub 只接收公开证书和公开签名值。SignTool 必须具有有效微软签名；签名目标严格限定四个学校自有 EXE 和 Setup，第三方文件不重签。
+PIN 由 SafeNet 提供程序处理，脚本不接受 PIN、PFX 密码或私钥。GitHub 只接收公开证书和公开签名值。SignTool 必须具有有效微软签名。保留第三方原厂有效签名，仅在核准的列表及输入哈希一致时补签未签名依赖。
+
+每轮请求由一次 SignTool 调用处理，是否要求 PIN 由硬件提供程序决定。内层签完并组装后才能签外层。取消后请保留旧输出目录，沿用同一份请求、审批参数和原件，指定新的空路径作为 `--output`，追加 `--resume-from <上次输出目录>`。程序会重新核对来源、全部待签文件及摘要，验证已有签名后只补签缺失项。不同请求或损坏的记录会被拒绝。
 
 ## 门禁与重试
 

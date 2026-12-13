@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, sign, X509Certificate, randomBytes } from 'node:crypto'
 import { mkdtemp, rm, readFile, mkdir, writeFile, realpath } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { signBatch } from '../release/windows-signing/local-batch.mjs'
+import { basename, join } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -118,6 +119,50 @@ function request(stage='inner'){
   return {schemaVersion:1,kind:'eduwork-windows-signing-request',stage,policy:structuredClone(policy),context:{repository:'ECNU/EduWork-ECNU',editionCommit:'a'.repeat(40),coreCommit:'a'.repeat(40),toolsCommit:toolsLock.commit,version:'0.4.11',product:'EduWork-ECNU',distribution:'eduwork-chatecnu',sourceRun:'1',requestRun:stage==='inner'?'2':'3',parentRun:stage==='inner'?null:'2',sourceArtifact:artifact('windows-unsigned'),policySHA256:sha256(JSON.stringify(policy))},entries:(stage==='inner'?ownedWindowsFiles:['EduWork-ECNU-Setup.exe']).map(p=>entry(p))}
 }
 function response(req){return {schemaVersion:1,kind:'eduwork-windows-signing-response',requestSHA256:requestHash(req),stage:req.stage,sourceRun:req.context.sourceRun,requestRun:req.context.requestRun,entries:req.entries.map(e=>({id:e.id,signature:sign('sha256',validateDigestBinding(e,policy).attributes,privateKey).toString('base64')}))}}
+test('one call per batch, fresh output on resume, verified signatures only', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'eduwork-batch-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const req = request(), signed = response(req)
+  async function prepare(name) {
+    const output = join(root, name)
+    for (const e of req.entries) {
+      const dir = join(output, 'regenerated', e.id)
+      await mkdir(dir, {recursive:true})
+      await writeFile(join(dir, basename(e.path) + '.dig'), e.digest)
+    }
+    return output
+  }
+  const calls = []
+  const invoke = async (mode, {ids, directory}, dir) => {
+    assert.equal(mode, 'sign')
+    assert.equal(directory, dir)
+    calls.push(ids)
+    for (const id of ids) {
+      const entry = req.entries.find(e => e.id === id)
+      assert.equal(await readFile(join(dir, id + '.dig'), 'utf8'), entry.digest)
+      await writeFile(join(dir, id + '.dig.signed'), signed.entries.find(e => e.id === id).signature, {flag:'wx'})
+      if (calls.length === 1) throw Error('user cancelled')
+    }
+  }
+  const a = await prepare('first')
+  await assert.rejects(signBatch(req, a, undefined, invoke), /user cancelled/)
+  assert.deepEqual(calls, [req.entries.map(e => e.id)])
+  const b = await prepare('second')
+  assert.deepEqual(await signBatch(req, b, a, invoke), signed)
+  assert.deepEqual(calls[1], req.entries.slice(1).map(e => e.id))
+  assert.deepEqual(await signBatch(req, await prepare('completed'), b, invoke), signed)
+  const wrong = structuredClone(req)
+  wrong.context.requestRun = '1001'
+  await assert.rejects(signBatch(wrong, await prepare('wrong'), a, invoke), /another request/)
+  await writeFile(join(a, 'batch', req.entries[0].id + '.dig.signed'), 'AAAA')
+  await assert.rejects(signBatch(req, await prepare('corrupt'), a, invoke), /Invalid RSA/)
+  const changed = await prepare('changed')
+  const last = req.entries.at(-1)
+  await writeFile(join(changed, 'regenerated', last.id, basename(last.path) + '.dig'), 'AAAA')
+  await assert.rejects(signBatch(req, changed, undefined, invoke), /digest changed/)
+  assert.equal(calls.length, 2)
+})
+
 function signedReceipt(){
   const inner=request(),outer=request('outer'),record=req=>({request:req,response:response(req),stateArtifact:artifact('windows-signing-state'),requestArtifact:artifact('windows-signing-request')})
   const files=[...inner.entries,...outer.entries].map(e=>({path:e.path,originalSHA256:e.inputSHA256,beforeSHA256:e.sha256,sha256:sha256('signed'+e.path),bytes:500,status:'Valid',thumbprint:policy.thumbprint,subject:policy.subject,timestampThumbprint:'F'.repeat(40)}))

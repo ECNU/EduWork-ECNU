@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-13T10:12:49.022Z",
-  "fileSetSHA256": "62e4957f28a24abfb4fa443ff1b1f1c59aa80b1de02b9119f21a4a04291a8909",
+  "createdAt": "2026-12-13T10:38:06.558Z",
+  "fileSetSHA256": "ffed3b6b02b87fddbe5eaa2a04320422f1dd05ada6020c375944fc6348bf2742",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "b90727477f81f3c1aaf3504e9a3fe1bde3a8d32b17a999e2182e9744f262f8a7"
+      "sha256": "6ee63d9fc3854d12ce8f527e6c02945d9247fc827953ccdf56c6d68656bfb7f8"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "81dfad71d1bd564ea358072d76e1709a01c4dbc7393b8ef7eb01f74f9377436d"
+      "sha256": "75fc0a200c2cd9d0fb098d5beaae11a951b5d7339c0def304e79e79ee6322b07"
     },
     {
       "path": "docs/BUILD.md",
@@ -228,6 +228,10 @@
       "sha256": "253bae399d87cdeee5ac3a3ebd02ca9807a76bf385db5d55e12fdd8e66ba2cb4"
     },
     {
+      "path": "docs/releases/0.4.16-dev.20261213.2.md",
+      "sha256": "910f7f0bd2080d7f75152068b427eebd700e289008e5955cdda5f22fe37a754a"
+    },
+    {
       "path": "docs/releases/0.4.2.md",
       "sha256": "acce4644954f121500052c9a531dcf26e8c34dc9bdcbbe1409df5aee4d8a5ec5"
     },
@@ -277,7 +281,7 @@
     },
     {
       "path": "docs/WINDOWS-SIGNING.md",
-      "sha256": "d35b1a49878ca364add4e647dbc0d09496fa67a3f6e10fc0c61aa44a38d67e2b"
+      "sha256": "2f1e53dd073b2c039fb93325347c049d7b75cc97e755ab7fee7cb520607b4ba0"
     },
     {
       "path": "edition/adapters/browser/build.mjs",
@@ -1849,7 +1853,7 @@
     },
     {
       "path": "edition/release/windows-signing/installed-id.mjs",
-      "sha256": "c5d88f3bb0f2dd73cc901e1fedcb561ab83e8fa8a885761552a63ce850b3bf33"
+      "sha256": "5c40c7707072d015f760f5775fa66233c7faae662440b9b76616cab4e2b46dcc"
     },
     {
       "path": "edition/release/windows-signing/installed-validation.mjs",
@@ -1862,6 +1866,10 @@
     {
       "path": "edition/release/windows-signing/io.mjs",
       "sha256": "1d72fbc419089d5e9be04ac5f24d43e3faa24f2263d52f372f85403664cf55db"
+    },
+    {
+      "path": "edition/release/windows-signing/local-batch.mjs",
+      "sha256": "930f3995fe961e1d4db74baa9d6390dfbc5aa03ad281e53123f5c2bed7eb5fd5"
     },
     {
       "path": "edition/release/windows-signing/native-inputs.json",
@@ -1897,7 +1905,7 @@
     },
     {
       "path": "edition/release/windows-signing/protocol.mjs",
-      "sha256": "56bc6fe8822ebab91800e335e76e2123ccaf092c3b45f02cec4b1bf6383f0320"
+      "sha256": "43c2a967e69bcb96e4ef9940a331aee8140757ec12c39e7df77447ba3ce89730"
     },
     {
       "path": "edition/release/windows-signing/publication-source.mjs",
@@ -1917,15 +1925,15 @@
     },
     {
       "path": "edition/release/windows-signing/sign-request.mjs",
-      "sha256": "5a47dcd6b7b8d6ae4ae64f59e7b5119a999ee51ad6a5c777d6c23497b3e4f76b"
+      "sha256": "6daa827cefb303e1e79c4cee74235ec671e671e986329a11c4b4d78d3f5ebcbc"
     },
     {
       "path": "edition/release/windows-signing/tool.ps1",
-      "sha256": "6028a4dd10f0aa2227621227e75cd9545623d0220c6c192282e7233b68d65bb8"
+      "sha256": "5130515df08d964207ca17bc781fd7cbd5825997f4f03fa76e3fc6a8c991e80c"
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "92f3e5b2d96e450fd15da27e12c4a77de5eea2e375e64683cfed8e41e642de7b"
+      "sha256": "dd5f283f0fd2d1d89ed9e39bda6334a71c35f2650495c0a90045309024e2efbb"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",
@@ -2089,7 +2097,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "e9f9c047b133e453ce7e5997db497cc181c5874802025b3bfbce1f673edc6ef6"
+      "sha256": "6a8a06adc5fd5bbcd6d82061d47f807231db032955687f7e22636df5be1d8f4b"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",
@@ -2097,7 +2105,7 @@
     },
     {
       "path": "edition/test/windows-signing.test.mjs",
-      "sha256": "46d70b1899b3d229680bdbb9bf4e9ac868da8282aa1c179a54cef96b101755f0"
+      "sha256": "deab72ffc21283295f3e8aa15f0e9452ff0618cb5079685150b91f8734ee67db"
     },
     {
       "path": "edition/windows-signing.json",

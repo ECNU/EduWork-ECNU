@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-12T20:47:21.670Z",
-  "fileSetSHA256": "9773226145917b3fd73d3c0cdb0a3f9a1f0041f0fc7a8792fe3d372723829c75",
+  "createdAt": "2026-12-13T10:12:49.022Z",
+  "fileSetSHA256": "62e4957f28a24abfb4fa443ff1b1f1c59aa80b1de02b9119f21a4a04291a8909",
   "files": [
     {
       "path": ".gitattributes",
@@ -21,7 +21,7 @@
     },
     {
       "path": ".github/workflows/macos-signing-release.yml",
-      "sha256": "b4f3b676a4458b2967e577b19766ef565717451183b9df09150f552872930e44"
+      "sha256": "010d2f57cfe018bb290df14320465dd4ef1bd2deebcfcc55d54c0ade13ade26c"
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
@@ -33,7 +33,7 @@
     },
     {
       "path": ".github/workflows/publish-macos-signing.yml",
-      "sha256": "73b4de0939e94f06913cc14ce3c7285776a894cf8bb3ecf5aa6ab26a91c7ef05"
+      "sha256": "01c1d7104c05d1bc76b239c7418f78ab997ad51cfc72ddb6ca88a8cc5200b39b"
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
@@ -518,26 +518,6 @@
     {
       "path": "edition/plugins/ecnu-account-resources/.gitignore",
       "sha256": "7f108c6e3d1069352d786352ba39bddaf630ee570dfbfb65bac1debc93d32b31"
-    },
-    {
-      "path": "edition/plugins/ecnu-account-resources/browser-evidence/quota-dark.png",
-      "sha256": "ad41f8f7926851e5ae2e3bcc381578ff3269112adf8f874808279d877cbdf591"
-    },
-    {
-      "path": "edition/plugins/ecnu-account-resources/browser-evidence/quota-footer-result.json",
-      "sha256": "fad547510604db4d8ecef731b379531cd657646f00d39bf175278757babc43d3"
-    },
-    {
-      "path": "edition/plugins/ecnu-account-resources/browser-evidence/quota-footer-tooltip.png",
-      "sha256": "cdd2c561e4efa41517913e82010cec6d6018787047befdc692039650906e19cd"
-    },
-    {
-      "path": "edition/plugins/ecnu-account-resources/browser-evidence/quota-narrow.png",
-      "sha256": "0165d5e094eff712f0877f3bbed3592e6579752e807a1dbc09f3881e8d4ef6a4"
-    },
-    {
-      "path": "edition/plugins/ecnu-account-resources/browser-evidence/quota-popover.png",
-      "sha256": "452958c1ba448f870a5c835bdd0cc2652b17063f392957a299fc548116acc2fa"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/build-client.ps1",
@@ -1802,6 +1782,10 @@
     {
       "path": "edition/release/macos-signing/inputs/0.4.15.json",
       "sha256": "14c75ea7bfa612fe0ed9b85bba61a59061ccddd294e422a69436943a9c6d2199"
+    },
+    {
+      "path": "edition/release/macos-signing/inputs/0.4.16-dev.20261213.1.json",
+      "sha256": "c3b34f337de4530166959a2542ed109e79914b499e3058b2370da5260f607ffc"
     },
     {
       "path": "edition/release/macos-signing/policy.mjs",

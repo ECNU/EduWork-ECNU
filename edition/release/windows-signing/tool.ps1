@@ -36,7 +36,28 @@ if ($Mode -eq 'digest') {
   $cert = Get-Item -LiteralPath ("Cert:\CurrentUser\My\" + $policy.thumbprint)
   if (!$cert.HasPrivateKey -or $cert.Subject -cne $policy.subject -or $cert.NotAfter -le (Get-Date) -or $cert.NotBefore -gt (Get-Date)) { throw 'Signing certificate does not match policy or is not current' }
   # The provider handles any PIN prompt. No PIN or password is an input here.
-  Invoke-SignTool @('sign','/ds','/fd','SHA256','/s','My','/sha1',$policy.thumbprint,$jobData.digest)
+  $ids = @($jobData.ids)
+  if (!$ids.Count -or $ids.Count -gt 256 -or @($ids | Sort-Object -Unique).Count -ne $ids.Count) { throw 'Invalid digest batch' }
+  $files = foreach ($id in $ids) {
+    if ($id -cnotmatch '\A[0-9a-f]{32}\z') { throw 'Invalid digest ID' }
+    $file = "$id.dig"
+    $path = Join-Path $jobData.directory $file
+    $item = Get-Item -LiteralPath $path -ErrorAction Stop
+    if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or (Test-Path -LiteralPath "$path.signed")) { throw 'Unexpected digest file' }
+    $file
+  }
+  # Keep the provider UI interactive. Do not start a new process per target or
+  # retry on cancellation. The provider alone controls PIN and session lifetime.
+  Push-Location -LiteralPath $jobData.directory
+  try {
+    & $signTool sign /ds /fd SHA256 /s My /sha1 $policy.thumbprint @files 2>&1 | ForEach-Object {
+      if ("$_" -match 'SignTool Error|0x800704c7') { throw "SignTool stopped: $_" }
+      Write-Output $_
+    }
+    if ($LASTEXITCODE -ne 0) { throw "SignTool failed ($LASTEXITCODE)" }
+  } finally {
+    Pop-Location
+  }
 } elseif ($Mode -eq 'ingest') {
   Invoke-SignTool @('sign','/di',$jobData.directory,$jobData.file)
   Invoke-SignTool @('timestamp','/tr',$policy.timestampURL,'/td','SHA256',$jobData.file)

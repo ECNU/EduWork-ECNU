@@ -123,6 +123,10 @@ export function validateDigestBinding(entry, policy) {
   assert(sid[1].value.equals(tbs[version].value) && sid[0].raw.equals(tbs[version+2].raw),'PKCS7 selects a different signer')
   return {attributes:attrs,authenticodeSHA256:children(children(indirect).at(-1))[1].value.toString('hex')}
 }
+export function validateEntrySignature(entry, signature, policy, cert = validatePolicy(policy)) {
+  const {attributes} = validateDigestBinding(entry, policy)
+  assert(verify('sha256', attributes, {key: cert.publicKey, padding: constants.RSA_PKCS1_PADDING}, base64(signature,2048)), 'Invalid RSA digest signature')
+}
 export function validateResponse(response, request) {
   validateRequest(request)
   keys(response,['schemaVersion','kind','requestSHA256','stage','sourceRun','requestRun','entries'])
@@ -134,8 +138,7 @@ export function validateResponse(response, request) {
   for(const item of response.entries){
     keys(item,['id','signature']);assert(!seen.has(item.id),'Duplicate signature');seen.add(item.id)
     const entry=request.entries.find(e=>e.id===item.id);assert(entry,'Unknown signature entry')
-    const {attributes}=validateDigestBinding(entry,request.policy)
-    assert(verify('sha256',attributes,{key:cert.publicKey,padding:constants.RSA_PKCS1_PADDING},base64(item.signature,2048)),'Invalid RSA digest signature')
+    validateEntrySignature(entry, item.signature, request.policy, cert)
   }
   assert(Buffer.byteLength(JSON.stringify(response),'utf8')<=160000,'Response exceeds reassembly budget')
   return response

@@ -4,14 +4,15 @@ import { verifyUninstallerSource } from './nsis-input.mjs'
 // never accepts a digest in isolation or reads a PIN from an input/environment.
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { join, resolve, basename } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { validateRequest, validateResponse, requestHash } from './protocol.mjs'
+import { validateRequest, requestHash } from './protocol.mjs'
 import { responseParts } from './response-parts.mjs'
-import { checkSigningPayload, signingTool } from './operations.mjs'
+import { signBatch } from './local-batch.mjs'
+import { checkSigningPayload } from './operations.mjs'
 import { signingGitHub, candidateWorkflow } from './io.mjs'
 
-const {values:v}=parseArgs({options:Object.fromEntries(['request','payload-root','output','repository','edition-commit','core-commit','source-run','request-run','request-sha256','policy-sha256','version'].map(name=>[name,{type:'string'}]))})
+const {values:v}=parseArgs({options:Object.fromEntries(['request','resume-from','payload-root','output','repository','edition-commit','core-commit','source-run','request-run','request-sha256','policy-sha256','version'].map(name=>[name,{type:'string'}]))})
 for(const name of ['request','output','repository','edition-commit','core-commit','source-run','request-run','request-sha256','policy-sha256','version']) assert(v[name],`Missing --${name}`)
 const sourceWorkflow=candidateWorkflow(v.repository)
 assert.equal(process.platform,'win32','Local signing requires Windows')
@@ -39,14 +40,7 @@ else {
 }
 if(request.stage==='inner' && hasDevInstaller(request.context.version)) await verifyUninstallerSource(github,request,output)
 await checkSigningPayload(request,payloadRoot,join(output,'regenerated'))
-const response={schemaVersion:1,kind:'eduwork-windows-signing-response',requestSHA256:requestHash(request),stage:request.stage,sourceRun:request.context.sourceRun,requestRun:request.context.requestRun,entries:[]}
-for(const entry of request.entries){
-  const directory=join(output,'regenerated',entry.id)
-  const digest=join(directory,`${basename(entry.path)}.dig`)
-  await signingTool('sign',{digest,policy:request.policy},directory)
-  response.entries.push({id:entry.id,signature:(await readFile(`${digest}.signed`,'utf8')).trim()})
-}
-validateResponse(response,request)
+const response=await signBatch(request,output,v['resume-from'] && resolve(v['resume-from']))
 await writeFile(join(output,'response.json'),JSON.stringify(response),{flag:'wx'})
 if (response.entries.length > 32) {
   for (const [index,part] of responseParts(response,request).entries()) {

@@ -28,10 +28,10 @@ const settle = () => new Promise(resolve => setImmediate(resolve))
 const flatten = node => !node || typeof node !== 'object' ? [] : [node, ...(node.children ?? []).flatMap(child => Array.isArray(child) ? child.flatMap(flatten) : flatten(child))]
 
 async function fixture(unbound = false) {
-  Object.assign(hooks, { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] })
   let workspaceID = 'workspace-a', failSend = true, sessionState = 'available', originFailure = false, duringCreate
   const created = [], sent = [], validation = [], methods = []
   const props = {
+    drafts: new Map(),
     preview: { lease: 'synthetic', summary: { projectID: 'project' }, importable: true }, project: { projectKey: 'notebook-1', title: 'Project' },
     api: async (_method, input) => {
       methods.push(_method)
@@ -46,9 +46,15 @@ async function fixture(unbound = false) {
   }
   let tree
   function render() { hooks.stateIndex = 0; hooks.refIndex = 0; tree = Continuation(props); hooks.first = false }
-  render(); for (const effect of hooks.effects) effect(); await settle(); render()
+  let cleanup = []
+  async function mount() {
+    for (const fn of cleanup) fn?.()
+    Object.assign(hooks, { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] })
+    render(); cleanup = hooks.effects.map(effect => effect()); await settle(); render()
+  }
+  await mount()
   flatten(tree).find(node => node.type === 'textarea').props.onChange({ target: { value: 'Continue project' } }); render()
-  return { created, sent, validation, methods,
+  return { created, sent, validation, methods, mount,
     originFailure: value => { originFailure = value },
     rebind: value => { workspaceID = value }, moveSession: () => { sessionState = 'missing_or_moved_session' },
     rebindDuringCreate: () => { duringCreate = () => { workspaceID = 'workspace-b' } },
@@ -97,4 +103,26 @@ test('origin storage failure prevents sending and retry registers the same new s
   f.originFailure(false); await f.submit(); await f.submit()
   assert.equal(f.created.length, 1); assert.equal(f.sent.length, 1)
   assert.ok(f.methods.includes('cloudRegisterProjectSession'))
+})
+
+test('a workspace changed after preview must not silently receive the first send', async () => {
+  const f = await fixture()
+  f.rebind('workspace-b')
+  await f.submit()
+  assert.equal(f.created.length, 0)
+  assert.equal(f.sent.length, 0)
+  assert.equal(f.draft(), 'Continue project')
+  assert.match(f.alerts(), /关联已变化/)
+})
+
+test('returning after a failed send reuses the original session and clears the draft after success', async () => {
+  const f = await fixture()
+  await f.submit()
+  await f.mount()
+  assert.equal(f.draft(), 'Continue project')
+  await f.submit()
+  assert.equal(f.created.length, 1)
+  assert.equal(f.sent.length, 1)
+  await f.mount()
+  assert.equal(f.draft(), '')
 })

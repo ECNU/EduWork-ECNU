@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T16:30:09.967Z",
-  "fileSetSHA256": "f93a7cc46308f1d6153a3944a153b4f5e9f620f9c7327b9e98bf75613a4e6ba3",
+  "createdAt": "2026-12-14T17:11:26.223Z",
+  "fileSetSHA256": "38711b22a593d8fdc314b94234c2778bce66a4ae421b82930d499f0489b68647",
   "files": [
     {
       "path": ".gitattributes",
@@ -417,7 +417,7 @@
     },
     {
       "path": "edition/desktop/configuration-options.json",
-      "sha256": "1b1f33e043857cdff771a7a3894c20d5ddbd861f95974e4d9145ee06057296e7"
+      "sha256": "2875163d392785108eea6c066ea2034687721349de674b7bf25fd795deb96d77"
     },
     {
       "path": "edition/desktop/configuration-policy.json",
@@ -449,7 +449,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "b88cec131dc20e75ed3c23a5a31e48c3a8487a1fff5496f559aed4ca8856e16c"
+      "sha256": "28aae5bddcb91ada0cb81abac8da1e4980063d3903da1fefb911009cf2b2a9f7"
     },
     {
       "path": "edition/macos-signing.json",
@@ -1037,11 +1037,11 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/README_EN.md",
-      "sha256": "dbf70f9d191098ce467716bcfa1222d56d519f5b5240eed6a1c3be190a97cdce"
+      "sha256": "69ab3923421f8c0df996b0712209134db8dc2874e95be2149a8bded9265d7f52"
     },
     {
       "path": "edition/plugins/ecnu-platform/README.md",
-      "sha256": "69957034f5e087bf36ca47000e30f3de5bc2b7c27540c48da9935d07ab15a8bd"
+      "sha256": "ad7929858eff5eceb2c160d53fd21af545de5c4d485447dad512c85e41dda71d"
     },
     {
       "path": "edition/plugins/ecnu-platform/src/client.tsx",
@@ -2045,7 +2045,7 @@
     },
     {
       "path": "edition/test/campus-assembly.test.mjs",
-      "sha256": "9ec60fdf9622f596ff7fa3e405fd1c2238918283f54bb4220b3a7e9687875319"
+      "sha256": "3f3a5387d0045f0118bdd7a037e5882ffc97aba3af310fa2903162fdebef5af3"
     },
     {
       "path": "edition/test/candidate-failure-evidence.test.mjs",

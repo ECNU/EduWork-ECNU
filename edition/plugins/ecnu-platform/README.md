@@ -8,7 +8,7 @@
 
 ## 向学校上报故障
 
-在支持此扩展的桌面版中，可在「关于」的「故障诊断」旁点击「上报学校」。填写问题并明确同意后，才生成上报摘要和提交问题单。关闭弹窗不会主动上报。「导出诊断」仍可独立使用。
+学校桌面版默认在「设置 → 关于 → 故障诊断」显示「上报学校」。填写问题、勾选同意并点击「确认上报」后，才生成诊断摘要并提交问题单。打开或取消弹窗不会上报。「导出诊断包」仍可独立使用。
 
 摘要从本机诊断包中筛选版本信息、运行状态、有限的错误码和 HTTP 状态等，不附原始日志、配置正文、对话或文档。请勿在问题描述中填写密码等敏感信息。提交后显示问题单号，附件仍需学校检查。
 
@@ -26,12 +26,12 @@
   "origin": "https://chat.example.edu",
   "announcements": true,
   "applications": true,
-  "diagnosticReports": false,
+  "diagnosticReports": true,
   "downloadOrigins": []
 }
 ```
 
-上报默认关闭。启用 `diagnosticReports` 前，需有支持扩展的「关于」页、桌面诊断导出、同源 HTTPS 服务以及已获 `diagnostics.read` 和 `diagnostics.write` 的学校登录。旧登录需重新授权。仅本机所有者可用，不提供 Agent 工具。
+学校版将 `diagnosticReports` 设为 `true`。设为 `false` 可隐藏入口，升级会保留该选择。此功能依赖「关于」页的扩展位置、桌面诊断导出和同源 HTTPS 服务。提交需要学校账号已获得 `diagnostics.read` 和 `diagnostics.write` 权限，缺少权限时需重新登录授权。仅限本机用户提交，不提供 Agent 工具。
 
 未配置 `origin` / `profileID` 时不连接服务。`applications: false` 可只启用公告。旧配置的空数组仍表示关闭工作台；旧非空数组仅视为开启，不再按其中的业务 ID 筛选。生产使用 HTTPS；本地测试 HTTP 必须显式设置 `allowInsecureDevelopment: true`。只有需要跨域下载时才配置确切的 HTTPS `downloadOrigins`。
 

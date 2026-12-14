@@ -8,7 +8,7 @@ Expired announcements disappear automatically. Dismissals are scoped to the acco
 
 ## Report a problem to the institution
 
-On supported desktops, select the report action next to diagnostics in About. A description and explicit consent are required before generating and submitting the summary. Opening or closing the dialog does not send a report. Local export remains available independently.
+The school desktop edition shows Report to school under Settings → About → Diagnostics by default. The app generates the summary and submits a report only after you enter a description, give consent and confirm. Opening or cancelling the dialog sends nothing. You can still export a diagnostic archive locally.
 
 The summary includes versions, operating states, selected error codes and HTTP status codes derived from the local diagnostic archive. It excludes original log lines, configuration contents, conversations and documents. Keep passwords and sensitive information out of the description. A report ID confirms submission. Attachment checks are separate.
 
@@ -18,7 +18,7 @@ Manual retries reuse the original description, attachment and idempotency key. A
 
 This is an optional institution component. It requires the OIDC Host-only `accountAuthorization` / `accountUserInfo` / `authorizedFetch` methods and desktop `desktopServices.embedded`. The announcement banner also needs the `main.top` layout slot. DSH 0.2.2-rc.3 does not ship that slot; local verification uses an explicit layout adapter, not a published SDK capability.
 
-Reporting is off by default. Before enabling `diagnosticReports`, provide the About extension point, native diagnostic export, same-origin HTTPS services, and a school sign-in with both `diagnostics.read` and `diagnostics.write`. Existing sign-ins require new consent. Only the local owner can submit. No agent tool is provided.
+The school edition sets `diagnosticReports` to `true`. Set it to `false` to hide the action. Upgrades preserve this choice. Reporting requires the About extension point, native diagnostic export and same-origin HTTPS services. A school sign-in must have both `diagnostics.read` and `diagnostics.write`. Sign in again to authorize missing permissions. Only the local owner can submit. No agent tool is provided.
 
 Use assembly ID `ecnu-platform` and package `@chatecnu-work/dsh-ecnu-platform`. Configure the organization and environment explicitly:
 
@@ -28,7 +28,7 @@ Use assembly ID `ecnu-platform` and package `@chatecnu-work/dsh-ecnu-platform`. 
   "origin": "https://chat.example.edu",
   "announcements": true,
   "applications": true,
-  "diagnosticReports": false,
+  "diagnosticReports": true,
   "downloadOrigins": []
 }
 ```

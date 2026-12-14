@@ -58,11 +58,11 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/npm-cache
-          key: ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_key }}
+          key: ecnu-web-${{ steps.cache-keys.outputs.npm_runtime_key }}-${{ steps.cache-keys.outputs.dsh_source_npm_key }}
           restore-keys: |
-            ${{ steps.cache-keys.outputs.dsh_npm_key }}
-            ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
-            ${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
+            ${{ steps.cache-keys.outputs.npm_runtime_key }}-${{ steps.cache-keys.outputs.dsh_source_npm_key }}
+            ecnu-web-${{ steps.cache-keys.outputs.npm_runtime_restore_key }}
+            ${{ steps.cache-keys.outputs.npm_runtime_restore_key }}
       - name: Verify source build and local profile coordination
         shell: pwsh
         run: |
@@ -105,7 +105,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/npm-cache
-          key: ecnu-web-${{ steps.cache-keys.outputs.dsh_npm_key }}
+          key: ecnu-web-${{ steps.cache-keys.outputs.npm_runtime_key }}-${{ steps.cache-keys.outputs.dsh_source_npm_key }}
       - name: Retain local Web validation evidence
         if: always()
         uses: actions/upload-artifact@v7

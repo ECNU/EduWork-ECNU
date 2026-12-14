@@ -9,8 +9,14 @@ export async function identity(path) {return {bytes:(await stat(path)).size,sha2
 export function machoMagic(bytes) { return bytes.length>=4&&['feedface','feedfacf','cefaedfe','cffaedfe','cafebabe','bebafeca','cafebabf','bfbafeca'].includes(bytes.subarray(0,4).toString('hex')) }
 export function isSignaturePath(path) { return path.split('/').includes('_CodeSignature')||path.split('/').at(-1)==='CodeResources' }
 export function signingOrder(paths) {return [...paths].sort((a,b)=>b.split('/').length-a.split('/').length||b.localeCompare(a))}
-export function entitlementsFor(path, executable) {
+export function entitlementsFor(path, executable, runtimePolicy) {
   if(!executable)return []
+  // The pinned desktop core owns the helper selection. Never grant other
+  // runtime exceptions to an office helper, even if its executable is renamed.
+  if (runtimePolicy?.role === 'libreoffice-kit-helper') {
+    assert.deepEqual(runtimePolicy.requiredKeys, ['com.apple.security.cs.allow-jit'])
+    return [...runtimePolicy.requiredKeys]
+  }
   if(path==='Contents/Resources/runtime/node')return ['com.apple.security.cs.allow-jit','com.apple.security.cs.allow-unsigned-executable-memory','com.apple.security.cs.disable-library-validation']
   if(/(?:^|\/)python(?:\d+(?:\.\d+)*)?$/.test(path))return ['com.apple.security.cs.disable-library-validation']
   if(path.includes('(Plugin)'))return ['com.apple.security.cs.allow-jit','com.apple.security.cs.allow-unsigned-executable-memory','com.apple.security.cs.disable-library-validation']
@@ -41,6 +47,17 @@ export async function inventory(app) {
   app=resolve(app);await walk(app)
   return {entries,binaries,bundles}
 }
+// After stapling there are no permitted changes, including Mach-O binaries,
+// signatures, the ticket and release metadata. Report the first affected path.
+export function verifyArchiveCopy(sealed, extracted) {
+  const paths = new Set([...Object.keys(sealed.entries), ...Object.keys(extracted.entries)])
+  for (const path of paths) {
+    assert(Object.hasOwn(sealed.entries, path), 'Added in signed ZIP: ' + path)
+    assert(Object.hasOwn(extracted.entries, path), 'Missing from signed ZIP: ' + path)
+    assert.deepEqual(extracted.entries[path], sealed.entries[path], 'Changed in signed ZIP: ' + path)
+  }
+}
+
 export function validateContentPreserved(before,after) {
   for(const path of new Set([...Object.keys(before.entries),...Object.keys(after.entries)])) {
     if(isSignaturePath(path)||path==='Contents/Resources/release.json')continue

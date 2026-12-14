@@ -244,6 +244,26 @@ test('Gateway rotation during asynchronous dispatch prevents sending with a repl
   assert.equal((await f.run()).state, 'not_connected')
   assert.deepEqual(sent, [])
 })
+test('credential rotation during the first check only rechecks status and never collects or submits', async t => {
+  for (const action of ['inspect', 'send']) {
+    for (const [current, state] of [[owner('a'), 'credential_changed'], [{ ...owner('a'), scopes: [] }, 'authorization_required'], [null, 'not_connected']]) {
+      const f = fixture(t)
+      if (action === 'send') await f.open()
+      let checks = 0
+      f.platform.accounts.accountAuthorization = async () => {
+        if (++checks === 1) {
+          f.service.invalidateActive()
+          return f.auth
+        }
+        return current
+      }
+      assert.deepEqual(await (action === 'inspect' ? f.open() : f.run()), { state })
+      assert.equal(checks, 2)
+      assert.equal(f.exports, 0)
+      assert.deepEqual(f.calls, [])
+    }
+  }
+})
 test('credential rotation on the same account aborts safely and keeps the draft without a login loop', async t => {
   const f = fixture(t)
   await f.open()

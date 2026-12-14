@@ -161,11 +161,13 @@ export class DiagnosticReports {
       return { state: report.attachments?.some(item => item.state === 'REJECTED') ? 'rejected'
         : report.state === 'CHECKING' ? 'checking' : 'submitted', reportID }
     } catch (error) {
-      if (generation.signal.reason === 'credential-change' && account) {
+      if (generation.signal.reason === 'credential-change') {
+        // The very first authorization read can itself trigger a refresh.
+        // Recheck identity for the status only. Never replay a user action.
         const current = await platform.account().catch(() => null)
-        if (current && current.scope === account.scope && platform.current(current)) {
+        if (current?.accountID && (!account || current.scope === account.scope) && platform.current(current)) {
           return { state: scopes.every(s => current.scopes?.includes(s)) ? 'credential_changed' : 'authorization_required',
-            ...(draft && this.drafts.get(account.scope) === draft && { pending: true }) }
+            ...(draft && this.drafts.get(current.scope) === draft && { pending: true }) }
         }
       }
       if (generation.signal.aborted || guard?.signal.aborted || account && !platform.current(account)) return { state: 'not_connected' }

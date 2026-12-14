@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T16:29:32.856Z",
-  "fileSetSHA256": "ec8a4693638953def577cbcdefe5ddd2f72cddc88de6f37d37c52edaf3a04751",
+  "createdAt": "2026-12-14T16:30:09.967Z",
+  "fileSetSHA256": "f93a7cc46308f1d6153a3944a153b4f5e9f620f9c7327b9e98bf75613a4e6ba3",
   "files": [
     {
       "path": ".gitattributes",
@@ -1005,7 +1005,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/diagnostics.js",
-      "sha256": "b14d6ab4fcb336ec5421628650c043ca437edeb5f283a3101088156101806ac4"
+      "sha256": "6f8b138693941ae0a8bc00dbda8422b6babac42fcc995b8e67be5e5c1883d168"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/index.js",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/test/diagnostics.test.mjs",
-      "sha256": "e38e7083199b1f683ae13ff6faf03a903ecd60e68d4e243cdec67ad48e16ee5f"
+      "sha256": "c41b74b7572c95152f278387f4dd384cce43c88d8aec73671b61a12cc708ee54"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/host.test.mjs",
@@ -2121,7 +2121,7 @@
     },
     {
       "path": "edition/test/typert-contract.test.mjs",
-      "sha256": "94dbe6830627dce39659943ac6ce96803faeb94e475411b39e5a9de1f4d88824"
+      "sha256": "ef22ed579da9214c7705a506aa58cd938aac41fca5e5de3e6646fe5c54f930f2"
     },
     {
       "path": "edition/test/ui-adapter.test.mjs",

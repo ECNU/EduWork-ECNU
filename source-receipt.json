@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T01:30:52.584Z",
-  "fileSetSHA256": "5c2f240219c9809cd6d237ff6816591ec0cf74beee99ba84c4d13be6e9c1ec09",
+  "createdAt": "2026-12-14T03:43:43.568Z",
+  "fileSetSHA256": "319e34897922f59bc7ab9c32c7a89dd27573ad5fddf6798f748eef8ac83f4926",
   "files": [
     {
       "path": ".gitattributes",
@@ -1800,6 +1800,10 @@
       "sha256": "1e5cae4b4991518da3dcc6089d50a4596be5eb9dc66a93f56069068d93531ecc"
     },
     {
+      "path": "edition/release/macos-signing/minimum-evidence.mjs",
+      "sha256": "461c5a7db2fc5cf0f1f3d0056cf8f658994cce399fbc02a0100102ca733c016d"
+    },
+    {
       "path": "edition/release/macos-signing/policy.mjs",
       "sha256": "5b17d31acaa8ad2d0cb67e8978ea948a7a861dcdaa17ea08ec22f6a2a097dc32"
     },
@@ -1813,7 +1817,7 @@
     },
     {
       "path": "edition/release/macos-signing/publish-existing.mjs",
-      "sha256": "3b788f520b9ea9fb40351fd1086cd714b119020d2628c0d1bc2f87534a39470a"
+      "sha256": "a006f12e214f6a18e68f5a9d9357e8a39ec18b4f252d5b0b2296a2003b2bdb7a"
     },
     {
       "path": "edition/release/macos-signing/session.mjs",
@@ -2061,7 +2065,7 @@
     },
     {
       "path": "edition/test/macos-signing-release.test.mjs",
-      "sha256": "88359d6fe412a352463f82b54f4672d93f7a0f0e16acac061bf96b80318e6048"
+      "sha256": "1468b512bc49d28b05da50ab38f6d42666c7750c16663494fc1b26e5f79f7688"
     },
     {
       "path": "edition/test/macos-signing-runtime.test.mjs",

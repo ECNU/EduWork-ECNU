@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
+import {readMinimumEvidence} from '../release/macos-signing/minimum-evidence.mjs'
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {entitlementsFor,signingOrder,machoMagic,validateContentPreserved} from '../release/macos-signing/files.mjs'
@@ -81,12 +82,16 @@ test('publication accepts only completed main signing workflow runs',()=>{
   validateSourceRun(sourceRun)
   for(const [key,value] of [['path','.github/workflows/other.yml'],['head_branch','feature'],['event','pull_request'],['conclusion','failure'],['status','in_progress']])assert.throws(()=>validateSourceRun({...sourceRun,[key]:value}))
 })
-test('qualification binds both runtime acceptance and Gatekeeper to the exact signed asset',()=>{
+function qualificationFixture(){
   const name='EduWork-ECNU-0.4.13-macos-arm64-electron.zip',old=plan.assets.find(a=>a.name===name)
   const asset={name,bytes:123,sha256:'f'.repeat(64)},installer={name:name.replace('.zip','.dmg'),bytes:456,sha256:'e'.repeat(64)}
   const receipt={edition:'EduWork-ECNU',version:plan.version,platform:'macos-arm64',editionCommit:plan.editionCommit,coreCommit:plan.coreCommit,passed:true,developerIDSigned:true,notarized:true,minimumSystemVersion:'15.0',applicationName:'EduWork-ECNU.app',asset,installer:{asset:installer},developerIDSigning:{...policy,runId:'123',signerCommit:sourceRun.head_sha,nonCodeContentPreserved:true,originalAsset:{bytes:old.size,sha256:old.digest.slice(7)},applicationNotarization:{status:'Accepted'},diskImageNotarization:{status:'Accepted'}},checks:Object.fromEntries(['desktopLaunch','nativeRuntimes','readOnlyApplication','developerIDSignature','appleNotarization','nonCodeContentPreserved'].map(k=>[k,'passed']))}
   const minimum={passed:true,arch:'arm64',asset,os:'15.7',coreCommit:plan.coreCommit,checks:{desktopLaunch:'passed',nativeRuntimes:'passed',readOnlyApplication:'passed'}}
   const signature={passed:true,arch:'arm64',asset,installer,runId:'123',signerCommit:sourceRun.head_sha,checks:Object.fromEntries(['developerIDSignature','applicationTicket','diskImageTicket','applicationGatekeeper','diskImageGatekeeper'].map(k=>[k,'passed']))}
+  return {receipt,minimum,signature}
+}
+test('qualification binds both runtime acceptance and Gatekeeper to the exact signed asset',()=>{
+  const {receipt,minimum,signature}=qualificationFixture()
   const validate=(r=receipt,m=minimum,s=signature)=>validateQualification(r,m,s,plan,policy,sourceRun,'arm64')
   validate()
   assert.throws(()=>validate({...receipt,notarized:false}))
@@ -165,4 +170,48 @@ test('only missing files may use the exact pinned private draft asset', async t 
   let tried=false
   await assert.rejects(stageDraftFile(plan,asset,source,join(dir,'bad'),()=>{tried=true}), /digest differs/)
   assert.equal(tried,false)
+})
+
+test('Mac publication permits only one fully qualified result after explicit failures for the identical ZIP', async t=>{
+  const {receipt,signature,minimum}=qualificationFixture()
+  const tmp=await mkdtemp(join(tmpdir(),'mac-qualification-'))
+  t.after(()=>rm(tmp,{recursive:true,force:true}))
+  const run={...sourceRun,run_attempt:3}
+  const candidate=(id,passed)=>({
+    row:{id,name:'signed-macos15-arm64',expired:false,workflow_run:{id:run.id,head_sha:run.head_sha},digest:'sha256:'+'a'.repeat(64),size_in_bytes:100,created_at:new Date(1000*id).toISOString()},
+    minimum:{...clone(minimum),passed},signature:passed?clone(signature):undefined
+  })
+  let counter=0
+  const check=(...items)=>readMinimumEvidence({receipt,plan,policy,arch:'arm64',run,folder:join(tmp,String(++counter)),github:{
+    request:async path=>{
+      assert.equal(path,'/actions/runs/123/artifacts?per_page=100')
+      return {total_count:items.length,artifacts:items.map(i=>i.row)}
+    },
+    download:async (artifact,zip,dir)=>{
+      const item=items.find(i=>String(i.row.id)===artifact.id)
+      assert.equal(artifact.sha256,item.row.digest.slice(7))
+      assert.equal(artifact.bytes,item.row.size_in_bytes)
+      await mkdir(dir)
+      await writeFile(join(dir,'macos15-result.json'),JSON.stringify(item.minimum))
+      if(item.signature)await writeFile(join(dir,'signature-result.json'),JSON.stringify(item.signature))
+    }
+  }})
+  const old=candidate(1,false), good=candidate(2,true)
+  assert.equal((await check(good)).artifact.id,'2')
+  for (const pair of [[old,good],[good,old]]) {
+    const result=await check(...pair)
+    assert.equal(result.artifact.id,'2')
+    assert.deepEqual(result.superseded.map(a=>a.id),['1'])
+  }
+  await assert.rejects(check())
+  await assert.rejects(check(old))
+  await assert.rejects(check(good,candidate(3,true)))
+  await assert.rejects(check(good,candidate(3,false)))
+  await assert.rejects(check({...old,signature},good))
+  await assert.rejects(check({...old,minimum:{...old.minimum,asset:{...old.minimum.asset,bytes:1}}},good))
+  await assert.rejects(check({...old,minimum:{...old.minimum,arch:'x64'}},good))
+  await assert.rejects(check({...old,minimum:{...old.minimum,passed:null}},good))
+  await assert.rejects(check({...old,row:{...old.row,workflow_run:{...old.row.workflow_run,id:999}}},good))
+  await assert.rejects(check({...good,signature:{...signature,checks:{...signature.checks,applicationGatekeeper:'failed'}}}))
+  await assert.rejects(check({...good,signature:undefined}))
 })

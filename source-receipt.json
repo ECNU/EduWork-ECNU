@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T13:43:44.790Z",
-  "fileSetSHA256": "1e7720a5512f0b2827611ee0f9f17777464cf8f0cf195bf539c178799b294038",
+  "createdAt": "2026-12-14T16:29:32.856Z",
+  "fileSetSHA256": "ec8a4693638953def577cbcdefe5ddd2f72cddc88de6f37d37c52edaf3a04751",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "6ee63d9fc3854d12ce8f527e6c02945d9247fc827953ccdf56c6d68656bfb7f8"
+      "sha256": "e6b1d27be3580f2038f0f0a7ee9614811e456d1a867f93accde4143420184634"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -37,7 +37,7 @@
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
-      "sha256": "074a7b368eeadd4a30d6c320fad9636339f93243a8663d73e29f661e1643a94f"
+      "sha256": "846e4dc5d8d3cbb0a8d38792d50bfce5b34ee8b2377b9aace14d7ad83ea00b93"
     },
     {
       "path": ".github/workflows/validate-macos-signing.yml",
@@ -65,7 +65,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "75fc0a200c2cd9d0fb098d5beaae11a951b5d7339c0def304e79e79ee6322b07"
+      "sha256": "94968b1d56096f4614e179a0224dcccba3b30a7ddcae4a6a5a3bce6138f6c6b5"
     },
     {
       "path": "docs/BUILD.md",
@@ -1961,7 +1961,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "dd5f283f0fd2d1d89ed9e39bda6334a71c35f2650495c0a90045309024e2efbb"
+      "sha256": "57400d01f2c94c8f0db85aeedcf515ac9cdc1c398bfd46d0efc8a5961eb0ec96"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",
@@ -2054,6 +2054,10 @@
     {
       "path": "edition/test/chat-model-catalog.test.mjs",
       "sha256": "53a04ee55b49b2e77ee629a8d544010bbc86493232724973ab5ee75cfaf063a7"
+    },
+    {
+      "path": "edition/test/core-cache-contract.test.mjs",
+      "sha256": "6e206806436d26cb47c8973c717908f73328f467dc758aa6e251eb6eaffb6815"
     },
     {
       "path": "edition/test/decision-config.test.mjs",

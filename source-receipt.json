@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T01:05:10.982Z",
-  "fileSetSHA256": "54abb621875497b4c1c6209f5c69a85b6bc48cb9aa4da7e2aee4af9818d155b5",
+  "createdAt": "2026-12-14T01:30:52.584Z",
+  "fileSetSHA256": "5c2f240219c9809cd6d237ff6816591ec0cf74beee99ba84c4d13be6e9c1ec09",
   "files": [
     {
       "path": ".gitattributes",
@@ -1748,6 +1748,10 @@
       "sha256": "80159b7488344594690daee7e430636dfda057e108bdf06b2ff405ccb18f19ac"
     },
     {
+      "path": "edition/release/macos-signing/assessment.mjs",
+      "sha256": "7bbdee662112a66654f12761cc9a57347b5cbf445ad3eff7efc2cc46c7b1e4db"
+    },
+    {
       "path": "edition/release/macos-signing/files.mjs",
       "sha256": "e846457eff7933f16c7f42801c7a0d431077840f8d44aa34878b72c27eb95da7"
     },
@@ -1757,7 +1761,7 @@
     },
     {
       "path": "edition/release/macos-signing/github.mjs",
-      "sha256": "6af45b222109121d3bd3c735eda5f1a1f14703445047396d6d212345c0076b8c"
+      "sha256": "7f960621d3d19ef80e71e67cafe401398855eac676c24045aee701d17ff5cd0a"
     },
     {
       "path": "edition/release/macos-signing/inputs/0.4.13.json",
@@ -1817,7 +1821,7 @@
     },
     {
       "path": "edition/release/macos-signing/sign-existing.mjs",
-      "sha256": "d37b0ad2c356f89c1787ae3325c4b7a8be94d39d6c8040f8d7d04287d20f4d09"
+      "sha256": "d65a31187eb216d08262dabbf1cac5b8f164efd98137e48f57193ff779ea559f"
     },
     {
       "path": "edition/release/oss-deltas.mjs",
@@ -2052,8 +2056,12 @@
       "sha256": "9aec79c1735fcfc1858140d7ac3552dc30df9062a0f5930ac174e88622b0dd8b"
     },
     {
+      "path": "edition/test/macos-signing-assessment.test.mjs",
+      "sha256": "df22dddd798162ed9af8eb364a6e7093f91d07c8e0b6179cdfcb6fb86b2e6df0"
+    },
+    {
       "path": "edition/test/macos-signing-release.test.mjs",
-      "sha256": "49ecfbd1f40a62bdc3877fb098561448a185b7fb7794815fd0559814c35b67f9"
+      "sha256": "88359d6fe412a352463f82b54f4672d93f7a0f0e16acac061bf96b80318e6048"
     },
     {
       "path": "edition/test/macos-signing-runtime.test.mjs",

@@ -7,7 +7,8 @@ import { promisify } from 'node:util'
 import { signingSession } from './session.mjs'
 import { inventory, signingOrder, entitlementsFor, verifyArchiveCopy, validateContentPreserved, validateReleaseMetadata, identity, digest } from './files.mjs'
 import { validateSignedDetails, validateNotaryResult } from './policy.mjs'
-import { copyReviewedCandidate, readReviewedRelease, releaseAPI, validateRelease } from './github.mjs'
+import { assessArchive } from './assessment.mjs'
+import { stageDraftFile, readReviewedRelease, releaseAPI, validateRelease } from './github.mjs'
 const exec=promisify(execFile),env=process.env
 const version=env.RELEASE_VERSION
 const plan=await readReviewedRelease(version)
@@ -26,8 +27,8 @@ try {
   const zipAsset=plan.assets.find(a=>a.name===`EduWork-ECNU-${version}-macos-${process.arch}-electron.zip`)
   if (plan.draft === true) {
     const candidate = join(env.RUNNER_TEMP, 'original-candidate')
-    await copyReviewedCandidate(join(candidate, 'release-receipt.json'), join(root, 'original-receipt.json'), receiptAsset)
-    await copyReviewedCandidate(join(candidate, zipAsset.name), join(root, 'original.zip'), zipAsset)
+    await stageDraftFile(plan, receiptAsset, join(candidate, 'release-receipt.json'), join(root, 'original-receipt.json'))
+    await stageDraftFile(plan, zipAsset, join(candidate, zipAsset.name), join(root, 'original.zip'))
   } else {
     const api = releaseAPI()
     validateRelease(await api.request(`/releases/${plan.releaseId}`), plan)
@@ -96,13 +97,20 @@ try {
   await json(join(evidence,'signature-inventory.json'),{before,after})
   const zip=join(output,zipAsset.name);await createMacOSAppArchive(app,zip)
   await writeFile(zip+'.sha256',`${await digest(zip)}  ${basename(zip)}\n`)
-  await command('Extract final signed ZIP','/usr/bin/ditto',['-x','-k',zip,join(root,'final')])
-  const finalApp=join(root,'final',appName)
+  // Keep the assessed copy separate from the unsigned source and signing workspace.
+  const install = join(env.RUNNER_TEMP, 'signed-ticket-check')
+  await mkdir(install)
+  await command('Extract final signed ZIP','/usr/bin/ditto',['-x','-k',zip,install])
+  const finalApp=join(install,appName)
   const extracted = await inventory(finalApp)
   verifyArchiveCopy(after, extracted)
   await command('Verify extracted application','/usr/bin/codesign',['--verify','--deep','--strict','--verbose=4',finalApp])
   await command('Validate final ZIP ticket','/usr/bin/xcrun',['stapler','validate',finalApp])
-  await command('Assess final application','/usr/sbin/spctl',['--assess','--type','execute','--verbose=2',finalApp])
+  await assessArchive({
+    app:finalApp, extracted, command,
+    save:details => json(join(evidence,'gatekeeper-diagnostics.json'),details)
+  })
+  verifyArchiveCopy(extracted, await inventory(finalApp))
   const {prepareMacosDmg}=await import(pathToFileURL(join(core,'scripts/prepare-macos-dmg.mjs')))
   const dmg=join(output,original.installer.asset.name)
   const installer=await prepareMacosDmg({app:finalApp,output:dmg,workDirectory:join(root,'dmg-work'),coreRoot:core})

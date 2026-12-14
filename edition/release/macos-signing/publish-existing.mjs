@@ -5,7 +5,8 @@ import {execFileSync} from 'node:child_process'
 import {signingGitHub} from '../windows-signing/io.mjs'
 import {identity} from './files.mjs'
 import {readReviewedRelease, releaseAPI} from './github.mjs'
-import {validateSourceRun,validateQualification,replaceMacAssets} from './publication.mjs'
+import {readMinimumEvidence} from './minimum-evidence.mjs'
+import {validateSourceRun,replaceMacAssets} from './publication.mjs'
 const env=process.env,version=env.RELEASE_VERSION,runId=env.SOURCE_RUN_ID
 assert.equal(env.GITHUB_REPOSITORY,'ECNU/EduWork-ECNU');assert.equal(env.GITHUB_REF,'refs/heads/main');assert.equal(env.GITHUB_EVENT_NAME,'workflow_dispatch')
 assert.match(runId??'',/^[1-9][0-9]*$/)
@@ -17,15 +18,15 @@ execFileSync('git',['merge-base','--is-ancestor',run.head_sha,env.GITHUB_SHA])
 assert.deepEqual(await github.sourceJSON(planPath,run.head_sha),plan)
 assert.deepEqual(await github.sourceJSON('edition/macos-signing.json',run.head_sha),policy)
 const root=resolve(env.RUNNER_TEMP,'macos-signing-publication');await mkdir(root)
-const items=[],provenance=[]
+const items=[],provenance=[],supersededEvidence=[]
 for(const arch of ['arm64','x64']) {
   const folder=join(root,arch),minimumFolder=join(root,arch+'-minimum')
-  for(const [name,directory] of [[`signed-macos-${arch}`,folder],[`signed-macos15-${arch}`,minimumFolder]]) {
-    const artifact=await github.artifact(runId,name);await github.download(artifact,directory+'.zip',directory);provenance.push(artifact)
-  }
+  const signed=await github.artifact(runId,`signed-macos-${arch}`)
+  await github.download(signed,folder+'.zip',folder)
   const receipt=JSON.parse(await readFile(join(folder,'release-receipt.json')))
-  const minimum=JSON.parse(await readFile(join(minimumFolder,'macos15-result.json'))),signature=JSON.parse(await readFile(join(minimumFolder,'signature-result.json')))
-  validateQualification(receipt,minimum,signature,plan,policy,run,arch)
+  const {artifact,minimum,signature,superseded}=await readMinimumEvidence({github,run,arch,folder:minimumFolder,receipt,plan,policy})
+  provenance.push(signed,artifact)
+  supersededEvidence.push(...superseded)
   const originalFile=join(folder,'original-release-receipt.json'),original=JSON.parse(await readFile(originalFile))
   const oldReceipt=plan.assets.find(a=>a.name===(arch==='arm64'?'macos':'macos-x64')+'-release-receipt.json')
   assert.deepEqual(await identity(originalFile),{bytes:oldReceipt.size,sha256:oldReceipt.digest.slice(7)})
@@ -42,5 +43,5 @@ for(const arch of ['arm64','x64']) {
   await writeFile(file,JSON.stringify(receipt,null,2)+'\n');items.push({name,file,expected:await identity(file)})
 }
 const assets=await replaceMacAssets(api,plan,items,runId)
-await writeFile(join(root,'publication-verification.json'),JSON.stringify({passed:true,version,releaseId:plan.releaseId,tag:plan.tag,editionCommit:plan.editionCommit,bodySHA256:plan.bodySHA256,sourceRun:runId,signerCommit:run.head_sha,artifacts:provenance,assets,ossModified:false},null,2)+'\n')
+await writeFile(join(root,'publication-verification.json'),JSON.stringify({passed:true,version,releaseId:plan.releaseId,tag:plan.tag,editionCommit:plan.editionCommit,bodySHA256:plan.bodySHA256,sourceRun:runId,signerCommit:run.head_sha,artifacts:provenance,supersededEvidence,assets,ossModified:false},null,2)+'\n')
 console.log(`Verified ${assets.length} signed macOS assets on ${plan.tag}; non-Mac assets and release metadata preserved.`)

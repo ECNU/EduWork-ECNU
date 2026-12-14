@@ -6,9 +6,17 @@
 
 公告过期后自动隐藏。关闭记录按账号和公告版本保存，更新后的公告可以重新显示。没有公告时不占用界面空间。
 
+## 向学校上报故障
+
+学校桌面版默认在「设置 → 关于 → 故障诊断」显示「上报学校」。填写问题、勾选同意并点击「确认上报」后，才生成诊断摘要并提交问题单。打开或取消弹窗不会上报。「导出诊断包」仍可独立使用。
+
+摘要从本机诊断包中筛选版本信息、运行状态、有限的错误码和 HTTP 状态等，不附原始日志、配置正文、对话或文档。请勿在问题描述中填写密码等敏感信息。提交后显示问题单号，附件仍需学校检查。
+
+未确认提交时可手动重试，使用相同的描述、诊断摘要和提交标识。每个账号只保留一份待处理报告，最多十个账号，仅在本次运行的内存中保留，最长 24 小时。可放弃本机草稿，已提交到学校的内容不受影响。
+
 ## 启用
 
-此插件为可选源码组件，尚不默认装配。需要学校 OIDC 插件提供 Host 专用的 `accountAuthorization` / `accountUserInfo` / `authorizedFetch`，以及桌面 `desktopServices.embedded`。公告条另需布局的 `main.top` 插槽；DSH 0.2.2-rc.3 未提供该槽，本地验证使用显式布局适配，不代表官方 SDK 已交付。
+此插件为学校版的可选组件。需要学校 OIDC 插件提供 Host 专用的 `accountAuthorization` / `accountUserInfo` / `authorizedFetch`，以及桌面 `desktopServices.embedded`。公告条另需布局的 `main.top` 插槽；DSH 0.2.2-rc.3 未提供该槽，本地验证使用显式布局适配，不代表官方 SDK 已交付。
 
 装配 ID 为 `ecnu-platform`，包名为 `@chatecnu-work/dsh-ecnu-platform`。组织和环境由配置指定，例如：
 
@@ -18,9 +26,12 @@
   "origin": "https://chat.example.edu",
   "announcements": true,
   "applications": true,
+  "diagnosticReports": true,
   "downloadOrigins": []
 }
 ```
+
+学校版将 `diagnosticReports` 设为 `true`。设为 `false` 可隐藏入口，升级会保留该选择。此功能依赖「关于」页的扩展位置、桌面诊断导出和同源 HTTPS 服务。提交需要学校账号已获得 `diagnostics.read` 和 `diagnostics.write` 权限，缺少权限时需重新登录授权。仅限本机用户提交，不提供 Agent 工具。
 
 未配置 `origin` / `profileID` 时不连接服务。`applications: false` 可只启用公告。旧配置的空数组仍表示关闭工作台；旧非空数组仅视为开启，不再按其中的业务 ID 筛选。生产使用 HTTPS；本地测试 HTTP 必须显式设置 `allowInsecureDevelopment: true`。只有需要跨域下载时才配置确切的 HTTPS `downloadOrigins`。
 

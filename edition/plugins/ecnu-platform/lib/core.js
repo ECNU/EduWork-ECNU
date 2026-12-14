@@ -6,7 +6,7 @@ export function configuration(raw = {}) {
   const url = new URL(raw.origin)
   if (url.origin !== raw.origin || !(url.protocol === 'https:' || raw.allowInsecureDevelopment === true && url.protocol === 'http:')) throw Error('Invalid platform origin')
   return { origin: url.origin, profileID: raw.profileID, allowInsecureDevelopment: raw.allowInsecureDevelopment === true,
-    announcements: raw.announcements !== false, applications: raw.applications !== false && !(Array.isArray(raw.applications) && raw.applications.length === 0), downloadOrigins: raw.downloadOrigins ?? [] }
+    diagnosticReports: raw.diagnosticReports === true, announcements: raw.announcements !== false, applications: raw.applications !== false && !(Array.isArray(raw.applications) && raw.applications.length === 0), downloadOrigins: raw.downloadOrigins ?? [] }
 }
 export async function readJSON(response) {
   const reader = response.body?.getReader()

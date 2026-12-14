@@ -4,7 +4,7 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {entitlementsFor,signingOrder,machoMagic,validateContentPreserved} from '../release/macos-signing/files.mjs'
-import {copyReviewedCandidate, readReviewedRelease, textHash, validateRelease} from '../release/macos-signing/github.mjs'
+import {stageDraftFile, copyReviewedCandidate, readReviewedRelease, textHash, validateRelease} from '../release/macos-signing/github.mjs'
 import {validateSourceRun,validateQualification,validatePublicationState,replaceMacAssets} from '../release/macos-signing/publication.mjs'
 const plan=JSON.parse(await readFile(new URL('../release/macos-signing/inputs/0.4.13.json',import.meta.url)))
 const policy=JSON.parse(await readFile(new URL('../macos-signing.json',import.meta.url)))
@@ -142,4 +142,27 @@ test('changing a development release to stable aborts Mac asset replacement',()=
   assert.throws(()=>validatePublicationState(release,{...p,draft:true},items,'123'))
   release.prerelease=false
   assert.throws(()=>validatePublicationState(release,p,items,'123'))
+})
+
+test('only missing files may use the exact pinned private draft asset', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'ecnu-mac-missing-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const version='0.4.16-dev.20261213.1'
+  const asset={name:'macos-release-receipt.json',id:27,size:4,digest:'sha256:'+textHash('good')}
+  const plan={version,tag:'v'+version,releaseId:18,draft:true,sourceRun:'9',editionCommit:'abc',bodySHA256:textHash('notes'),assets:[asset]}
+  const original={id:18,draft:true,prerelease:true,immutable:false,tag_name:plan.tag,target_commitish:'abc',body:'notes',assets:[{...asset}]}
+  const source=join(dir,'missing')
+  const attempt=(name,release,bytes='good')=>stageDraftFile(plan,asset,source,join(dir,name),()=>({
+    request:async endpoint=>{assert.equal(endpoint,'/releases/18');return release},
+    download:async (selected,file)=>{assert.equal(selected.id,27);await writeFile(file,bytes)}
+  }))
+  await attempt('copy',original)
+  assert.equal(await readFile(join(dir,'copy'),'utf8'),'good')
+  await assert.rejects(attempt('changed',{...original,assets:[{...asset,id:42}]}))
+  await assert.rejects(attempt('wrong-visibility',{...original,draft:false}))
+  await assert.rejects(attempt('wrong-bytes',original,'evil'))
+  await writeFile(source,'evil')
+  let tried=false
+  await assert.rejects(stageDraftFile(plan,asset,source,join(dir,'bad'),()=>{tried=true}), /digest differs/)
+  assert.equal(tried,false)
 })

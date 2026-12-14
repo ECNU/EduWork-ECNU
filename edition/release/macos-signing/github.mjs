@@ -84,3 +84,22 @@ export function releaseAPI(token=process.env.GITHUB_TOKEN) {
   }
   return {request,download,upload}
 }
+
+export async function stageDraftFile(plan, asset, source, destination, connect=releaseAPI) {
+  assert.equal(plan.draft,true)
+  assert(plan.assets.includes(asset), 'Unreviewed draft asset')
+  const found = await lstat(source).catch(error => {
+    if (error.code === 'ENOENT') return null
+    throw error
+  })
+  if (found) return copyReviewedCandidate(source, destination, asset)
+  // A CI download can terminate without extracting the receipt. Only a missing
+  // file can be fetched again, and only from the exact reviewed draft.
+  const api = connect()
+  validateRelease(await api.request(`/releases/${plan.releaseId}`), plan)
+  console.log('Recover missing CI file from reviewed draft asset', asset.id)
+  await api.download(asset, destination)
+  const actual = await identity(destination)
+  assert.equal(actual.bytes,asset.size)
+  assert.equal('sha256:'+actual.sha256,asset.digest)
+}

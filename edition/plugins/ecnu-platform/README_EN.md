@@ -6,9 +6,19 @@ Adds time-limited announcements and embedded Studio workbenches to the instituti
 
 Expired announcements disappear automatically. Dismissals are scoped to the account and announcement version; updated announcements may reappear. No announcements means no reserved space.
 
+## Report a problem to the institution
+
+On supported desktops, select the report action next to diagnostics in About. A description and explicit consent are required before generating and submitting the summary. Opening or closing the dialog does not send a report. Local export remains available independently.
+
+The summary includes versions, operating states, selected error codes and HTTP status codes derived from the local diagnostic archive. It excludes original log lines, configuration contents, conversations and documents. Keep passwords and sensitive information out of the description. A report ID confirms submission. Attachment checks are separate.
+
+Manual retries reuse the original description, attachment and idempotency key. At most one pending report per account and ten in total are held in process memory for up to 24 hours. Discarding a local draft has no effect on submitted data.
+
 ## Enable
 
-This optional source component is not assembled by default. It requires the OIDC Host-only `accountAuthorization` / `accountUserInfo` / `authorizedFetch` methods and desktop `desktopServices.embedded`. The announcement banner also needs the `main.top` layout slot. DSH 0.2.2-rc.3 does not ship that slot; local verification uses an explicit layout adapter, not a published SDK capability.
+This is an optional institution component. It requires the OIDC Host-only `accountAuthorization` / `accountUserInfo` / `authorizedFetch` methods and desktop `desktopServices.embedded`. The announcement banner also needs the `main.top` layout slot. DSH 0.2.2-rc.3 does not ship that slot; local verification uses an explicit layout adapter, not a published SDK capability.
+
+Reporting is off by default. Before enabling `diagnosticReports`, provide the About extension point, native diagnostic export, same-origin HTTPS services, and a school sign-in with both `diagnostics.read` and `diagnostics.write`. Existing sign-ins require new consent. Only the local owner can submit. No agent tool is provided.
 
 Use assembly ID `ecnu-platform` and package `@chatecnu-work/dsh-ecnu-platform`. Configure the organization and environment explicitly:
 
@@ -18,6 +28,7 @@ Use assembly ID `ecnu-platform` and package `@chatecnu-work/dsh-ecnu-platform`. 
   "origin": "https://chat.example.edu",
   "announcements": true,
   "applications": true,
+  "diagnosticReports": false,
   "downloadOrigins": []
 }
 ```

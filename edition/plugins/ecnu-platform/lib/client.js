@@ -2275,6 +2275,70 @@ window.__ModuleLoader__.load({
 				});
 			};
 		});
+		function discriminatorMap(def) {
+			const map = /* @__PURE__ */ new Map();
+			for (const option of def.options) {
+				const values = option._zod.propValues?.[def.discriminator];
+				if (!values || values.size === 0) throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
+				for (const value of values) if (map.has(value)) {
+					if (value !== void 0) throw new Error(`Duplicate discriminator value "${String(value)}"`);
+					map.set(value, null);
+				} else map.set(value, option);
+			}
+			return map;
+		}
+		const $ZodDiscriminatedUnion = /*@__PURE__*/ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
+			def.inclusive = false;
+			$ZodUnion.init(inst, def);
+			const _super = inst._zod.parse;
+			defineLazyInternal(inst, "propValues", (zod) => {
+				const propValues = {};
+				let undefinedCount = 0;
+				for (const option of zod.def.options) {
+					const pv = option._zod.propValues;
+					if (!pv || Object.keys(pv).length === 0) throw new Error(`Invalid discriminated union option at index "${zod.def.options.indexOf(option)}"`);
+					if (pv[zod.def.discriminator]?.has(void 0)) undefinedCount++;
+					for (const [k, v] of Object.entries(pv)) {
+						if (!Object.prototype.hasOwnProperty.call(propValues, k)) assignProp(propValues, k, /* @__PURE__ */ new Set());
+						for (const val of v) propValues[k].add(val);
+					}
+				}
+				if (!zod.def.unionFallback && undefinedCount > 1) propValues[zod.def.discriminator]?.delete(void 0);
+				return propValues;
+			});
+			def.options.forEach((option, i) => {
+				const propShape = rawShape(option._zod.def);
+				if (propShape && !Object.prototype.hasOwnProperty.call(propShape, def.discriminator)) throw new Error(`Invalid discriminated union option at index "${i}"`);
+			});
+			const disc = cached(() => discriminatorMap(def));
+			inst._zod.parse = (payload, ctx) => {
+				const input = payload.value;
+				if (!isObject(input)) {
+					payload.issues.push({
+						code: "invalid_type",
+						expected: "object",
+						input,
+						inst
+					});
+					return payload;
+				}
+				const value = input?.[def.discriminator];
+				const opt = disc.value.get(value);
+				if (opt && (value !== void 0 || ctx.direction !== "backward")) return opt._zod.run(payload, ctx);
+				if (def.unionFallback || ctx.direction === "backward") return _super(payload, ctx);
+				payload.issues.push({
+					code: "invalid_union",
+					errors: [],
+					note: "No matching discriminator",
+					discriminator: def.discriminator,
+					options: Array.from(disc.value.keys()).filter((value) => disc.value.get(value) !== null),
+					input,
+					path: [def.discriminator],
+					inst
+				});
+				return payload;
+			};
+		});
 		const $ZodIntersection = /*@__PURE__*/ $constructor("$ZodIntersection", (inst, def) => {
 			$ZodType.init(inst, def);
 			inst._zod.parse = (payload, ctx) => {
@@ -2404,6 +2468,26 @@ window.__ModuleLoader__.load({
 				payload.issues.push({
 					code: "invalid_value",
 					values,
+					input,
+					inst
+				});
+				return payload;
+			};
+		});
+		const $ZodLiteral = /*@__PURE__*/ $constructor("$ZodLiteral", (inst, def) => {
+			$ZodType.init(inst, def);
+			const values = new Set(def.values);
+			inst._zod.values = values;
+			defineLazyInternal(inst, "pattern", (zod) => {
+				const vals = zod.def.values;
+				return new RegExp(vals.length ? `^(${vals.map((o) => typeof o === "string" ? escapeRegex(o) : o ? escapeRegex(o.toString()) : String(o)).join("|")})$` : "^[^\\s\\S]$");
+			});
+			inst._zod.parse = (payload, _ctx) => {
+				const input = payload.value;
+				if (values.has(input)) return payload;
+				payload.issues.push({
+					code: "invalid_value",
+					values: def.values,
 					input,
 					inst
 				});
@@ -4137,6 +4221,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			if (values.every((v) => typeof v === "string")) json.type = "string";
 			json.enum = values;
 		};
+		const literalProcessor = (schema, ctx, json, params) => {
+			const def = schema._zod.def;
+			if (def.values.length === 0) {
+				json.not = {};
+				return;
+			}
+			const vals = [];
+			for (const val of def.values) if (val === void 0) {
+				if (handleUnrepresentable(schema, ctx, json, params, "Literal `undefined` cannot be represented in JSON Schema")) return;
+			} else if (typeof val === "bigint") {
+				if (handleUnrepresentable(schema, ctx, json, params, "BigInt literals cannot be represented in JSON Schema")) return;
+				vals.push(Number(val));
+			} else vals.push(val);
+			if (vals.length === 0) {} else if (vals.length === 1) {
+				const val = vals[0];
+				json.type = val === null ? "null" : typeof val;
+				if (ctx.target === "draft-04" || ctx.target === "openapi-3.0") json.enum = [val];
+				else json.const = val;
+			} else {
+				if (vals.every((v) => typeof v === "number")) json.type = "number";
+				if (vals.every((v) => typeof v === "string")) json.type = "string";
+				if (vals.every((v) => typeof v === "boolean")) json.type = "boolean";
+				if (vals.every((v) => v === null)) json.type = "null";
+				json.enum = vals;
+			}
+		};
 		const customProcessor = (schema, ctx, json, params) => {
 			handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
 		};
@@ -4990,6 +5100,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				...normalizeParams(params)
 			});
 		}
+		const ZodDiscriminatedUnion = /*@__PURE__*/ $constructor("ZodDiscriminatedUnion", (inst, def) => {
+			ZodUnion.init(inst, def);
+			$ZodDiscriminatedUnion.init(inst, def);
+		});
+		function discriminatedUnion(discriminator, options, params) {
+			return new ZodDiscriminatedUnion({
+				type: "union",
+				options,
+				discriminator,
+				...normalizeParams(params)
+			});
+		}
 		const ZodIntersection = /*@__PURE__*/ $constructor("ZodIntersection", (inst, def) => {
 			$ZodIntersection.init(inst, def);
 			ZodType.init(inst, def);
@@ -5037,6 +5159,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			return new ZodEnum({
 				type: "enum",
 				entries,
+				...normalizeParams(params)
+			});
+		}
+		const ZodLiteral = /*@__PURE__*/ $constructor("ZodLiteral", (inst, def) => {
+			$ZodLiteral.init(inst, def);
+			ZodType.init(inst, def);
+			inst._zod.processJSONSchema = (ctx, json, params) => literalProcessor(inst, ctx, json, params);
+			inst.values = new Set(def.values);
+			Object.defineProperty(inst, "value", { get() {
+				if (def.values.length > 1) throw new Error("This schema contains multiple valid literal values. Use `.values` instead.");
+				return def.values[0];
+			} });
+		});
+		function literal(value, params) {
+			return new ZodLiteral({
+				type: "literal",
+				values: Array.isArray(value) ? value : [value],
 				...normalizeParams(params)
 			});
 		}
@@ -5216,7 +5355,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const lease = string().uuid();
 		const handle = string().uuid();
 		const target = string().regex(/^[a-z][a-z0-9-]{0,63}$/u);
+		const description = string().trim().min(1).max(4e3);
 		const inputs = {
+			platformDiagnostics: discriminatedUnion("action", [
+				object({ action: literal("inspect") }).strict(),
+				object({
+					action: literal("send"),
+					lease,
+					handle,
+					description,
+					consent: literal(true)
+				}).strict(),
+				object({
+					action: literal("retry"),
+					lease,
+					handle,
+					consent: literal(true)
+				}).strict(),
+				object({
+					action: literal("discard"),
+					lease,
+					handle
+				}).strict()
+			]),
 			platformStudios: object({
 				lease,
 				refresh: boolean().optional()
@@ -5246,9 +5407,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				}).strict()
 			}).strict()
 		};
+		const diagnosticResult = codec("DiagnosticResult", object({
+			state: string().max(64),
+			lease: lease.optional(),
+			handle: handle.optional(),
+			pending: boolean().optional(),
+			reportID: string().regex(/^[A-Za-z0-9_-]{1,128}$/).optional(),
+			description: description.optional()
+		}).strict());
 		const result = codec("Result", object({
 			state: string().max(64),
 			supported: boolean().optional(),
+			diagnosticReports: boolean().optional(),
 			lease: lease.optional(),
 			handle: handle.optional(),
 			scope: string().length(64).optional(),
@@ -5281,7 +5451,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					source: "json",
 					codec: codec(method + "Input", inputs[method])
 				}],
-				result,
+				result: method === "platformDiagnostics" ? diagnosticResult : result,
 				sourceLocation: {
 					file: "lib/index.js",
 					line: 1,
@@ -5302,6 +5472,240 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 .ecnu-workbench-surface{flex:1;min-height:0;position:relative}.ecnu-workbench-state{display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:24px;box-sizing:border-box;text-align:center}
 .ecnu-workbench-state p{max-width:440px;line-height:1.7}.ecnu-workbench-transfer{position:absolute;inset:0;display:grid;place-items:center;background:var(--dsw-alias-bg-base)}
 `;
+		//#endregion
+		//#region src/diagnostic-action.tsx
+		const hints = {
+			credential_changed: "登录状态已更新，请重试。",
+			not_connected: "请先登录学校账号。",
+			authorization_required: "缺少诊断权限，请重新登录学校账号。仍不可用时可导出诊断。",
+			access_denied: "学校未允许本次上报，请先导出诊断。",
+			permission_denied: "仅限本机用户上报。",
+			invalid_request: "学校未接受本次上报，请检查说明或稍后再试。",
+			rate_limited: "上报次数已达上限，请稍后再试。",
+			not_found: "上报服务或原问题单不可用。",
+			conflict: "问题单状态已变化，请保留本地导出。",
+			expired: "草稿已过期，请重新填写。",
+			unsupported: "学校暂不支持此格式，请导出诊断。",
+			export_failed: "未能生成上报包，请尝试导出诊断。",
+			too_large: "诊断包超过 20 MiB，请改用本地导出。",
+			busy: "正在处理上一份报告，请稍后再试。",
+			draft_limit: "待提交的报告已达上限，请先处理原有报告。",
+			stale: "登录或报告已变化，请重新打开。",
+			pending: "上次未确认提交。重试将沿用原说明和诊断包。",
+			unavailable: "暂时无法确认结果，请稍后重试。",
+			unexpected_response: "未能确认处理状态，请稍后重试。",
+			disabled: "此版本暂不支持上报。",
+			checking: "已提交，学校正在检查附件。",
+			submitted: "问题单已提交。",
+			rejected: "问题单已提交，附件未通过检查。"
+		};
+		function DiagnosticAction({ store, submit }) {
+			const account = (0, react.useSyncExternalStore)(store.subscribe, store.getSnapshot);
+			if (!account.diagnosticReports) return null;
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ReportButton, { submit }, account.lease ?? "signed-out");
+		}
+		function ReportButton({ submit }) {
+			const [open, setOpen] = (0, react.useState)(false), [busy, setBusy] = (0, react.useState)(false);
+			const [result, setResult] = (0, react.useState)({ state: "loading" }), [description, setDescription] = (0, react.useState)("");
+			const [consent, setConsent] = (0, react.useState)(false), [discard, setDiscard] = (0, react.useState)(false);
+			const ticket = (0, react.useRef)({}), active = (0, react.useRef)(false);
+			const pending = result.state === "pending" || !!result.pending;
+			const finished = !!result.reportID;
+			const retryable = [
+				"pending",
+				"unavailable",
+				"unexpected_response",
+				"rate_limited",
+				"credential_changed"
+			].includes(result.state);
+			const form = !!ticket.current.handle && !finished;
+			async function run(action) {
+				if (active.current) return;
+				active.current = true;
+				setBusy(true);
+				if (action === "inspect") {
+					setResult({ state: "loading" });
+					setOpen(true);
+					setDescription("");
+					ticket.current = {};
+				}
+				const input = action === "inspect" ? { action } : action === "discard" ? {
+					action,
+					...ticket.current
+				} : {
+					action,
+					...ticket.current,
+					consent,
+					...action === "send" && { description: description.trim() }
+				};
+				try {
+					const value = await submit(input);
+					if (action === "inspect" && value.handle && value.lease) {
+						ticket.current = {
+							lease: value.lease,
+							handle: value.handle
+						};
+						setDescription(value.description ?? "");
+					}
+					if (value.state === "discarded") {
+						setDescription("");
+						setOpen(false);
+					}
+					if (!value.pending && value.state !== "pending" && value.state !== "ready") ticket.current = {};
+					setResult(value);
+				} catch {
+					ticket.current = {};
+					setResult({ state: "unavailable" });
+				} finally {
+					active.current = false;
+					setBusy(false);
+					setConsent(false);
+					setDiscard(false);
+				}
+			}
+			function close() {
+				if (active.current) return;
+				ticket.current = {};
+				setDescription("");
+				setConsent(false);
+				setDiscard(false);
+				setOpen(false);
+				setResult({ state: "loading" });
+			}
+			const note = {
+				fontSize: 13,
+				lineHeight: 1.6,
+				color: "var(--dsw-alias-label-secondary)"
+			};
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+					variant: "outline",
+					onClick: () => void run("inspect"),
+					children: "上报学校"
+				}),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)("style", { children: ".ecnu-report-dialog{width:min(440px,100%);max-height:calc(100dvh - 52px)}.ecnu-report-dialog .ecnu-report-body{min-height:0;overflow:auto;overscroll-behavior:contain}.ecnu-report-dialog>div:last-child{flex-shrink:0;flex-wrap:wrap}.ecnu-report-body>div:last-child{margin-top:0}.ecnu-report-dialog textarea:focus-visible{outline:2px solid var(--dsw-alias-border-focus,currentColor);outline-offset:2px}.ecnu-report-dialog .ecnu-report-body{scrollbar-width:thin}@media(max-height:520px){.ecnu-report-dialog .ecnu-report-body textarea{height:60px}.ecnu-report-dialog .ecnu-report-body>div:last-child>div{gap:6px!important}.ecnu-report-dialog .ecnu-report-body>div:first-child{padding-top:12px}.ecnu-report-dialog{gap:10px;padding-bottom:12px}}" }),
+				/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Modal, {
+					className: "ecnu-report-dialog",
+					contentClassName: "ecnu-report-body",
+					open,
+					title: finished ? "上报结果" : discard ? "放弃这份报告？" : "向学校上报故障",
+					closeLabel: "关闭",
+					onClose: close,
+					footer: discard ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						disabled: busy,
+						onClick: () => setDiscard(false),
+						children: "返回"
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+						disabled: busy,
+						variant: "primary",
+						onClick: () => void run("discard"),
+						children: "放弃本地草稿"
+					})] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+						form && pending && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+							disabled: busy,
+							onClick: () => setDiscard(true),
+							children: "放弃草稿"
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+							disabled: busy,
+							onClick: close,
+							children: finished ? "完成" : form && !pending ? "取消" : "关闭"
+						}),
+						form && (!pending || retryable) && /* @__PURE__ */ (0, react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives.Button, {
+							disabled: busy || !consent || !description.trim(),
+							variant: "primary",
+							onClick: () => void run(pending ? "retry" : "send"),
+							children: busy ? "正在上报…" : pending ? "重试上报" : "确认上报"
+						})
+					] }),
+					children: discard ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
+						style: note,
+						children: "本机将不再保留这份草稿，已提交到学校的内容仍会保留。"
+					}) : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						style: {
+							display: "grid",
+							gap: 12,
+							marginTop: 6,
+							minWidth: 0
+						},
+						children: [
+							result.state !== "ready" && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								role: "status",
+								style: note,
+								children: result.state === "loading" ? "正在检查登录状态…" : hints[result.state] ?? hints.unavailable
+							}),
+							form && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+									style: {
+										display: "grid",
+										gap: 8,
+										fontSize: 14
+									},
+									children: ["问题描述", /* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
+										"data-modal-autofocus": true,
+										rows: 4,
+										maxLength: 4e3,
+										placeholder: "做了什么，遇到了什么问题？请勿填写密码或个人隐私。",
+										style: {
+											padding: 12,
+											borderRadius: 10,
+											lineHeight: 1.6,
+											resize: "vertical",
+											minWidth: 0,
+											width: "100%",
+											boxSizing: "border-box",
+											background: "transparent",
+											border: "1px solid var(--dsw-alias-border-l2, #8886)",
+											color: "inherit",
+											fontFamily: "inherit",
+											fontSize: 14
+										},
+										value: description,
+										disabled: busy,
+										readOnly: pending,
+										onChange: (e) => setDescription(e.target.value)
+									})]
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+									style: note,
+									children: "包含版本、运行状态和错误码。不会附上对话、文档或完整日志。"
+								}),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
+									style: {
+										display: "flex",
+										alignItems: "center",
+										gap: 7,
+										fontSize: 13
+									},
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
+										type: "checkbox",
+										disabled: busy,
+										checked: consent,
+										onChange: (e) => setConsent(e.target.checked),
+										style: {
+											margin: 0,
+											flexShrink: 0
+										}
+									}), "同意将问题描述和诊断摘要发送给学校"]
+								})
+							] }),
+							pending && /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+								style: note,
+								children: "草稿保留至退出应用，最长 24 小时。"
+							}),
+							finished && /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								style: {
+									fontSize: 14,
+									overflowWrap: "anywhere",
+									userSelect: "text"
+								},
+								children: ["问题单号　", result.reportID]
+							})
+						]
+					})
+				})
+			] });
+		}
 		//#endregion
 		//#region src/workbench-bridge.mjs
 		function createWorkbenchBridge(api, hasTabs) {
@@ -5848,6 +6252,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					off();
 					store.dispose();
 				});
+				const slot = "settings.about.diagnostics.actions";
+				inner.slots.inject(slot, () => inner.slots.register({
+					name: slot,
+					id: "ecnu-report",
+					inject: () => ({
+						store,
+						submit: (input) => api("platformDiagnostics", input)
+					})
+				}, DiagnosticAction));
 				const kinds = /* @__PURE__ */ new Set();
 				const bridge = createWorkbenchBridge(api, (target) => inner.sidebarRight.openTabs.getSnapshot().some((tab) => tab.kind === `ecnu-${target}`));
 				const offTabs = inner.sidebarRight.openTabs.subscribe(() => bridge.reconcile(kinds));

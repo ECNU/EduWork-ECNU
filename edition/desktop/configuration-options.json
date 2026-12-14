@@ -238,6 +238,10 @@
     "是否读取服务端返回的 Studio 目录；插件启用后生效。",
     true
   ],
+  "plugins.ecnu-platform.diagnosticReports": [
+    "允许本机用户确认后向学校上报诊断摘要。需要桌面诊断和学校诊断读写权限。",
+    false
+  ],
   "plugins.ecnu-platform.downloadOrigins": [
     "可选的 Studio 下载来源白名单，只填写明确允许的 HTTPS 来源。",
     []

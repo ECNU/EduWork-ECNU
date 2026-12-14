@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-14T17:11:26.223Z",
-  "fileSetSHA256": "38711b22a593d8fdc314b94234c2778bce66a4ae421b82930d499f0489b68647",
+  "createdAt": "2026-12-14T18:04:28.930Z",
+  "fileSetSHA256": "af03597c1bf3aacf458bbe6eb32ca0c556a8712e9685d1b31757d6aa2cef956c",
   "files": [
     {
       "path": ".gitattributes",
@@ -1881,7 +1881,7 @@
     },
     {
       "path": "edition/release/windows-signing/installed-id.mjs",
-      "sha256": "5c40c7707072d015f760f5775fa66233c7faae662440b9b76616cab4e2b46dcc"
+      "sha256": "e8dba051a0b4974d9c7bb845334f9dd3dbfd4e35792ca87dcb60d8d72e48d56b"
     },
     {
       "path": "edition/release/windows-signing/installed-validation.mjs",
@@ -2137,7 +2137,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "6a8a06adc5fd5bbcd6d82061d47f807231db032955687f7e22636df5be1d8f4b"
+      "sha256": "4ab7c67d3a3226fdd337064eee676166cae2cdad998cb0dc04509ab46f23285b"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",

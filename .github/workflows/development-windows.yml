@@ -228,6 +228,10 @@ jobs:
       - name: Verify the assembled school calendar
         shell: bash
         run: node institution/edition/calendar/verify-assembly.mjs "$RUNNER_TEMP/ew-candidate/product" ./core
+      - name: Check the signed configuration and Skills feeds before qualifying a release
+        if: inputs.development == false
+        shell: bash
+        run: node institution/edition/release/verify-skills-feed.mjs --core ./core --product "$RUNNER_TEMP/ew-candidate/product"
       - name: Accept school browser settings and page state in the packaged desktop
         shell: bash
         run: node institution/edition/test/accept-browser-desktop.mjs --core ./core --candidate "$RUNNER_TEMP/ew-candidate"

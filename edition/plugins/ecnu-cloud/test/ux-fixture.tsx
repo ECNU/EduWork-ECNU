@@ -2,7 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { ICON_SYMBOLS } from '@deepseek-ai/dsh-client-ui-primitives'
 import { CloudPage } from '../src/client'
-import { CloudSidebar, CloudWorkspaceLink, CloudSessionOrigin, createCloudNavigation, useCloud } from '../src/navigation'
+import { CloudSidebar, WorkspaceFlow, CloudWorkspaceLink, CloudSessionOrigin, createCloudNavigation, useCloud } from '../src/navigation'
 let connected = true, delayed: string | undefined, release: any, projectFailure = false
 const listeners = new Set<any>(), bindings = new Map<string, any>(), imports = new Map<string, any>()
 const failures = new Map<string, string>()
@@ -13,9 +13,9 @@ const workspaces = [{ workspaceId: 'local-workspace', title: 'default-workspace'
 const sessions: Record<string, any> = {}
 const archived: string[] = []
 const projectSessions: any[] = []
-async function api(method: string, input?: any, signal?: AbortSignal) {
+async function api(method: string, input?: any, signal?: AbortSignal, sidebar = false) {
   calls.push({ method, input }); signal?.addEventListener('abort', () => aborted.push(method), { once: true })
-  if (delayed === method) { delayed = undefined; await new Promise(resolve => { release = resolve; signal?.addEventListener('abort', () => resolve(null), { once: true }) }) }
+  if (!sidebar && delayed === method) { delayed = undefined; await new Promise(resolve => { release = resolve; signal?.addEventListener('abort', () => resolve(null), { once: true }) }) }
   if (signal?.aborted) throw Error('Aborted')
   if (failures.has(method)) return { state: failures.get(method) }
   if (method === 'cloudState') return connected ? { state: 'available', lease: 'test-lease' } : { state: 'not_connected' }
@@ -45,15 +45,15 @@ async function api(method: string, input?: any, signal?: AbortSignal) {
   throw Error('Unknown fixture operation ' + method)
 }
 const watch = (callback: any) => { listeners.add(callback); return () => listeners.delete(callback) }
-const store = createCloudNavigation(api, watch, () => {})
+const store = createCloudNavigation((method: string, input?: any) => api(method, input, undefined, true), watch, () => {})
 const openSession = async (id: string, current: any) => { if (!current || current()) opened.push(id) }
-const common = { api, watch, store, openSession, openWorkspace: openSession, changed: () => store.refresh(),
+const common = { api, watch, store, openSession, openWorkspace: openSession, changed: () => store.refresh(true),
   useNavigation: () => useCloud(store).route, useCloudState: () => useCloud(store), useWorkspaces: (select: any) => select({ items: workspaces, archivedSessionIds: archived }), useSessions: (select: any) => select({ byId: sessions }),
   createSession: async (id: string) => { created.push(id); workspaces.find(w => w.workspaceId === id)!.sessionIds.push('new-project-local'); sessions['new-project-local'] = { title: '本地项目任务', updatedAt: Date.now() }; return 'new-project-local' },
   sendSession: async (id: string, text: string) => { sent.push({ id, text }); opened.push(id) },
   renderFactorySlot: (_name: string, props: any) => props.open ? <div role="menu"><button onClick={() => props.onPick('local-workspace')}>默认工作区目录</button><button onClick={() => props.onPick('project-workspace')}>项目专用目录</button><button onClick={props.onClose}>取消目录选择</button></div> : null,
 }
-window.fixture = { async seedLists() {
+window.fixture = { reset: () => listeners.forEach(fn => fn(true)), async seedLists() {
   const now = Date.now()
   projects.push(...['一', '二', '三', '四'].map((name, i) => ({ projectKey: 'extra-' + i, projectID: 'extra-p-' + i, title: '额外项目' + name, description: '', conversationCount: 0 })))
   workspaces.push({ workspaceId: 'extra', title: '其他工作区', path: '/synthetic/extra', sessionIds: ['other-continuation', 'unrelated'] })
@@ -72,4 +72,28 @@ window.fixture = { async seedLists() {
 const sprite = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sprite.style.display = 'none'
 for (const [id, markup] of Object.entries(ICON_SYMBOLS)) { const svg = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, symbol = document.createElementNS(svg.namespaceURI, 'symbol'); symbol.id = id; for (const { name, value } of svg.attributes) if (!['width', 'height', 'xmlns', 'class', 'aria-hidden'].includes(name)) symbol.setAttribute(name, value); symbol.append(...[...svg.childNodes].map(node => document.importNode(node, true))); sprite.append(symbol) }
 document.body.append(sprite)
-createRoot(document.getElementById('root')!).render(<div style={{ display: 'flex', height: '100vh' }}><aside style={{ width: 265, flexShrink: 0, overflowY: 'auto', borderRight: '1px solid #8883' }}><CloudSidebar {...common} wide><div style={{ padding: 18 }}>本地工作区<div data-testid="native-project" style={{ display: 'flex', alignItems: 'center' }}>研究项目<CloudWorkspaceLink store={store} workspaceID="project-workspace" /></div><div data-testid="native-chat">原生接续条目<CloudSessionOrigin {...common} sessionId="local-cloud-1" /></div></div></CloudSidebar></aside><main style={{ flex: 1, minWidth: 0 }}><CloudPage {...common} /></main></div>)
+createRoot(document.getElementById('root')!).render(
+  <div style={{ display: 'flex', height: '100vh' }}>
+    <aside style={{ width: 265, flexShrink: 0, display: 'flex', flexDirection: 'column', borderRight: '1px solid #8883' }}>
+      <div data-testid="local-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+        <WorkspaceFlow wide>
+          <div style={{ padding: 18 }}>本地工作区
+            <div data-testid="native-project" style={{ display: 'flex', alignItems: 'center' }}>研究项目<CloudWorkspaceLink store={store} workspaceID="project-workspace" /></div>
+            <div data-testid="native-chat">原生接续条目<CloudSessionOrigin {...common} sessionId="local-cloud-1" /></div>
+            {Array.from({ length: 25 }, (_, i) => <div key={i} style={{ height: 34 }}>本地会话 {i + 1}</div>)}
+          </div>
+        </WorkspaceFlow>
+      </div>
+      <style>{'.footer-actions{display:flex}'}</style>
+      <div className="footer-actions">
+        <div data-slot="sidebar.footer.action" style={{ display: 'contents' }}>
+          <CloudSidebar {...common} wide />
+          <div data-testid="account" style={{ width: '100%', boxSizing: 'border-box', minWidth: 0, padding: '14px 10px' }}>学校账号</div>
+          <button data-testid="update">更新</button>
+        </div>
+      </div>
+      <div style={{ height: 36 }}>设置</div>
+    </aside>
+    <main style={{ flex: 1, minWidth: 0 }}><CloudPage {...common} /></main>
+  </div>
+)

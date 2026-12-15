@@ -2,11 +2,13 @@
 
 [简体中文](README.md)
 
-Keeps native EduWork workspaces and conversations first, including workspaces linked to cloud projects. ChatECNU appears below them and is collapsed by default. Its recent-conversation and project groups can also collapse; the overall expansion preference is remembered. Linkage and provenance use icons with hover and keyboard-focus descriptions. Conversations are grouped by date, with title filtering, incremental loading and full-page reading. It shares the school account service's fixed read operations and existing authentication. Ordinary conversations support local continuation; projects use a local workspace linked to their cloud knowledge library.
+Local workspaces come first. When the EduWork sidebar is open, the ChatECNU row stays above the school account. Its panel starts closed. Select the row or Expand to browse recent conversations and projects. Pick an entry, click outside or press Escape to dismiss it. Escape returns focus to the row. Conversations are grouped by date. Filter loaded titles, load older entries or preview the original conversation. The plugin uses the existing school account service and sign-in.
 
 Previews render text without executing HTML, loading external images or replaying tools. Unsupported messages are identified. Each preview is limited to 1,000 messages and 1 MB of text.
 
-Native workspaces and ChatECNU groups share the sidebar scrollport. Groups have no height cap or inner scrolling; collapse controls, three recent entries and all-items links keep navigation manageable. The account footer stays fixed and the main page scrolls independently. Project status icons are consistent across the sidebar, list and detail page: a globe indicates a cloud project and a link indicates a workspace association. Hover or keyboard focus explains the workspace name and on-demand source access. Association does not mean sources have been downloaded or synchronized.
+The panel leaves workspaces, the account and the update control in place. On a short screen the panel scrolls as a single unit. A globe marks a cloud conversation, a folder marks local work and a link marks a project association. Preview opens cloud history. Continue opens the existing local session. The project page shows its linked workspace and lets you open it once verified. Linking enables on-demand retrieval without downloading or synchronizing sources.
+
+Drafts stay in memory for the current account while browsing sources or switching conversations. Ordinary conversation drafts retain the chosen workspace. If a project moves to another workspace, the draft stays available. When prompted, check the new workspace name before accepting it. You still need to press Send. A successful send clears that draft. Resetting the connection, signing out or closing the app clears the drafts. Returning from a source restores the tab and list position. Retry reads the same item again.
 
 Sidebar headings explicitly label the recent-three-conversation and three-project previews, showing the actual count when fewer entries exist. All-conversations and all-projects actions use visible text and remain available when a group is collapsed. Expanded projects also state the conversation preview count and offer a text link to all conversations and sources, distinguishing the preview from the complete content.
 
@@ -26,7 +28,7 @@ Unlink from the linked-workspaces section of the project list, even if the cloud
 
 ## Integration
 
-The merged sidebar prototype requires generic UI Workspace extension points: `sidebar.workspaces.content` and `sidebar.workspaces.group.actions`, plus an opt-in shared scrollport via `data-sidebar-workspace-flow="outer"`. These are not released DSH 0.2.2-rc.3 APIs; they are currently validated only in an isolated local preview. The prototype cannot be dropped into a released desktop that lacks these seams.
+The ChatECNU entry uses the DSH `sidebar.footer.action` slot. The school workspace adapter supplies `sidebar.workspaces.content`, `sidebar.workspaces.group.actions` and `data-sidebar-workspace-flow="outer"` to retain the native workspace list, its scrolling behavior and project links.
 
 Explicitly load the service with an existing school profile and model API base:
 

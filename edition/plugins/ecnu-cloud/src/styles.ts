@@ -19,4 +19,18 @@ export const styles = `
 @media(max-width:760px){.ecnu-home{padding:28px 22px}.ecnu-toolbar{align-items:stretch;flex-direction:column;gap:16px}.ecnu-search{max-width:none}.ecnu-topbar{padding:12px 18px}.ecnu-transcript{padding:24px 22px 35px}.ecnu-continuation{padding:14px 20px}.ecnu-row-end .ecnu-date{display:none}.ecnu-source-body{padding:24px}.ecnu-home h1{font-size:24px}}
 @media(max-width:430px){.ecnu-home{padding:24px 16px}.ecnu-continue-line{align-items:stretch;flex-direction:column}.ecnu-topbar .ecnu-caption{display:none}.ecnu-continue-copy strong{display:none}.ecnu-workspace-pick{margin:0}.ecnu-row{gap:10px;padding:14px 8px}.ecnu-transcript{padding:20px 16px}.ecnu-message-user>div{max-width:94%}}
 @media(prefers-reduced-motion:reduce){.ecnu-cloud *{animation:none!important;transition:none!important}}
+
+.ecnu-project-context-line{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:12px;background:var(--ecnu-soft);padding:14px 16px;margin:18px 0 16px}
+.ecnu-project-context-line>div{display:flex;flex-wrap:wrap;align-items:center;gap:5px 15px;min-width:0;overflow-wrap:anywhere}
+.ecnu-project-context-line>button{flex:none;white-space:nowrap}
+.ecnu-project-context-line span{font-size:13px;color:var(--ecnu-muted)}
+.ecnu-row-meta{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.ecnu-row-action{display:inline-flex;align-items:center;gap:2px;color:var(--dsw-alias-label-primary);font-size:13px}
+.ecnu-project-title>div{min-width:0;overflow-wrap:anywhere}
+.ecnu-home .ecnu-project-title h1{margin-bottom:0}
+.ecnu-subtitle:empty{display:none}
+.ecnu-cloud .ecnu-row{padding-block:12px}
+.ecnu-cloud .ecnu-list li+li{border-top:1px solid var(--ecnu-line)}
+.ecnu-cloud .ecnu-continue-note{line-height:1.5;margin:8px 2px 0}
+@media(max-width:840px){.ecnu-cloud .ecnu-date{display:none}.ecnu-cloud .ecnu-row{gap:8px;padding-inline:6px}}
 `

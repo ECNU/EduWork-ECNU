@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-15T02:32:44.155Z",
-  "fileSetSHA256": "84fa2bfdebfdef9f9991b30394be40ae5311f2a8feabc9f9161166a53d938230",
+  "createdAt": "2026-12-15T02:45:08.424Z",
+  "fileSetSHA256": "c4df87dc3d986047fe1d61a174368b2561286085cf370644015088eb2fe7f3f7",
   "files": [
     {
       "path": ".gitattributes",
@@ -745,7 +745,7 @@
     },
     {
       "path": "edition/plugins/ecnu-cloud/lib/client.js",
-      "sha256": "61964aa51bf56154235bcd0637ccc9054e2ab2781bf6afef2a5737be85d2fd8e"
+      "sha256": "2cc5731336d6ec0d10bb560dd438bbae1d98235ab0af03316ed60c7a293df838"
     },
     {
       "path": "edition/plugins/ecnu-cloud/lib/client.js.map",
@@ -793,11 +793,11 @@
     },
     {
       "path": "edition/plugins/ecnu-cloud/README_EN.md",
-      "sha256": "516c808e15de2c7a4eb2ac62ea66f08c05a881fc5464cc184cfc5225a8079a21"
+      "sha256": "dde88f5ed76897c23079e2a45b298ba70644da6c8130fa25f34cd7ddb073f0d1"
     },
     {
       "path": "edition/plugins/ecnu-cloud/README.md",
-      "sha256": "593268a497b91bd30d289d78b090d92620251e6defe10d2c7e2a6d830928922a"
+      "sha256": "076a6c5a68885105944826f905c6a2ca90ba6e58336712ac16175cb549e75c0e"
     },
     {
       "path": "edition/plugins/ecnu-cloud/src/client.tsx",
@@ -805,7 +805,7 @@
     },
     {
       "path": "edition/plugins/ecnu-cloud/src/continuation.tsx",
-      "sha256": "2771138566b5202a6034dd6c7fc725c9e209b1df312f29f0284e6b263641c0ad"
+      "sha256": "9ea9f2f1b64acb8f58ef11694ada2f9c837a350d0f133f378c082669aeb4390c"
     },
     {
       "path": "edition/plugins/ecnu-cloud/src/conversation-entries.js",
@@ -861,7 +861,7 @@
     },
     {
       "path": "edition/plugins/ecnu-cloud/test/continuation.test.mjs",
-      "sha256": "857bba58b086a7aa0f2a8c9f6c084c31ea08f417ae04edeb1bf7cf4e5bbdc646"
+      "sha256": "1d83d4e845201fafbb9d7dee8374354c8030d20af6beed0ae4e4eec5ed706413"
     },
     {
       "path": "edition/plugins/ecnu-cloud/test/conversation-entries.test.mjs",
@@ -889,7 +889,7 @@
     },
     {
       "path": "edition/plugins/ecnu-cloud/test/recovery-scenarios.mjs",
-      "sha256": "9de03d9e64edb0445d837efe35c32f54d33fb9e01a7646c632840ca822d303f5"
+      "sha256": "b3e2b7bf97eeb5f438451dec04aa3b2f96d8b0b80f68f76cae575f6db5673833"
     },
     {
       "path": "edition/plugins/ecnu-cloud/test/remote.test.mjs",

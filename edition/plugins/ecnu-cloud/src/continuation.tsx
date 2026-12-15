@@ -32,8 +32,10 @@ export function Continuation({ drafts, onWorkspaceState, preview, project, api, 
   const projectKey = project?.projectKey ?? destination?.projectKey
   const input = { lease: preview.lease, conversationID: preview.summary.conversationID }
   function remember(text: string, workspace = workspaceID) {
-    if (text) drafts?.set(draftKey, { text, workspaceID: isProject ? undefined : workspace, creation: created.current })
-    else { created.current = undefined; drafts?.delete(draftKey) }
+    // Editing a restored draft must not adopt a different project binding.
+    const target = isProject ? drafts?.get(draftKey)?.workspaceID ?? workspace : workspace
+    if (text || created.current) drafts?.set(draftKey, { text, workspaceID: target, creation: created.current })
+    else drafts?.delete(draftKey)
   }
 
   useEffect(() => {
@@ -45,6 +47,11 @@ export function Continuation({ drafts, onWorkspaceState, preview, project, api, 
       if (!active.current || cancelled) return
       setDestination(value)
       onWorkspaceState?.(value)
+      // The user can type before the first association finishes loading.
+      const pending = drafts?.get(draftKey)
+      if (isProject && pending?.text && !pending.workspaceID && value.state === 'available' && value.workspaceID) {
+        pending.workspaceID = value.workspaceID
+      }
       const preferred = saved?.workspaceID
       const fallback = preferred ? workspaces.find((w: any) => w.workspaceId === preferred)?.workspaceId
         : workspaces.find((w: any) => w.title === 'default-workspace')?.workspaceId ?? (workspaces.length === 1 ? workspaces[0].workspaceId : undefined)
@@ -57,8 +64,17 @@ export function Continuation({ drafts, onWorkspaceState, preview, project, api, 
   const unboundProject = isProject && ['unbound', 'project_unbound'].includes(destination?.bindingState) && !destination?.workspaceID
   const invalid = destination?.bindingState && !['available', 'unbound', 'project_unbound'].includes(destination.bindingState)
   const selected = workspaces.find((item: any) => item.workspaceId === workspaceID)
+  const workspaceChanged = isProject && !!draft && !!saved?.workspaceID && !!workspaceID && saved.workspaceID !== workspaceID
+  function acceptWorkspace() {
+    if (!workspaceChanged || busy || invalid || existing || destination?.state !== 'available' || !selected) return
+    // The previous local session stays in its original workspace. Adoption never sends.
+    created.current = undefined
+    drafts.set(draftKey, { text: draft, workspaceID })
+    setFailure('')
+    setBindingRevision(value => value + 1)
+  }
   async function submit() {
-    if (lock.current || !draft.trim() || !destination || destination.state !== 'available' || invalid || !isNew && !preview.importable) return
+    if (workspaceChanged || lock.current || !draft.trim() || !destination || destination.state !== 'available' || invalid || !isNew && !preview.importable) return
     if (unboundProject) { setFailure('请先选择项目工作区。草稿会保留。'); return }
     if (!selected && !existing) { if (!isProject) setPicker(true); return }
     lock.current = true; setBusy(true); setFailure('')
@@ -120,10 +136,14 @@ export function Continuation({ drafts, onWorkspaceState, preview, project, api, 
       <div className="ecnu-draft-actions"><div className="ecnu-workspace-pick"><IconFolderOpenOutlineRegular size={15} />
         {isProject ? <ProjectWorkspace project={project ?? { projectKey, title: '当前项目' }} lease={preview.lease} conversationID={preview.summary.conversationID} disabled={busy} onError={setFailure} changed={() => { setBindingRevision(value => value + 1); changed?.() }} {...{ api, renderFactorySlot, useWorkspaces }} /> : <Button ref={anchor} variant="ghost" size="sm" disabled={busy || !destination || existing} aria-haspopup="menu" aria-expanded={picker} onClick={() => setPicker(true)} title={selected?.path}>
           {selected ? workspaceDisplayTitle(selected.title, '默认工作区') : '选择本地工作区'}<IconChevronDownOutlineRegular size={13} /></Button>}
-      </div><Button variant="primary" className="ecnu-continue-primary" disabled={busy || !destination || destination.state !== 'available' || invalid || (isProject && !workspaceID) || !draft.trim() || !isNew && !preview.importable} onClick={() => void submit()}>{busy ? '正在接续…' : '在 EduWork 发送'}</Button></div>
+      </div><Button variant="primary" className="ecnu-continue-primary" disabled={busy || workspaceChanged || !destination || destination.state !== 'available' || invalid || (isProject && !workspaceID) || !draft.trim() || !isNew && !preview.importable} onClick={() => void submit()}>{busy ? '正在接续…' : '在 EduWork 发送'}</Button></div>
     </div>
     {!isProject && renderFactorySlot('workspace.picker', { open: picker, anchorRef: anchor, selectedId: workspaceID, onPick: (id: string) => { if (draft) remember(draft, id); setWorkspaceID(id); setPicker(false) }, onClose: () => setPicker(false) })}
     <p className="ecnu-continue-note">{unboundProject && '项目共用一个工作区。'}{existing ? '继续已有的本地会话。' : isNew ? '发送后在本地新建会话。' : '首次发送带入云端历史。'}后续消息不同步回 ChatECNU。</p>
+    {workspaceChanged && !invalid && destination?.state === 'available' && <div role="alert" className="ecnu-notice">
+      {existing || !selected ? errorText('binding_changed') : created.current ? '项目工作区有变化。改用后将在新工作区另建会话。' : '项目工作区有变化。请确认草稿去向。'}
+      {!existing && selected && <Button className="ecnu-adopt-workspace" variant="ghost" size="sm" disabled={busy} onClick={acceptWorkspace}>改用「{workspaceDisplayTitle(selected.title, '默认工作区')}」</Button>}
+    </div>}
     {invalid && <p role="alert" className="ecnu-notice">{errorText(destination.bindingState)}</p>}
     {failure && <p role="alert" className="ecnu-notice">{failure}</p>}
   </div></footer>

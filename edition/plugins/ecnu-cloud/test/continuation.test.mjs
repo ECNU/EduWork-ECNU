@@ -55,6 +55,11 @@ async function fixture(unbound = false) {
   await mount()
   flatten(tree).find(node => node.type === 'textarea').props.onChange({ target: { value: 'Continue project' } }); render()
   return { created, sent, validation, methods, mount,
+    type: value => { flatten(tree).find(node => node.type === 'textarea').props.onChange({ target: { value } }); render() },
+    async acceptWorkspace() {
+      flatten(tree).find(node => node.props.className === 'ecnu-adopt-workspace').props.onClick()
+      await settle(); render()
+    },
     originFailure: value => { originFailure = value },
     rebind: value => { workspaceID = value }, moveSession: () => { sessionState = 'missing_or_moved_session' },
     rebindDuringCreate: () => { duringCreate = () => { workspaceID = 'workspace-b' } },
@@ -125,4 +130,37 @@ test('returning after a failed send reuses the original session and clears the d
   assert.equal(f.sent.length, 1)
   await f.mount()
   assert.equal(f.draft(), '')
+})
+
+test('a restored project draft keeps its original workspace until an explicit change, even after editing', async () => {
+  const f = await fixture()
+  f.rebind('workspace-b'); await f.mount()
+  assert.match(f.alerts(), /工作区.*变化/)
+  f.type('Edited after returning'); await f.submit(); await f.mount()
+  assert.equal(f.created.length, 0); assert.equal(f.sent.length, 0)
+  assert.equal(f.draft(), 'Edited after returning')
+  await f.acceptWorkspace()
+  assert.equal(f.created.length, 0); assert.equal(f.sent.length, 0)
+  await f.mount(); await f.submit(); await f.submit()
+  assert.equal(f.created.length, 1)
+  assert.deepEqual(f.sent, [{ sessionID: 'session-in-workspace-b', prompt: 'Edited after returning', project: { projectKey: 'notebook-1', workspaceID: 'workspace-b' } }])
+})
+
+test('reopening in the original project workspace releases the hold without moving the draft', async () => {
+  const f = await fixture()
+  f.rebind('workspace-b'); await f.mount(); await f.submit()
+  assert.equal(f.created.length, 0)
+  f.rebind('workspace-a'); await f.mount(); await f.submit(); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent[0].project.workspaceID, 'workspace-a')
+})
+
+test('emptying a failed first message and retyping after leaving keeps the same local session', async () => {
+  const f = await fixture()
+  await f.submit(); f.type(''); await f.mount()
+  assert.equal(f.draft(), '')
+  f.type('Replacement'); await f.submit()
+  assert.equal(f.created.length, 1); assert.equal(f.sent.length, 1)
+  assert.equal(f.sent[0].prompt, 'Replacement')
+  await f.mount(); f.type('Another new message'); await f.submit()
+  assert.equal(f.created.length, 2)
 })

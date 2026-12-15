@@ -183,14 +183,12 @@
     "eduwork-knowledge-studio": {
       // [eduwork] 插件自行注册 Skills；桌面版由统一 Skill 目录管理，保持 false。
       "skills": false,
-      // [eduwork] 单个文本文件大小上限，64 KiB–64 MiB。
+      // [eduwork] 单个文本文件大小上限，64 KiB–64 MiB。取材时跳过超过此值或 256 KiB 的文件。
       "maxTextFileBytes": 1048576,
-      // [eduwork] 单个 PDF 大小上限，1–256 MiB。
+      // [eduwork] 单个 PDF 大小上限，1–256 MiB。取材时跳过超过此值或 8 MiB 的文件。
       "maxPdfFileBytes": 67108864,
-      // [eduwork] 最大索引文件数，1–100000。
-      "maxFiles": 20000,
-      // [eduwork] 是否注册索引检索工具，默认关闭。
-      "indexedRetrievalTools": false
+      // [eduwork] 工作区取材时检查的文件数量上限，1–100000。单次最多检查 2000 个支持的文件，选取其中至多 48 个。
+      "maxFiles": 20000
     },
     "eduwork-artifact-services": {
       // [eduwork] 插件自行注册 Skills；桌面版使用统一目录，保持 false。
@@ -645,19 +643,15 @@
 //   "cacheNamespace": "default"
 // plugins.eduwork-activity-insights-native.dshHome：可选统计数据目录；不填自动使用当前用户的 DSH 数据目录。
 //   "dshHome": "/path/to/dsh-home"
-// plugins.eduwork-knowledge-studio.maxTextFileBytes：单个文本文件大小上限，64 KiB–64 MiB。
+// plugins.eduwork-knowledge-studio.maxTextFileBytes：单个文本文件大小上限，64 KiB–64 MiB。取材时跳过超过此值或 256 KiB 的文件。
 //   "maxTextFileBytes": 1048576
-// plugins.eduwork-knowledge-studio.maxPdfFileBytes：单个 PDF 大小上限，1–256 MiB。
+// plugins.eduwork-knowledge-studio.maxPdfFileBytes：单个 PDF 大小上限，1–256 MiB。取材时跳过超过此值或 8 MiB 的文件。
 //   "maxPdfFileBytes": 67108864
-// plugins.eduwork-knowledge-studio.maxFiles：最大索引文件数，1–100000。
+// plugins.eduwork-knowledge-studio.maxFiles：工作区取材时检查的文件数量上限，1–100000。单次最多检查 2000 个支持的文件，选取其中至多 48 个。
 //   "maxFiles": 20000
-// plugins.eduwork-knowledge-studio.indexedRetrievalTools：是否注册索引检索工具，默认关闭。
-//   "indexedRetrievalTools": false
 // plugins.eduwork-knowledge-studio.skills：插件自行注册 Skills；桌面版由统一 Skill 目录管理，保持 false。
 //   "skills": false
-// plugins.eduwork-knowledge-studio.dataRoot：可选索引数据目录；不填使用用户数据目录。
-//   "dataRoot": "/path/to/studio"
-// plugins.eduwork-knowledge-studio.artifactPath：可选成果索引 JSON 文件路径；不填使用用户数据目录。
+// plugins.eduwork-knowledge-studio.artifactPath：可选的成果记录 JSON 文件路径，不填则使用用户数据目录。
 //   "artifactPath": "/path/to/artifacts.json"
 // plugins.eduwork-knowledge-studio.uiPreferencesPath：可选 Studio 界面偏好文件路径；不填使用用户数据目录。
 //   "uiPreferencesPath": "/path/to/studio-ui.json"

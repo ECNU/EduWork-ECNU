@@ -72,12 +72,6 @@
     "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
   },
   {
-    "path": "resources/product/d/node_modules/@ladybugdb/core-win32-x64/lbugjs.node",
-    "sha256": "2cec38d3ffe135b697e2e0e23873662eabc4230ce437425952107e8f88eef809",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
     "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex-code-mode-host.exe",
     "sha256": "deaebc21f354f151fcebeac46e12c6e8c4ef75ee448e25e3577502074e04b8d9",
     "status": "Valid",

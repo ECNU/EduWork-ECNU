@@ -450,7 +450,11 @@ import { responseParts, combineParts, loadResponse } from '../release/windows-si
 
 test('native coverage preserves vendor binaries, binds reviewed input hashes and verifies complete final inventory', () => {
   const source = [...nativeInputs.values()].map(row => ({ ...row }))
-  assert(supplement.some(p => p.endsWith('/lbugjs.node')))
+  assert(supplement.some(p => p.endsWith('/koffi.node')))
+  const retired = 'resources/product/d/node_modules/@ladybugdb/core-win32-x64/lbugjs.node'
+  assert(!nativeInputs.has(retired))
+  const substituted = [{ ...source[0], path: retired }, ...source.slice(1)]
+  assert.throws(() => checkInventory(substituted, 'source', policy), /Unreviewed native path/)
   assert(supplement.some(p => p.endsWith('.pyd')))
   assert(!supplement.includes('resources/runtime/node.exe'))
   checkInventory(source,'source',policy)

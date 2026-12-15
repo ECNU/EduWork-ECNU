@@ -10,6 +10,17 @@ import { schoolSkills, snapshotFiles } from './skills-files.mjs'
 const json = async path => JSON.parse(await readFile(path, 'utf8'))
 const write = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + '\n', { flag: 'wx' })
 
+// create-content-update visits siblings in English name order, then descends.
+// Preview that exact order before comparing a replacement to the signed files.
+function inSigningOrder(a, b) {
+  const left = a.path.split('/'), right = b.path.split('/')
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const order = left[i].localeCompare(right[i], 'en')
+    if (order) return order
+  }
+  return left.length - right.length
+}
+
 export async function preparePlan({ core, product, source, channel, output, revision, migration, configurationPlan, snapshot, replace = [], fetchImpl = fetch }) {
   if (replace.length && (migration || !snapshot)) throw Error('Only select replacements when updating Skills')
   if (!['stable', 'development'].includes(channel) || !source) throw Error('Unknown channel or platform')
@@ -60,6 +71,7 @@ export async function preparePlan({ core, product, source, channel, output, revi
       if (!names.size || replace.some(name => !files.some(row => changed(row.path) && row.path.startsWith(name + '/'))))
         throw Error('Select the Skill directories to replace')
       files = [...bundle.skills.files.filter(row => !changed(row.path)), ...files.filter(row => changed(row.path))]
+      files.sort(inSigningOrder)
       skills.entries = [...bundle.skills.entries.filter(row => !names.has(row.name)), ...skills.entries.filter(row => names.has(row.name))]
     }
     for (const entry of skills.entries) include(entry.requires)

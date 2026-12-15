@@ -82,13 +82,13 @@ async function fixture(t) {
     return manifest
   }
   const inputs = { core, identity, fetchImpl, seed, product }
-  async function stage(source, channel) {
+  async function stage(source, channel, revision = channel === 'stable' ? 11 : 12) {
     const dir = join(temp, source.directory, channel)
-    const value = channel === 'stable' ? 2 : 3
+    const value = revision === 11 ? 2 : 3
     await write(join(dir, 'configuration.json'), { organizations: [{ id: 'example', title: 'School' }], features: { maxConcurrentRequests: value } })
     await write(join(dir, 'calendar.json'), calendar)
     await write(join(dir, 'plan.json'), { channel, revision: 16, requires: { ...requires, platforms: [source.platform] },
-      configuration: { revision: channel === 'stable' ? 11 : 12, path: 'configuration.json', academicCalendars: ['calendar.json'] } })
+      configuration: { revision, path: 'configuration.json', academicCalendars: ['calendar.json'] } })
     await offer(dir, source.previous)
     const output = join(dir, 'initial')
     await preparePlan({ ...inputs, source, channel, output, revision: channel === 'stable' ? 17 : 18, snapshot, migration: true })
@@ -212,6 +212,33 @@ test('a targeted update preserves published files and cannot reuse a revision or
   const text = path => Buffer.from(bundle.skills.files.find(row => row.path === path).data, 'base64').toString()
   assert.equal(text('shared/help.md'), 'help')
   assert.match(text('knowledge-studio/SKILL.md'), /Updated$/)
+})
+
+test('promote a targeted development update without accepting a different snapshot at the same revision', async t => {
+  const f = await fixture(t)
+  const source = f.sources[0]
+  const { dir } = await f.stage(source, 'stable', 12)
+  await f.stage(source, 'development')
+  const path = join(f.snapshot, 'skills/knowledge-studio/SKILL.md')
+  const plan = join(f.snapshot, 'skills.json')
+  await write(plan, { ...await read(plan), revision: 2 })
+  const updated = '---\nname: knowledge-studio\n---\nUpdated'
+  await write(path, updated)
+  const args = { ...f.inputs, source, snapshot: f.snapshot, replace: ['knowledge-studio'] }
+  const preview = join(dir, 'preview'), output = join(dir, 'promoted')
+  await preparePlan({ ...args, channel: 'development', revision: 19, output: preview })
+  await f.offer(preview)
+  const promote = () => preparePlan({ ...args, channel: 'stable', revision: 20, output })
+  await write(path, updated + ' changed')
+  await assert.rejects(promote(), /Conflicting revision: skills/)
+  await write(path, updated)
+  await promote()
+  await f.offer(output)
+  const channels = await Promise.all(['development', 'stable'].map(channel =>
+    readChannel({ ...f.inputs, descriptor: source.current, platform: source.platform, channel })))
+  assert.deepEqual(channels[1].bundle, channels[0].bundle)
+  assert.deepEqual(channels[1].manifest.components, { configuration: 12, skills: 2 })
+  assert.equal(channels[0].manifest.bundle.sha256, channels[1].manifest.bundle.sha256)
 })
 
 test('prevent cross-channel component rollback and conflicting calendar or same-revision snapshots', () => {

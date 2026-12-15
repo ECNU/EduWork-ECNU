@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-15T09:24:32.512Z",
-  "fileSetSHA256": "15fa92972176022a264ac78294afc7f4575d0af65e7269846d7460380a5d0ae4",
+  "createdAt": "2026-12-15T09:31:46.177Z",
+  "fileSetSHA256": "eaf1e0fccd0e84a790cc38784a965119d642ba20f62b79a8ec1b377677e24593",
   "files": [
     {
       "path": ".gitattributes",
@@ -1865,7 +1865,7 @@
     },
     {
       "path": "edition/release/prepare-content-plan.mjs",
-      "sha256": "cbe4a838da2268adeac269e784e993fe8913edc8d671588e16fe47622d999621"
+      "sha256": "d30d29b5cb15a7f67eaa6ea72d84e77ed6edced5772b304ea6e4ae5762e57d2c"
     },
     {
       "path": "edition/release/prepare-skills-snapshot.mjs",
@@ -2137,7 +2137,7 @@
     },
     {
       "path": "edition/test/skills-feed.test.mjs",
-      "sha256": "92cbb299c2de7ca675094e157600aa3bfca421e8d65c0f5de5bc8f86a8e816a9"
+      "sha256": "1565139440e7275fd94adda5b42c3ddcbea5bdada9f780f204f107b1214ba76c"
     },
     {
       "path": "edition/test/skills-snapshot.test.mjs",

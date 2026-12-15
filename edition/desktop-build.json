@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "publisherDescriptors": "edition/desktop-020",
+  "publisherDescriptors": "edition/desktop-skills-v1",
   "verifyPublisherBootstrap": true,
   "validationScript": "edition/test/test-desktop-candidate.ps1"
 }

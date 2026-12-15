@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-15T08:56:23.408Z",
-  "fileSetSHA256": "ad8ed60567729838a4e9d8736efbb2c9dd0ff9c62b76b9531c9a88111e2c58d5",
+  "createdAt": "2026-12-15T09:24:32.512Z",
+  "fileSetSHA256": "15fa92972176022a264ac78294afc7f4575d0af65e7269846d7460380a5d0ae4",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "e6b1d27be3580f2038f0f0a7ee9614811e456d1a867f93accde4143420184634"
+      "sha256": "c8a9e593ebaa10fcbe86ba5d9267d4fa8f917b3328fc3fa2e3fbb1688a989f43"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -37,7 +37,7 @@
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
-      "sha256": "846e4dc5d8d3cbb0a8d38792d50bfce5b34ee8b2377b9aace14d7ad83ea00b93"
+      "sha256": "b21d58b1e83ba8292d088d6eb8ce6291b48797a9038ea58a3f01f666b9be8599"
     },
     {
       "path": ".github/workflows/validate-macos-signing.yml",
@@ -65,11 +65,11 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "7407c395904bb2efc6b037581720d18aad07825decacb0f5258caf0cf93a382e"
+      "sha256": "79cc32268d1c928e09861a89f522bacee5509de43ea14dfdea27456ec2186187"
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "93622751bd82bffd1623274b5fd395d921637342ff1d9d246ff893a5502109f5"
+      "sha256": "1d4070670e15ca2477c4073485b7c64fbaef56c0cc2de942a03c79c81ddac37c"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -401,7 +401,7 @@
     },
     {
       "path": "edition/desktop-build.json",
-      "sha256": "0802a5bdbbff5dac97932cab7e29f0ba1e874c75bafc4d64d02715e9af10fc70"
+      "sha256": "97419fa9058132e8a593a6850b7747c57f1c0980779869836099d4fcf6d31885"
     },
     {
       "path": "edition/desktop-examples/cernet.jsonc",
@@ -418,6 +418,14 @@
     {
       "path": "edition/desktop-examples/README.md",
       "sha256": "c928127aca13943a97bbe9cdfa8eb2d45f66a6f85f2ebbabead168408122914a"
+    },
+    {
+      "path": "edition/desktop-skills-v1/publisher-bootstrap.darwin.json",
+      "sha256": "af21d38263dac7c431a195151d453893aa5dd11a895802003b8ee34d5f776676"
+    },
+    {
+      "path": "edition/desktop-skills-v1/publisher-bootstrap.json",
+      "sha256": "15466960eece55f91dad77017e6200c9b02e95075a1cdca1ab10e1357aae7807"
     },
     {
       "path": "edition/desktop/configuration-options.json",
@@ -1856,8 +1864,20 @@
       "sha256": "96ca57ca8847961c2ad8b1fdf32b4f671daf2945cf3cbbf10397af46a9d58e83"
     },
     {
+      "path": "edition/release/prepare-content-plan.mjs",
+      "sha256": "cbe4a838da2268adeac269e784e993fe8913edc8d671588e16fe47622d999621"
+    },
+    {
       "path": "edition/release/prepare-skills-snapshot.mjs",
-      "sha256": "f4db35d11ab550d3dd8102fa0d024ff37f9673c4b67c8e530b1513cafcff4543"
+      "sha256": "32d011f373e275fe72b350a1d8cb65727d709f72cf287cfb4d42802e1620c4c8"
+    },
+    {
+      "path": "edition/release/skills-files.mjs",
+      "sha256": "f5f72f28fbc3941a47af50038ca35025cb82ebfa87d496b64682bca22b51414d"
+    },
+    {
+      "path": "edition/release/verify-skills-feed.mjs",
+      "sha256": "38ddbe257a1876f890ec98e692b85cbcea7d4e92008382e8b29152b406771880"
     },
     {
       "path": "edition/release/website-pointers.mjs",
@@ -1965,7 +1985,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "5b06c6b1d43a8fc1f7cc0c7cf1915aa22051d44567cb6afb0890a1a4046565a4"
+      "sha256": "9114e9cfba1158ccd57d145e752c2adfaf4c0ddecf665d6cc92876684c6b6c9e"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",
@@ -2114,6 +2134,10 @@
     {
       "path": "edition/test/runtime-resolver.mjs",
       "sha256": "3d3be0fed886098a5f819ec0129468f2c08e5dc87d5e88636080cfc77d258771"
+    },
+    {
+      "path": "edition/test/skills-feed.test.mjs",
+      "sha256": "92cbb299c2de7ca675094e157600aa3bfca421e8d65c0f5de5bc8f86a8e816a9"
     },
     {
       "path": "edition/test/skills-snapshot.test.mjs",

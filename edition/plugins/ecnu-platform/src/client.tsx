@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Button, Tooltip, IconCloseOutlineRegular, IconInfoOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import contribution from '../lib/typert.remote-client.js'
 import { styles } from './styles'
+import { DiagnosticAction } from './diagnostic-action'
 import { createWorkbenchBridge } from './workbench-bridge.mjs'
 
 export function AppIcon({ size = 16 }: any) {
@@ -146,6 +147,10 @@ export async function apply(ctx: any) {
     const off = inner.remote.$on('credentials/reference-updated', () => store.reconcileIdentity())
     inner.on('connection/reset', () => store.reset())
     inner.effect(() => () => { off(); store.dispose() })
+    // Optional extension: older About pages have no such slot and retain local export.
+    const slot = 'settings.about.diagnostics.actions'
+    inner.slots.inject(slot, () => inner.slots.register({ name: slot, id: 'ecnu-report',
+      inject: () => ({ store, submit: (input: any) => api('platformDiagnostics', input) }) }, DiagnosticAction))
     const kinds = new Set<string>()
     const bridge = createWorkbenchBridge(api, (target: string) => inner.sidebarRight.openTabs.getSnapshot().some((tab: any) => tab.kind === `ecnu-${target}`))
     const offTabs = inner.sidebarRight.openTabs.subscribe(() => bridge.reconcile(kinds))

@@ -15,6 +15,7 @@ test('institution RPC declarations pass the selected official strict loader', as
     const { validateTypertManifest } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-typert-loader')))
     for (const [folder, name] of [
       ['ecnu-account-resources', '@chatecnu-work/dsh-ecnu-account-resources'],
+      ['ecnu-platform', '@chatecnu-work/dsh-ecnu-platform'],
       ['chatecnu-active-heartbeat', '@chatecnu-work/dsh-chatecnu-active-heartbeat'],
     ]) {
       const module = await import(new URL(`../plugins/${folder}/lib/typert.host.js`, import.meta.url))

@@ -168,13 +168,14 @@ jobs:
         with:
           path: ${{ runner.temp }}/eduwork-cache/objects
           key: ${{ steps.cache-keys.outputs.native_key }}
+      # One school npm cache covers both the Runtime and the source toolchain.
       - name: Restore shared DSH npm cache
         id: restore-dsh-npm
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/npm-cache
-          key: ${{ steps.cache-keys.outputs.dsh_npm_key }}
-          restore-keys: ${{ steps.cache-keys.outputs.dsh_npm_restore_key }}
+          key: ${{ steps.cache-keys.outputs.npm_runtime_key }}-${{ steps.cache-keys.outputs.dsh_source_npm_key }}
+          restore-keys: ${{ steps.cache-keys.outputs.npm_runtime_restore_key }}
       - name: Build and validate the exact desktop archive
         timeout-minutes: ${{ matrix.script == 'windows' && 40 || matrix.platform == 'macos-x64' && 105 || 50 }}
         id: desktop
@@ -256,7 +257,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/npm-cache
-          key: ${{ steps.cache-keys.outputs.dsh_npm_key }}
+          key: ${{ steps.cache-keys.outputs.npm_runtime_key }}-${{ steps.cache-keys.outputs.dsh_source_npm_key }}
       - name: Collect bounded first-launch failure evidence
         if: failure() && steps.desktop.outcome == 'failure'
         env:

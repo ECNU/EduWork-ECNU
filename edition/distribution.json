@@ -155,6 +155,7 @@
       "config": {
         "profileID": "ecnu",
         "origin": "https://chat.ecnu.edu.cn",
+        "diagnosticReports": true,
         "announcements": true,
         "applications": true
       }

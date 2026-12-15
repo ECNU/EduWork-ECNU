@@ -36,6 +36,35 @@ test('campus defaults include points without silently changing account authoriza
   assert.deepEqual(old.plugins['eduwork-skill-settings'].defaultDisabled,[])
 })
 
+test('school desktop offers manual reporting on install and upgrade, preserving explicit opt-out', {skip:!core}, async t=>{
+  const {pluginConfigurationDefaults}=await import(pathToFileURL(join(core,'dsh-host/configuration-documentation.mjs')))
+  const {ConfigurationFile}=await import(pathToFileURL(join(core,'dsh-host/configuration-file.mjs')))
+  const {loadUserConfig}=await import(pathToFileURL(join(core,'dsh-host/user-config.mjs')))
+  const {configuration}=await import('../plugins/ecnu-platform/lib/core.js')
+  const fields=await json(new URL('../desktop/configuration-options.json',import.meta.url))
+  const id='ecnu-platform'
+  const plugin=edition.plugins.find(row=>row.id===id)
+  const plugins=pluginConfigurationDefaults([{insert:[plugin]}],fields)
+  assert.equal(plugins[id].diagnosticReports,true)
+  assert.equal(fields['plugins.ecnu-platform.diagnosticReports'][1],true)
+  const root=await mkdtemp(join(tmpdir(),'ecnu-report-defaults-'))
+  t.after(()=>rm(root,{recursive:true,force:true}))
+  for(const [label,previous,expected] of [['fresh',null,true],['upgrade',{announcements:false},true],['opt-out',{diagnosticReports:false},false]]){
+    const path=join(root,label+'.jsonc')
+    const file=new ConfigurationFile(path,join(root,label),{fields,defaults:{plugins}})
+    await file.open()
+    if(previous===null)await file.initialize({schemaVersion:1})
+    else await writeFile(path,JSON.stringify({schemaVersion:1,plugins:{[id]:previous}}))
+    await file.document()
+    const settings=loadUserConfig(path).pluginConfig[id]
+    assert.equal(configuration(settings).diagnosticReports,expected,label)
+    if(label==='upgrade')assert.equal(settings.announcements,false)
+    const saved=await readFile(path,'utf8')
+    await file.document()
+    assert.equal(await readFile(path,'utf8'),saved,label+' remains stable after documenting again')
+  }
+})
+
 test('assembled campus services are active by default and respect native disable preferences', {skip:!core||!runtime},async()=>{
   const require=createRequire(join(resolve(runtime),'package.json'))
   const boot=await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-app-boot')))

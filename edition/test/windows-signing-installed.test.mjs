@@ -19,14 +19,18 @@ const fixture=async t=>{
   return dir
 }
 
-test('only explicitly listed dual previews request two outer signatures',async()=>{
+test('development releases keep both Windows targets without listing each build',async()=>{
   assert.deepEqual(outerTargets(product,version),['EduWork-ECNU-Setup.exe','EduWork@ECNU-Setup-0.4.16-dev.20261213.1-x64.exe'])
-  for (const next of ['0.4.16-dev.20261213.2', '0.4.16-dev.20261215.1']) {
-    assert.equal(hasDevInstaller(next),true)
+  for (const next of ['0.4.16-dev.20261213.2', '0.4.16-dev.20261215.1', '0.4.16-dev.20261215.2',
+    '0.4.16-dev.20261217.1', '0.4.17-dev.20270101.10', '0.5.0-dev.20270301.1', '1.0.0-dev.20271201.1']) {
+    assert.equal(hasDevInstaller(next),true,next)
     assert.deepEqual(outerTargets(product,next),['EduWork-ECNU-Setup.exe',setupFile(next)])
   }
-  for (const v of ['0.4.16-dev.20261213.3','0.4.16-dev.20261215.2','0.4.15-dev.20261202.1','0.4.15','0.4.16','0.4.17',undefined]) {
-    assert(!hasDevInstaller(v))
+  for (const v of ['0.4.16-dev.20261213.3', '0.4.16-dev.20261214.1', '0.4.15-dev.20261202.1',
+    '0.4.15-dev.20261217.1', '0.4.15', '0.4.16', '0.4.17', '0.4.16-rc.1', '0.4.16-dev.20261217.0',
+    '0.4.16-dev.20261217.01', '0.4.16-dev.20261217.1+local', '0.4.16-dev.20270229.1', '0.4.16-dev.20261217.1/path',
+    '0.04.16-dev.20261217.1', undefined, null, [version]]) {
+    assert.equal(hasDevInstaller(v),false,String(v))
     assert.deepEqual(outerTargets(product,v),['EduWork-ECNU-Setup.exe'])
     assert.deepEqual(await validateInstalledFeed(null,{version:v}),[])
     await assert.rejects(validateInstalledFeed(null,{version:v,signedInstaller:{}}))
@@ -79,6 +83,7 @@ test('installed projection preserves native and bootstrap files without portabil
 
 test('development metadata and block map describe only the final executable bytes',
   {skip:process.env.EDUWORK_TEST_INSTALLED_FEED!=='true'},async t=>{
+  const version='0.4.16-dev.20261217.1'
   const root=await fixture(t),publish=join(root,'out')
   const name=setupFile(version),executable=join(root,name)
   await mkdir(publish)
@@ -132,7 +137,8 @@ test('NSIS keeps the reviewed uninstaller separate from the portable release',as
 })
 
 
-test('pilot plan keeps the ZIP lineage unchanged and never writes a stable route',async()=>{
+test('a new dev keeps ZIP updates and offers only same-version migration',async()=>{
+  const version='0.4.16-dev.20261217.1'
   const { pilotPlan }=await import('../release/installer-feed.mjs')
   const base='https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com/chatecnu-work/releases-bridge/development/'
   const portable={version,distribution,channel:'development',target:'windows-amd64',artifacts:[{fileName:'portable.zip'}]}
@@ -144,7 +150,7 @@ test('pilot plan keeps the ZIP lineage unchanged and never writes a stable route
   assert.equal(manifest.portableMigration,undefined)
   assert.equal(manifest.portableMigrationSameVersion.fileName,setupFile(version))
   assert.equal(portable.portableMigrationSameVersion,undefined)
-  for(const mutation of [{channel:'stable'},{portableMigration:{}},{version:'0.4.15'}]){
+  for(const mutation of [{channel:'stable'},{portableMigration:{}},{portableMigrationSameVersion:{}},{version:'0.4.15'}]){
     assert.throws(()=>pilotPlan({...portable,...mutation},version,assets,base+version+'/'))
   }
   assert.throws(()=>pilotPlan(portable,version,assets,'https://example.org/development/'+version+'/'))

@@ -4,15 +4,28 @@ import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir,stat,link,copyFile} from 'node:fs/promises'
 import {constants} from 'node:fs'
 import {join,resolve,basename} from 'node:path'
-import {fileURLToPath} from 'node:url'
+import {fileURLToPath,pathToFileURL} from 'node:url'
 import {coreModules,fileHash,windowsManifest,macSigningReceipt} from './oss-deltas.mjs'
 const json=async p=>JSON.parse((await readFile(p,'utf8')).replace(/^\uFEFF/,''))
-export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fullReceipt,fullManifest,baseURL,output}){
+export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fullReceipt,fullManifest,baseURL,output,directInstallVersion}){
  const m=await coreModules(core),receipt=await json(join(deltaDirectory,'delta-receipt.json')),full=await json(fullReceipt)
  assert.equal(receipt.verified,true);assert.equal(receipt.coreCommit,m.coreCommit);assert.equal(full.passed,true)
  assert.equal(full.coreCommit,m.coreCommit);assert.equal(full.edition,'EduWork-ECNU')
  assert.equal(basename(full.asset.name),full.asset.name);assert.ok(!full.asset.name.includes('\\'))
  assert.equal(receipt.version,full.version);assert.equal(receipt.target.archive.name,full.asset.name)
+ let directInstall
+ if(directInstallVersion!==undefined){
+  assert.equal(receipt.platform,'windows')
+  assert.equal(receipt.channel,'development')
+  assert.equal(directInstallVersion,receipt.version,'Direct install must name this exact release')
+  assert(hasDevInstaller(receipt.version),'Direct install requires a dual-package Windows preview')
+  // Both receipts and the clean checkout above identify the same locked core.
+  const {installerInclude}=await import(pathToFileURL(join(core,'scripts/pack-windows-installer.mjs')))
+  const distribution='eduwork-chatecnu'
+  directInstall={version:directInstallVersion,installerInclude:installerInclude({
+   distribution,appId:`org.eduwork.${distribution}.electron`,productVersion:directInstallVersion
+  })}
+ }
  assert.equal(receipt.target.archive.sha256,full.asset.sha256);assert.equal(receipt.target.archive.bytes,full.asset.bytes)
  const archive=join(archiveDirectory,full.asset.name)
  assert.equal(await fileHash(archive),full.asset.sha256);assert.equal((await stat(archive)).size,full.asset.bytes)
@@ -37,10 +50,13 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
   const manifest=windowsManifest(await json(fullManifest),receipt,baseURL)
   if(hasDevInstaller(receipt.version)){
    const {preparePilot}=await import('./installer-feed.mjs')
-   const pilot=await preparePilot(manifest,full,archiveDirectory,baseURL)
+   const pilot=await preparePilot(manifest,full,archiveDirectory,baseURL,directInstall)
    await save('windows-installed-plan.json',pilot.plan)
    await save('update-windows-amd64.json',pilot.manifest)
-  }else await save('update-windows-amd64.json',manifest)
+  }else{
+   assert(!('portableMigration' in manifest||'portableMigrationSameVersion' in manifest),'Unexpected migration in a single-package feed')
+   await save('update-windows-amd64.json',manifest)
+  }
  }else{
   assert.equal(receipt.platform,'macos');assert.ok(full.softwareAutoUpdate??full.sparkleEnabled)
   await save('macos-signing-receipt.json',macSigningReceipt(full,receipt))
@@ -51,12 +67,20 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
   }
  }
  const result={version:receipt.version,channel:receipt.channel,platform:receipt.platform,coreCommit:m.coreCommit,deltaReceiptSHA256:await fileHash(join(deltaDirectory,'delta-receipt.json')),fullReceiptSHA256:await fileHash(fullReceipt),fullArchive:receipt.target.archive,files:receipt.files,verified:true}
+ if(directInstallVersion!==undefined)result.directInstallVersion=directInstallVersion
  await save('feed-inputs.json',result);return result
 }
 async function main(){
- const args=process.argv.slice(2),o={};for(let i=0;i<args.length;i+=2){assert.match(args[i],/^--[a-z-]+$/);assert.ok(args[i+1]);o[args[i].slice(2)]=args[i+1]}
- for(const k of ['core','delta-directory','archive-directory','full-receipt','base-url','output'])assert.ok(o[k],`Missing --${k}`)
- const result=await prepareFeedInputs({core:resolve(o.core),deltaDirectory:resolve(o['delta-directory']),archiveDirectory:resolve(o['archive-directory']),fullReceipt:resolve(o['full-receipt']),fullManifest:o['full-manifest'],baseURL:o['base-url'],output:resolve(o.output)})
+ const required=['core','delta-directory','archive-directory','full-receipt','base-url','output']
+ const args=process.argv.slice(2),o={}
+ for(let i=0;i<args.length;i+=2){
+  const key=args[i].slice(2)
+  assert(args[i].startsWith('--')&&[...required,'full-manifest','direct-install-version'].includes(key),`Unknown option: ${args[i]}`)
+  assert(!Object.hasOwn(o,key),`Duplicate option: ${args[i]}`)
+  assert.ok(args[i+1]);o[key]=args[i+1]
+ }
+ for(const k of required)assert.ok(o[k],`Missing --${k}`)
+ const result=await prepareFeedInputs({core:resolve(o.core),deltaDirectory:resolve(o['delta-directory']),archiveDirectory:resolve(o['archive-directory']),fullReceipt:resolve(o['full-receipt']),fullManifest:o['full-manifest'],baseURL:o['base-url'],output:resolve(o.output),directInstallVersion:o['direct-install-version']})
  console.log(JSON.stringify({version:result.version,platform:result.platform,files:result.files.length,verified:result.verified}))
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await main()

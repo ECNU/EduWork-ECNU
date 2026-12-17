@@ -137,7 +137,7 @@ test('NSIS keeps the reviewed uninstaller separate from the portable release',as
 })
 
 
-test('a new dev keeps ZIP updates and offers only same-version migration',async()=>{
+test('a new dev defaults to ZIP updates and voluntary same-version migration',async()=>{
   const version='0.4.16-dev.20261217.1'
   const { pilotPlan }=await import('../release/installer-feed.mjs')
   const base='https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com/chatecnu-work/releases-bridge/development/'
@@ -154,6 +154,29 @@ test('a new dev keeps ZIP updates and offers only same-version migration',async(
     assert.throws(()=>pilotPlan({...portable,...mutation},version,assets,base+version+'/'))
   }
   assert.throws(()=>pilotPlan(portable,version,assets,'https://example.org/development/'+version+'/'))
+})
+
+test('direct upgrade requires this exact dev and a confirmation-capable installer, keeping both feeds',async()=>{
+  const { pilotPlan }=await import('../release/installer-feed.mjs')
+  const version='0.4.16-dev.20261217.1',name=setupFile(version)
+  const base=new URL(feedURL).origin+'/chatecnu-work/releases-bridge/development/'+version+'/'
+  const portable={version,distribution,channel:'development',target:'windows-amd64',
+    artifacts:[{fileName:'portable.zip',deltas:[{fileName:'patch.zip'}]}]}
+  const assets=[name,name+'.blockmap','dev.yml'].map((name,i)=>({name,bytes:i+1,sha256:'a'.repeat(64)}))
+  const same=pilotPlan(portable,version,assets,base)
+  const opt={version,installerInclude:'!macro customInit\r\n  !insertmacro EduWorkConfirmPortableMigration\r\n!macroend'}
+  const direct=pilotPlan(portable,version,assets,base,opt)
+  assert.deepEqual(direct.manifest,{...portable,portableMigration:same.manifest.portableMigrationSameVersion})
+  assert(!('portableMigrationSameVersion' in direct.manifest))
+  assert.deepEqual(direct.plan,same.plan)
+  assert.deepEqual(pilotPlan(portable,version,assets,base),same)
+  assert.throws(()=>pilotPlan(portable,version,assets,base,{...opt,version:'latest'}),/exact release/)
+  for(const installerInclude of ['','!macro EduWorkConfirmPortableMigration','!macro customInit\n; !insertmacro EduWorkConfirmPortableMigration','!macro customInstall\n  !insertmacro EduWorkConfirmPortableMigration']){
+    assert.throws(()=>pilotPlan(portable,version,assets,base,{...opt,installerInclude}),/confirmation/)
+  }
+  for(const change of [{channel:'stable'},{target:'macos-arm64'},{portableMigrationSameVersion:null},{portableMigration:{}}]){
+    assert.throws(()=>pilotPlan({...portable,...change},version,assets,base,opt))
+  }
 })
 
 test('only the four locked unsigned DLLs with absent certificate tables allow preparation',async t=>{

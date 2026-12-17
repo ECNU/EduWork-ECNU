@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-17T02:58:20.784Z",
-  "fileSetSHA256": "0075093379199594a3c56cb293cd102a9df4fbbf4a4463e793009a7ee7f64d13",
+  "createdAt": "2026-12-17T09:06:56.541Z",
+  "fileSetSHA256": "7e8d618a4a1b2bb78e0eaf6e7aab0d0a3c616370a68b173804bc26b318a09ca0",
   "files": [
     {
       "path": ".gitattributes",
@@ -125,7 +125,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "9c2cce8dfec01642ae23221ec1601a6bdb851ba1abc17a0e25677804896dd6d8"
+      "sha256": "c5db839d8d6578dc39a428e510ce60c7b30d8a16e4de6312228d2931df17f865"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -285,7 +285,7 @@
     },
     {
       "path": "docs/WINDOWS-SIGNING.md",
-      "sha256": "94aeb9ece9978e02db2f2b9785963a5c9fd3db26d51b97dd4c8b6d17ac221a4a"
+      "sha256": "2fc85883e25120cd3e522c42d1c996b04f624d70e7ee50ed3544b3385700f592"
     },
     {
       "path": "edition/adapters/browser/build.mjs",
@@ -1769,7 +1769,7 @@
     },
     {
       "path": "edition/release/installer-feed.mjs",
-      "sha256": "ab4ec02ca796fa11f35cc18cc1928c2d9523f06ef5abe8ffcae63771124da4a4"
+      "sha256": "54fd4d6091be2b175c355241cb6dd04faef717e1edbabfc10069fe79f063cbdf"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -1865,7 +1865,7 @@
     },
     {
       "path": "edition/release/oss-feed-inputs.mjs",
-      "sha256": "96ca57ca8847961c2ad8b1fdf32b4f671daf2945cf3cbbf10397af46a9d58e83"
+      "sha256": "a728c5e4c9051445ac6d4c6392fb6f83368abcfd59e91622bea5488259d00fd1"
     },
     {
       "path": "edition/release/prepare-skills-snapshot.mjs",
@@ -2129,7 +2129,7 @@
     },
     {
       "path": "edition/test/oss-deltas.test.mjs",
-      "sha256": "e865ce1f8a2d44e05f65ea359fe0c8750a59b681c7ebfca32faaed702512358e"
+      "sha256": "f511f611038cb3c59e53a2f752dd08aa521adea9b457fa264b096eca28f145c2"
     },
     {
       "path": "edition/test/remote-configuration.test.mjs",
@@ -2165,7 +2165,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "682d49b23bd7cc7fde07b7aa9ce9a0efdcb708fa9c7955b1d1b232e47731416c"
+      "sha256": "3d82fb3ca20cb40a61a3dc053dca0ef634db2756f69ab01319cf25c8fa02d076"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",

@@ -59,6 +59,11 @@ test('actual public delta builder supports dev-to-dev and manifest keeps full fa
  const inputs={core,deltaDirectory:output,archiveDirectory:f.cache,fullReceipt,fullManifest,baseURL:'https://example.org/development/'+version+'/'}
  const ready=await prepareFeedInputs({...inputs,output:join(f.root,'feed')})
  assert.equal(ready.verified,true)
+ await assert.rejects(prepareFeedInputs({...inputs,directInstallVersion:version,output:join(f.root,'legacy')}),/dual-package/)
+ await assert.rejects(prepareFeedInputs({...inputs,directInstallVersion:from,output:join(f.root,'mismatch')}),/exact release/)
+ const injected=join(f.root,'injected.json')
+ await writeFile(injected,JSON.stringify({...full,portableMigration:{}}))
+ await assert.rejects(prepareFeedInputs({...inputs,fullManifest:injected,output:join(f.root,'injected')}),/Unexpected migration/)
  await assert.rejects(prepareFeedInputs({...inputs,baseURL:'https://example.org/stable/'+version+'/',output:join(f.root,'bad-channel')}),/namespaces/)
  const wrong=structuredClone(result);wrong.deltas[0].sha256='f'.repeat(64)
  await writeFile(join(output,'delta-receipt.json'),JSON.stringify(wrong))

@@ -13,6 +13,14 @@
 - 第三方原生文件按 DOS/PE 文件头识别 Windows PE 后检查原有签名；随依赖附带的 Mach-O/ELF 不调用 Authenticode。损坏或截断的 PE 仍拒绝，所有非自有文件继续参与完整 manifest 哈希比对，不重签第三方文件。
 - 最终包含全量 ZIP、Setup ZIP、版本化 `EduWork-ECNU-<version>-windows-x64-setup.exe`、对应 SHA256、签名来源回执及从已发布旧版本生成的差分。更新器仍使用原全量 ZIP 和差分协议。
 
+### Windows 开发预览版
+
+从 `0.4.16-dev.20261215.1` 起，基础版本至少为 `0.4.16`、日期自 2026 年 12 月 15 日起的规范 `X.Y.Z-dev.YYYYMMDD.N` 发行候选同时准备便携版和标准安装版。保留 12 月 13 日两次双包试点的校验方式。稳定版和其他历史版本沿用原有规则。
+
+- 可签名的开发预览候选使用已批准的说明和开发版号，工作流参数为 `development=false`、`publish=false`。单纯的测试构建不进入这条签名流程。
+- 同一提交应验收两种包。便携更新保留 ZIP 和可用差分，安装版另验安装器、`.blockmap` 和 `dev.yml`。两组更新清单均需独立核验和投送。
+- 默认保留便携升级和同版自愿切换。某一开发版获准直升且安装器已支持迁移确认后，可在[准备 OSS 清单](OSS_UPDATES.md#开发版便携升级到标准安装版)时单独启用。两种策略使用同一组已签名原包。
+
 ## 操作顺序
 
 1. 合并审核过的源码、证书策略和已确认发布说明；运行 **Build ECNU desktop release candidates**，`platform=both`、`publish=false`。记录成功运行 ID 和精确提交。

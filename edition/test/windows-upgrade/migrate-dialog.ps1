@@ -29,7 +29,23 @@ $limit = [DateTime]::UtcNow.AddSeconds(100)
 $title = if ($Action -eq 'conflict') { '安装版已有数据' } else { '升级到标准安装版？' }
 do {
     Start-Sleep -Milliseconds 200
-    $dialog = [MigrationDialog]::FindWindow('#32770', $title)
+    if ($Action -eq 'conflict') {
+        # Electron can show the warning as a task dialog. Check its own
+        # process and title instead of assuming an NSIS control class.
+        $process = Get-Process -Id $ExpectedPid
+        if ($process.Path -ne $Installer) { throw 'Unexpected application' }
+        $dialog = $process.MainWindowHandle
+        if ($dialog -eq [IntPtr]::Zero) { continue }
+        if ($process.MainWindowTitle -ne $title) {
+            if ($lastTitle -ne $process.MainWindowTitle) {
+                $lastTitle = $process.MainWindowTitle
+                Write-Output "Waiting for conflict warning, current window: $lastTitle"
+            }
+            continue
+        }
+    } else {
+        $dialog = [MigrationDialog]::FindWindow('#32770', $title)
+    }
     if ($dialog -eq [IntPtr]::Zero -or ![MigrationDialog]::IsWindowVisible($dialog)) { continue }
     [uint32]$ownerId = 0
     $null = [MigrationDialog]::GetWindowThreadProcessId($dialog, [ref]$ownerId)

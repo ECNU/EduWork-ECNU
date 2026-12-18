@@ -196,11 +196,13 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   const before = await readFile(log)
   const retry = await store.write({sourceRoot: source, sourceVersion: from, installerVersion: version})
   const application = join(installed, exe)
-  const child = spawn(application, [], {cwd: installed, windowsHide: true, stdio: 'ignore'})
+  // The conflict prompt is the first window. A hidden shell launch would
+  // suppress precisely the dialog this isolated UI test must interact with.
+  const child = spawn(application, [], {cwd: installed, stdio: 'ignore'})
   const exited = once(child, 'exit')
   execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-File', dialog, '-Action', 'conflict',
     '-Installer', application, '-ExpectedPid', String(child.pid)],
-  {stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true, timeout: 120_000})
+  {stdio: 'inherit', windowsHide: true, timeout: 120_000})
   await waitFor('application to exit on conflict', () => child.exitCode !== null)
   assert.equal((await exited)[0], 0)
   assert.equal(store.read().id, retry.id)
@@ -208,6 +210,7 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   assert.equal(await readFile(marker, 'utf8'), id)
   assert(before.equals(await readFile(log)), 'Conflict entered the workbench')
   await data.imported(receipt)
+  assert.deepEqual(await read(config), userSettings)
   const result = {from, version, cancelled: true, imported: receipt.files, originalPreserved: true,
     workspaceMoved: true, sessionV4Remapped: true, attachmentAndProfilePreserved: true, oldEntryRedirected: true,
     conflictProtected: true, shortcuts}

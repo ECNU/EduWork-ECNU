@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T04:28:15.490Z",
-  "fileSetSHA256": "a00fb639ad521dc9932e7c6bbf8bf7600d35bdd76e08713e40f0661bd4c54a28",
+  "createdAt": "2026-12-18T04:36:55.304Z",
+  "fileSetSHA256": "ba4ca78463cd76c7ffba3860dd5ddecbf1930594f63bb36efd4a8b7a56393ca6",
   "files": [
     {
       "path": ".gitattributes",
@@ -2205,11 +2205,11 @@
     },
     {
       "path": "edition/test/windows-upgrade/migrate-dialog.ps1",
-      "sha256": "36df2c4cc8c5d07b42bbccd854a90243cf7014bf25ce990621506461acc40ab5"
+      "sha256": "b661cfbd79f36d98b2643a49e6be36cc052fa408a8d00911255688873e19851d"
     },
     {
       "path": "edition/test/windows-upgrade/migrate.mjs",
-      "sha256": "4491a7c95b49e18598c337be1c19e499a09e289e9836643fe5256628d1828cef"
+      "sha256": "42861c8bc6ad8fc141284c01ebc52c7efe1ce96f6a7e667bfce0573916e1aaaa"
     },
     {
       "path": "edition/test/windows-upgrade/shared.mjs",

@@ -69,6 +69,8 @@ Windows 开发预览版双包默认写入 `portableMigrationSameVersion`。便�
 
 官网指针只包含安装包信息，不含客户端的增量条目，也不能覆盖 Windows 更新 ZIP 清单或 Mac appcast。无需为更换下载版本重新构建网站。
 
+Windows 双包开发预览版以标准安装版为官网主下载。生成器在 `latest-windows-amd64-exe.json` 增加 `installedArtifact`（`installed-exe`），保留 `artifacts[0]` 便携 EXE 和 `fallbackArtifact` 便携 ZIP，兼容旧页面。三份文件及各自的 `.sha256` 都要上传到同一渠道的版本目录，逐一验收后再切换官网指针。双包版本缺少标准安装版时停止发布官网指针。稳定版和早期单包版本沿用原有规则。
+
 保存本次已发布 GitHub Release 的 JSON 后，可单独准备四份指针，再在部署后验证线上结果：
 
 ```sh

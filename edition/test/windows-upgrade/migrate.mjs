@@ -7,8 +7,8 @@ import {basename, dirname, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {sha256File as sha256} from '../../release/windows-signing/util.mjs'
-import {checkShortcuts} from './installed.mjs'
-import {seedHistory, unzip} from './shared.mjs'
+import {acceptLaunch, checkShortcuts} from './installed.mjs'
+import {seedHistory, unzip, userSettings} from './shared.mjs'
 
 const distribution = 'eduwork-chatecnu'
 const desktopFile = 'resources/app/eduwork.desktop.json'
@@ -116,6 +116,8 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   assert.equal(identity.portableMigration, true)
   assert.equal(basename(setup), identity.productName + '-Setup-' + version + '-x64.exe')
   const data = await seed(source, target, sessionProjectKey, sessionDirectoryCwd)
+  const config = join(source, 'config/eduwork.jsonc')
+  await writeFile(config, JSON.stringify(userSettings))
   const size = (await stat(setup)).size, digest = await sha256(setup)
   await mkdir(cache, {recursive: true})
   record('portable-ready', {from, version, helperSHA256: await sha256(helper), setupSHA256: digest})
@@ -154,11 +156,19 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   assert.equal(desktop.distribution, distribution)
   await data.unchanged()
   await data.imported(receipt)
-  execFileSync(helper, ['portable-migration', '--mode', 'probe', '--distribution', distribution,
-    '--parent-pid', String(process.pid)], {windowsHide: true, stdio: 'ignore', timeout: 30_000})
+  assert.deepEqual(await read(config), userSettings)
+  record('import-verified', {workspaceMoved: true, sessionV4Remapped: true})
   const shortcuts = await checkShortcuts()
+  // After import there is no pending intent to probe. Open the actual old
+  // portable executable and require it to start a fresh installed process.
+  const log = join(target, 'data', distribution + '-electron', 'logs/desktop-start.json')
+  const first = await acceptLaunch(log, version, null, true)
+  record('installed-first-start', {shortcuts})
+  execFileSync(join(source, exe), [], {cwd: source, windowsHide: true, stdio: 'ignore', timeout: 90_000})
+  await acceptLaunch(log, version, first, false)
+  await data.imported(receipt)
   const result = {from, version, cancelled: true, imported: receipt.files, originalPreserved: true,
-    workspaceMoved: true, sessionV4Remapped: true, attachmentAndProfilePreserved: true, installedProbe: true, shortcuts}
+    workspaceMoved: true, sessionV4Remapped: true, attachmentAndProfilePreserved: true, oldEntryRedirected: true, shortcuts}
   record('migration-verified', result)
   return result
 }

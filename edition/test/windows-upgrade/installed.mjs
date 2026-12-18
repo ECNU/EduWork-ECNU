@@ -7,7 +7,7 @@ import {basename, dirname, join} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {promisify} from 'node:util'
 import {feedURL, setupFile} from '../../release/windows-signing/installed-id.mjs'
-import {seedHistory} from './shared.mjs'
+import {seedHistory, userSettings} from './shared.mjs'
 
 const exec = promisify(execFile)
 const distribution = 'eduwork-chatecnu'
@@ -77,7 +77,7 @@ async function checkLayout(version) {
 
 // Wait for a fresh native bridge receipt and the real window, then use normal
 // window close. A stale receipt, early exit or tray-only process cannot pass.
-async function acceptLaunch(log, version, previous, updated) {
+export async function acceptLaunch(log, version, previous, updated) {
   for (const end = Date.now() + 180_000; Date.now() < end; await sleep(500)) {
     const start = await json(log).catch(error => {
       if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
@@ -95,12 +95,14 @@ async function acceptLaunch(log, version, previous, updated) {
           (($command -match '(?:^|\\s)--updated(?:\\s|$)') -ne ($env:QA_UPDATE -eq '1'))) {
         throw 'Unexpected restart arguments'
       }
-      for ($i=0; $i -lt 120 -and $p.MainWindowHandle -eq [IntPtr]::Zero; $i++) {
+      for ($i=0; $i -lt 120; $i++) {
+        if ($p.MainWindowHandle -ne [IntPtr]::Zero -and $p.Responding) { break }
         Start-Sleep -Milliseconds 500
         $p.Refresh()
         if ($p.HasExited) { throw 'Desktop exited before showing a window' }
       }
-      if ($p.MainWindowHandle -eq [IntPtr]::Zero -or !$p.Responding) { throw 'No responsive desktop window' }
+      if ($p.MainWindowHandle -eq [IntPtr]::Zero) { throw 'Desktop window not visible' }
+      if (!$p.Responding) { throw 'Desktop not responding' }
       if (!$p.CloseMainWindow() -or !$p.WaitForExit(60000) -or $p.ExitCode -ne 0) {
         throw 'Desktop did not shut down cleanly'
       }
@@ -127,10 +129,7 @@ export async function run({oldSetup, setup, version, from, record}) {
   const profile = join(state, 'data', distribution + '-electron')
   const log = join(profile, 'logs/desktop-start.json')
   await mkdir(dirname(config), {recursive: true})
-  await writeFile(config, JSON.stringify({schemaVersion: 1, desktop: {closeAction: 'exit'},
-    updates: {provider: 'disabled'}, organizations: [{schemaVersion: 'dsh-oidc/v1alpha1',
-      id: 'ci-example', displayName: 'CI example', oidc: {issuer: 'https://identity.example.test',
-        clientId: 'synthetic-ci-client', scopes: ['openid', 'profile']}}]}), {flag: 'wx'})
+  await writeFile(config, JSON.stringify(userSettings), {flag: 'wx'})
   await windows(links + `
     $target = Join-Path $desktop 'EduWork@ECNU.lnk'
     if (Test-Path -LiteralPath $target) { throw 'Expected an empty desktop slot' }
@@ -139,7 +138,7 @@ export async function run({oldSetup, setup, version, from, record}) {
     $shortcut.WorkingDirectory = Split-Path $env:QA_EXE
     $shortcut.Save()
     $entry = Find-InstalledLink $menu $true
-    Start-Process -WindowStyle Hidden -FilePath $entry
+    Invoke-Item -LiteralPath $entry
   `)
   const old = await acceptLaunch(log, from, null, false)
   await checkShortcuts()
@@ -173,7 +172,7 @@ export async function run({oldSetup, setup, version, from, record}) {
   record('installed-restart', {version, autoLaunch: true})
   await windows(links + `
     $entry = Find-InstalledLink $desktop $false
-    Start-Process -WindowStyle Hidden -FilePath $entry
+    Invoke-Item -LiteralPath $entry
   `)
   await acceptLaunch(log, version, current, false)
   await preserved()

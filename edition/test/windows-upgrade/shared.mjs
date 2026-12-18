@@ -5,6 +5,10 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {run} from '../../release/windows-signing/util.mjs'
 
+export const userSettings = {schemaVersion: 1, desktop: {closeAction: 'exit'}, updates: {provider: 'disabled'},
+  organizations: [{schemaVersion: 'dsh-oidc/v1alpha1', id: 'ci-example', displayName: 'CI example',
+    oidc: {issuer: 'https://identity.example.test', clientId: 'synthetic-ci-client', scopes: ['openid', 'profile']}}]}
+
 // Only extract a previously hash-checked school release on a disposable runner.
 // Use 7-Zip here: the Windows system tar is sensitive to non-ANSI resource names.
 export async function unzip(archive, dest) {

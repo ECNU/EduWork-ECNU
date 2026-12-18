@@ -11,7 +11,7 @@ import {basename, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {pathToFileURL} from 'node:url'
 import {sha256File, writeJSON} from '../../release/windows-signing/util.mjs'
-import {seedHistory, unzip} from './shared.mjs'
+import {seedHistory, unzip, userSettings as settings} from './shared.mjs'
 
 const read = async path => JSON.parse(await readFile(path, 'utf8'))
 const executable = 'EduWork-Electron.exe'
@@ -84,9 +84,6 @@ export async function run({work, oldZip, zip, version, from, core, record}) {
   const preferences = join(state, 'update-preferences.json')
   const policy = {schemaVersion: 1, policy: 'development', source: 'user'}
   await writeJSON(preferences, policy)
-  const settings = {schemaVersion: 1, desktop: {closeAction: 'exit'}, updates: {provider: 'disabled'},
-    organizations: [{schemaVersion: 'dsh-oidc/v1alpha1', id: 'ci-example', displayName: 'CI example',
-      oidc: {issuer: 'https://identity.example.test', clientId: 'synthetic-ci-client', scopes: ['openid', 'profile']}}]}
   await writeFile(config, JSON.stringify(settings))
   const markers = [join(home, 'attachments/user.json'), join(workspace, '资料.json'), join(app, 'unmanaged.json')]
   for (const [index, file] of markers.entries()) await writeJSON(file, {fixture: index})

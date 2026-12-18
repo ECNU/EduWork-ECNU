@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T04:15:33.036Z",
-  "fileSetSHA256": "64f14dce20ab4954c160119b5c6f130b4a9f2a65b0f50147e4c9c30c2bcd9cc4",
+  "createdAt": "2026-12-18T04:28:15.490Z",
+  "fileSetSHA256": "a00fb639ad521dc9932e7c6bbf8bf7600d35bdd76e08713e40f0661bd4c54a28",
   "files": [
     {
       "path": ".gitattributes",
@@ -2197,7 +2197,7 @@
     },
     {
       "path": "edition/test/windows-upgrade/installed.mjs",
-      "sha256": "e247475ad5d8b0b239c644accc1919781275cf4eac503de66a5fd282339dcc33"
+      "sha256": "413bf80f3b001eb02819d3bb70a865e99ab4a8306b5d683223b31546ed911126"
     },
     {
       "path": "edition/test/windows-upgrade/legacy.mjs",
@@ -2205,11 +2205,11 @@
     },
     {
       "path": "edition/test/windows-upgrade/migrate-dialog.ps1",
-      "sha256": "20740c784429a837c53b600dc71fb976213d57c8c24862e0cf20038fd951f1b8"
+      "sha256": "36df2c4cc8c5d07b42bbccd854a90243cf7014bf25ce990621506461acc40ab5"
     },
     {
       "path": "edition/test/windows-upgrade/migrate.mjs",
-      "sha256": "efce52e34ecd0945fd16f3d5daf36ddf46fb7d6993475a363340935e4bd63bf9"
+      "sha256": "4491a7c95b49e18598c337be1c19e499a09e289e9836643fe5256628d1828cef"
     },
     {
       "path": "edition/test/windows-upgrade/shared.mjs",

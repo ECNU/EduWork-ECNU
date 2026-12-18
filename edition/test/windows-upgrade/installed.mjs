@@ -86,6 +86,15 @@ export async function acceptLaunch(log, version, previous, updated) {
     assert.equal(start.productVersion, version)
     assert.equal(typeof start.startedAt, 'string')
     assert(Number.isSafeInteger(start.pid) && start.pid > 0)
+    // The native bridge writes its receipt while the BootPage can still be
+    // visible. Let the Host commit any first-start configuration before quit.
+    const journal = join(roots().state, 'data/configuration/state.json')
+    await sleep(10000)
+    const config = await json(journal).catch(error => {
+      if (error.code !== 'ENOENT') throw error
+    })
+    if (config?.trial) continue
+    console.log('installed-start', {pid: start.pid, updated, revision: start.configurationRevision, initialized: config?.initialized})
     await windows(`
       $p = Get-Process -Id ([int]$env:QA_PID)
       $null = $p.Handle

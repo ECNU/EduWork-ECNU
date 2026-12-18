@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {execFileSync, spawn} from 'node:child_process'
+import {once} from 'node:events'
 import {randomUUID} from 'node:crypto'
 import {constants, existsSync} from 'node:fs'
 import {copyFile, mkdir, mkdtemp, readFile, realpath, stat, writeFile} from 'node:fs/promises'
@@ -164,11 +165,52 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   const log = join(target, 'data', distribution + '-electron', 'logs/desktop-start.json')
   const first = await acceptLaunch(log, version, null, true)
   record('installed-first-start', {shortcuts})
-  execFileSync(join(source, exe), [], {cwd: source, windowsHide: true, stdio: 'ignore', timeout: 90_000})
+  execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-Command', `
+    $ErrorActionPreference = 'Stop'
+    $filter = "ProcessName='EduWork-Electron.exe' OR ProcessName='EduWork-Updater.exe'"
+    foreach ($type in 'Start', 'Stop') {
+      $query = 'SELECT * FROM Win32_Process' + $type + "Trace WHERE $filter"
+      Register-CimIndicationEvent -Query $query -SourceIdentifier $type | Out-Null
+    }
+    Invoke-Item -LiteralPath $env:QA_PORTABLE
+    for ($i=0; $i -lt 30; $i++) {
+      Start-Sleep -Milliseconds 500
+      foreach ($event in Get-Event) {
+        $row = $event.SourceEventArgs.NewEvent
+        Write-Output "$($event.SourceIdentifier) $($row.ProcessName) pid=$($row.ProcessID) parent=$($row.ParentProcessID) exit=$($row.ExitStatus)"
+        Remove-Event -EventIdentifier $event.EventIdentifier
+      }
+    }
+    Get-CimInstance Win32_Process -Filter "Name='EduWork-Electron.exe' OR Name='EduWork-Updater.exe'" |
+      Where-Object { $_.CommandLine -notmatch '--type=' } |
+      Select-Object ProcessId,ParentProcessId,ExecutablePath
+  `], {cwd: source, env: {...process.env, QA_PORTABLE: join(source, exe)}, windowsHide: true, stdio: 'inherit'})
   await acceptLaunch(log, version, first, false)
   await data.imported(receipt)
+  record('old-entry-redirected', {shortcuts})
+
+  // A new intent must not overwrite an occupied installation, even if the
+  // source path is the same. Dismiss the warning and verify both data roots.
+  const marker = join(target, 'workspaces', 'installed-only.txt')
+  await writeFile(marker, id, {flag: 'wx'})
+  const before = await readFile(log)
+  const retry = await store.write({sourceRoot: source, sourceVersion: from, installerVersion: version})
+  const application = join(installed, exe)
+  const child = spawn(application, [], {cwd: installed, windowsHide: true, stdio: 'ignore'})
+  const exited = once(child, 'exit')
+  execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-File', dialog, '-Action', 'conflict',
+    '-Installer', application, '-ExpectedPid', String(child.pid)],
+  {stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true, timeout: 120_000})
+  await waitFor('application to exit on conflict', () => child.exitCode !== null)
+  assert.equal((await exited)[0], 0)
+  assert.equal(store.read().id, retry.id)
+  assert.deepEqual(await read(receiptPath), receipt)
+  assert.equal(await readFile(marker, 'utf8'), id)
+  assert(before.equals(await readFile(log)), 'Conflict entered the workbench')
+  await data.imported(receipt)
   const result = {from, version, cancelled: true, imported: receipt.files, originalPreserved: true,
-    workspaceMoved: true, sessionV4Remapped: true, attachmentAndProfilePreserved: true, oldEntryRedirected: true, shortcuts}
+    workspaceMoved: true, sessionV4Remapped: true, attachmentAndProfilePreserved: true, oldEntryRedirected: true,
+    conflictProtected: true, shortcuts}
   record('migration-verified', result)
   return result
 }

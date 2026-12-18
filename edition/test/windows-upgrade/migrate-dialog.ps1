@@ -1,14 +1,15 @@
 param(
-    [Parameter(Mandatory)][ValidateSet('cancel', 'accept')][string]$Action,
-    [Parameter(Mandatory)][string]$Installer
+    [Parameter(Mandatory)][ValidateSet('cancel', 'accept', 'conflict')][string]$Action,
+    [Parameter(Mandatory)][string]$Installer,
+    [int]$ExpectedPid
 )
 $ErrorActionPreference = 'Stop'
 if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:GITHUB_REPOSITORY -ne 'ECNU/EduWork-ECNU') {
     throw 'Only run on a disposable school GitHub runner'
 }
 
-# Scope every action to the native confirmation helper launched by this
-# exact Setup. No keyboard input, focus switching or generic dialog handling.
+# Scope every action to this Setup's helper or the installed test process.
+# No keyboard input, focus switching or generic dialog handling.
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
@@ -25,13 +26,19 @@ public static class MigrationDialog {
 }
 '@
 $limit = [DateTime]::UtcNow.AddSeconds(100)
+$title = if ($Action -eq 'conflict') { '安装版已有数据' } else { '升级到标准安装版？' }
 do {
     Start-Sleep -Milliseconds 200
-    $dialog = [MigrationDialog]::FindWindow('#32770', '升级到标准安装版？')
+    $dialog = [MigrationDialog]::FindWindow('#32770', $title)
     if ($dialog -eq [IntPtr]::Zero -or ![MigrationDialog]::IsWindowVisible($dialog)) { continue }
     [uint32]$ownerId = 0
     $null = [MigrationDialog]::GetWindowThreadProcessId($dialog, [ref]$ownerId)
     $owner = Get-CimInstance Win32_Process -Filter "ProcessId=$ownerId"
+    if ($Action -eq 'conflict') {
+        if ($ownerId -ne $ExpectedPid -or $owner.ExecutablePath -ne $Installer) { throw 'Unexpected conflict dialog owner' }
+        if (![MigrationDialog]::PostMessage($dialog, 0x10, [IntPtr]::Zero, [IntPtr]::Zero)) { throw 'WM_CLOSE failed' }
+        exit 0
+    }
     if ($owner.Name -ne 'EduWork-Updater.exe' -or
         !$owner.CommandLine.Contains('portable-migration confirm-install eduwork-chatecnu ') -or
         !$owner.CommandLine.Contains($Installer, [StringComparison]::OrdinalIgnoreCase)) { throw 'Unexpected owner of upgrade confirmation' }
@@ -52,4 +59,4 @@ do {
     if (![MigrationDialog]::PostMessage($dialog, 0x111, [IntPtr]$choice, $button)) { throw 'WM_COMMAND failed' }
     exit 0
 } while ([DateTime]::UtcNow -lt $limit)
-throw 'Expected the real NSIS portable upgrade confirmation'
+throw "Missing migration dialog: $title"

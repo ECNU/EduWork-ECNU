@@ -4,11 +4,13 @@ import assert from 'node:assert/strict'
 import { createWriteStream } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
+import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 import { prepareInstalledProfile } from './installed-browser-profile.mjs'
+import { waitForWorkbench } from './browser-startup.mjs'
 import { makeRedactor, readEvidence } from '../release/collect-candidate-failure.mjs'
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true')
@@ -69,13 +71,20 @@ app.once('error', error => { launchError = error; exited = true })
 const stopped = new Promise(resolve => app.once('exit', () => { exited = true; resolve() }))
 let failure, phase = 'launch'
 try {
+  const deadline = Date.now() + 180_000
   let ready = false
-  for (const deadline = Date.now() + 180_000; Date.now() < deadline; await sleep(500)) {
+  for (; Date.now() < deadline; await sleep(500)) {
     if (exited) throw launchError ?? Error('School candidate exited before ready')
     const targets = await fetch(cdp + '/json/list', { signal: AbortSignal.timeout(3000) }).then(r => r.json()).catch(() => [])
     if (targets.some(target => target.url?.startsWith('dsh-app://app/'))) { ready = true; break }
   }
   assert.ok(ready, 'School desktop must become ready within acceptance limit')
+  // CDP exposes the window before the renderer mounts. Finish startup within
+  // the same launch budget before starting the core's timed UI interactions.
+  phase = 'workbench-startup'
+  const { chromium } = createRequire(join(product, 'd/package.json'))('playwright-core')
+  await waitForWorkbench(chromium, cdp, identity.brand.product.name, deadline)
+  console.log('School workbench ready for full desktop acceptance')
   phase = 'full-desktop'
   await runNode(join(core, 'dsh-electron/tests/desktop-smoke.mjs'), ['--product', product, '--cdp', cdp, '--data-root', profile, '--evidence', evidence])
   const result = await json(join(evidence, 'result.json'))

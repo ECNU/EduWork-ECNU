@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T06:55:29.861Z",
-  "fileSetSHA256": "e91a0e257bf8ae2a2467071ad2fdc71d0ca02add561d76416b99046b0028e51c",
+  "createdAt": "2026-12-18T08:57:22.481Z",
+  "fileSetSHA256": "97bbb26cd861411ef979368d675dc5bf0c7c02ad85feaeccc336c9aae0520cbe",
   "files": [
     {
       "path": ".gitattributes",
@@ -465,7 +465,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "28aae5bddcb91ada0cb81abac8da1e4980063d3903da1fefb911009cf2b2a9f7"
+      "sha256": "0f4ea13467b10bb8a9d3eb7aff8404c464fe074e6adcac45ef0b624a1b4dbc28"
     },
     {
       "path": "edition/macos-signing.json",
@@ -2109,7 +2109,7 @@
     },
     {
       "path": "edition/test/interaction-assembly.test.mjs",
-      "sha256": "ac362d3da5571a70128c5d870af63e245f17a33253e7002e3046d0cf3457bbb4"
+      "sha256": "bb7403adc8e67243b72a0dcdc2d50d24923c753371d2fdab2e2922d58f3cf782"
     },
     {
       "path": "edition/test/macos-architecture.test.mjs",

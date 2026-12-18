@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T00:18:48.671Z",
-  "fileSetSHA256": "5b52b29ea945d10c9e47485763d5eb5f2e12eb1d60b2d403f889ed4b58ae0790",
+  "createdAt": "2026-12-18T05:38:56.414Z",
+  "fileSetSHA256": "aedf538bdaa8a4431c6d4e577d7a0920bdd578a862a11441e2d1e1cbba5d595a",
   "files": [
     {
       "path": ".gitattributes",
@@ -549,7 +549,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/lib/client.js",
-      "sha256": "814e4ee8699db490cbd539b020271bd4dde88323f3da45eaa43f3367304d8a36"
+      "sha256": "919ad396a5913d9438a93750e96f80eb537e4482820c033ee40c354c535d632d"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/lib/index.js",
@@ -629,7 +629,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/src/quota-footer.ts",
-      "sha256": "fbcbb5dac0d67c1995de422ae3e019f3f92cc7846032eec36f245071eeb5b905"
+      "sha256": "35643330c6826689494b32c9f2c26bbdc9ada1ff2bdedcecc1cbc0396d46b516"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/src/quota-styles.ts",
@@ -641,7 +641,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/browser-fixture.js",
-      "sha256": "73f5e148be84b4d8b2dc1c52f4558096e9d3cf4cab6feb710ca5ab8b00169fef"
+      "sha256": "0932b30d3fe5ae9d49302ee7a375c19b398a44163f95546754b944906adf2f0e"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/check-browser.mjs",
@@ -653,7 +653,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/check-quota-footer.mjs",
-      "sha256": "60f6f8353522f3cfd697a141811e46ba0bacbbbc1749e9bca586c7c490e4e3b5"
+      "sha256": "87652b13b6edac303fb22e29c40dd685ccca7bff42611c8b6a3e20e0cd28055f"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/helpers/oidc-http-fixture.mjs",
@@ -681,7 +681,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/summary.test.mjs",
-      "sha256": "3df9659004ced0ab5b336e280bc71f69ad03f82c38641d594a5cde317f86a824"
+      "sha256": "87827badc9c71814fb7317f204a7b2b7bce24092f7d5d7dd38762380d43edf6f"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/tsconfig.json",

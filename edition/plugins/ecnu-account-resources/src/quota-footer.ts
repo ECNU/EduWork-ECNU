@@ -26,9 +26,9 @@ export function QuotaFooter({ profile, status, profileIDs, readQuota }: any) {
   }, [enabled, profile.id, readQuota])
   useEffect(() => {
     const identity = `${profile.id}\0${status?.userName ?? ''}\0${enabled}`
-    if (previousIdentity.current !== identity) { setOpen(false); setExpanded(false) }
+    if (previousIdentity.current !== identity) { setOpen(false); setExpanded(false); setValue(null) }
     previousIdentity.current = identity
-    setValue(null); readAt.current = 0
+    readAt.current = 0
     if (enabled) void read(true)
     else { pending.current = false; setReading(false) }
     return () => { generation.current++; pending.current = false }
@@ -83,8 +83,8 @@ export function QuotaFooter({ profile, status, profileIDs, readQuota }: any) {
           ratio !== null && h('progress', { max: 100, value: ratio, 'aria-label': `${periodName(row.type)}剩余` }),
           row.resetAt && h('p', { className: 'ecnu-quota-reset' }, `${date(row.resetAt)} 重置`))
       }),
-      packs.length > 0 && h('div', { className: 'ecnu-quota-line ecnu-quota-pool' }, h('span', null, '资源包余额'), h('strong', null, amount(summary.poolRemaining))),
-      !rows.length && !packs.length && h('p', { className: 'ecnu-quota-empty' }, '暂无额度数据'))
+      summary.poolRemaining !== null && h('div', { className: 'ecnu-quota-line ecnu-quota-pool' }, h('span', null, '资源包余额'), h('strong', null, amount(summary.poolRemaining))),
+      !rows.length && summary.poolRemaining === null && h('p', { className: 'ecnu-quota-empty' }, '暂无额度数据'))
       : h('p', { role: 'status', className: 'ecnu-quota-empty' }, reading ? '正在读取额度…' : '暂时无法读取额度，可稍后刷新。'),
     details,
     quota && (rows.length > 0 || packs.length > 0) && h(MenuItemButton, { onSelect: () => setExpanded(!expanded) }, expanded ? '收起明细' : '查看明细')))

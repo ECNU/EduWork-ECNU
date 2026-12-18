@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T09:22:58.688Z",
-  "fileSetSHA256": "97c5ab4bd381c7b20587f16588f94655b2b2304e88df8c71b1eb8ba7e644a149",
+  "createdAt": "2026-12-18T11:42:42.046Z",
+  "fileSetSHA256": "929f0ac12b3d07dbe9a3daa180f430316d20f1ebd61039f7cf9ac681b806e64d",
   "files": [
     {
       "path": ".gitattributes",
@@ -2057,7 +2057,7 @@
     },
     {
       "path": "edition/test/accept-browser-desktop.mjs",
-      "sha256": "eda423789148d1b9700c26dd8f7a64d0ac9569bad62b045d0cfeeb6cc1a0277a"
+      "sha256": "a0af7a7dd1cbcccac38a0745d9a27bc15cf06641baf35f2041f71b37e6d5251d"
     },
     {
       "path": "edition/test/browser-composition.test.mjs",
@@ -2066,6 +2066,14 @@
     {
       "path": "edition/test/browser-settings-adapter.test.mjs",
       "sha256": "eacfa9eb5535a60e56190a7a2134274d53459db7681e21f3b262280c68e20872"
+    },
+    {
+      "path": "edition/test/browser-startup.mjs",
+      "sha256": "b93d505747970bb716ef40ee1a894b9c86db9453887c1d16b71d5e6871dc120a"
+    },
+    {
+      "path": "edition/test/browser-startup.test.mjs",
+      "sha256": "b501cc260a9732d3124dff3673fb0ba012b3127f1dc27a870d4e7eed00653bba"
     },
     {
       "path": "edition/test/build-pinned-product.mjs",

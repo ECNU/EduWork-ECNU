@@ -45,11 +45,11 @@ do {
     $accept = [MigrationDialog]::GetDlgItem($dialog, 1)
     if ($cancel -eq [IntPtr]::Zero -or $accept -eq [IntPtr]::Zero) { continue }
     # DM_GETDEFID. Wait through initialization, then require IDCANCEL.
-    $default = [MigrationDialog]::SendMessage($dialog, 0x400, 0, 0).ToInt64()
+    $default = [MigrationDialog]::SendMessage($dialog, 0x400, [IntPtr]::Zero, [IntPtr]::Zero).ToInt64()
     if (($default -band 0xffff) -ne 2) { throw 'Expected Cancel as default' }
     $choice = if ($Action -eq 'cancel') { 2 } else { 1 }
     $button = [MigrationDialog]::GetDlgItem($dialog, $choice)
-    if (![MigrationDialog]::PostMessage($dialog, 0x111, $choice, $button)) { throw 'WM_COMMAND failed' }
+    if (![MigrationDialog]::PostMessage($dialog, 0x111, [IntPtr]$choice, $button)) { throw 'WM_COMMAND failed' }
     exit 0
 } while ([DateTime]::UtcNow -lt $limit)
 throw 'Expected the real NSIS portable upgrade confirmation'

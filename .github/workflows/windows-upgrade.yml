@@ -41,6 +41,10 @@ jobs:
             from: 0.4.16-dev.20261215.1
           - scenario: installed
             from: 0.4.16-dev.20261215.1
+          - scenario: migrate
+            from: 0.4.16-dev.20261217.1
+          - scenario: installed
+            from: 0.4.16-dev.20261217.1
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

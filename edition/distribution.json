@@ -284,6 +284,7 @@
       "name": "@eduwork/dsh-user-guide",
       "config": {
         "guideUrl": "https://developer.ecnu.edu.cn/eduwork/guide.html",
+        "releaseNotesPage": "https://developer.ecnu.edu.cn/eduwork/releases.html",
         "productName": "EduWork@ECNU",
         "copy": {
           "zh-CN": {

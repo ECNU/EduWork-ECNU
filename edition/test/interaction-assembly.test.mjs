@@ -45,6 +45,12 @@ test('actual assembled interaction bundles are enabled, retain their dependencie
   const policy = await json(join(runtime, 'node_modules/@deepseek-ai/dsh-desktop-host/lib/distribution-policy.patch.json'))
   const flatten = rows => rows.flatMap(row => row.group ? flatten(row.config).map(child => ({ ...child, disabled: row.disabled || child.disabled })) : [row])
   const rows = flatten(boot.composeEntries([...layers, composition, policy]))
+  const guide = rows.find(row => row.id === 'eduwork-user-guide')
+  assert.ok(guide && !guide.disabled)
+  const { tourSettings } = await import(pathToFileURL(join(runtime, 'node_modules/@eduwork/dsh-user-guide/lib/serve.js')))
+  const tour = tourSettings(guide.config)
+  assert.equal(tour.releaseNotesPage, 'https://developer.ecnu.edu.cn/eduwork/releases.html')
+  assert.equal(tour.highlights?.releaseNotesUrl, undefined, 'A static tour link would override the running version')
   for (const name of ['@eduwork/dsh-message-edit', '@eduwork/dsh-auto-approval']) {
     assert.ok(identity.bundles.includes(name))
     assert.ok(!identity.disabledByDefaultBundles.includes(name))

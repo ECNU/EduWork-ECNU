@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {hasDevInstaller,setupFile} from './windows-signing/installed-id.mjs'
 
 export const websiteOrigin='https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com'
 const websiteRoot='/chatecnu-work/releases-bridge/'
@@ -26,6 +27,18 @@ function originURL(value){
  return url.origin
 }
 
+function publishedArtifact(release,origin,channel,version,name,format){
+ const matches=release.assets.filter(asset=>asset.name===name)
+ assert.equal(matches.length,1,`Expected one website installer: ${name}`)
+ const asset=matches[0]
+ if(format==='installed-exe')assert.equal(asset.state,'uploaded')
+ assert.equal(asset.browser_download_url,`https://github.com/${repository}/releases/download/v${version}/${encodeURIComponent(name)}`)
+ assert.match(asset.digest??'',/^sha256:[a-f0-9]{64}$/,'Installer must carry a GitHub SHA-256 digest')
+ assert.ok(Number.isSafeInteger(asset.size)&&asset.size>0)
+ const url=origin+websiteRoot+channel+'/'+version+'/'+name
+ return {shell:'electron',flavor:'installer',format,fileName:name,bytes:asset.size,sha256:asset.digest.slice(7),url,sha256Url:url+'.sha256'}
+}
+
 export function websiteManifest(release,platform,origin=websiteOrigin,channel='stable'){
  origin=originURL(origin)
  const spec=websitePlatforms[platform];assert.ok(spec,'Unsupported website platform')
@@ -37,13 +50,6 @@ export function websiteManifest(release,platform,origin=websiteOrigin,channel='s
  assert.equal(release.html_url,releaseURL,'Wrong release repository')
  assert.ok(typeof release.published_at==='string'&&Number.isFinite(Date.parse(release.published_at)))
  const name=`EduWork-ECNU-${version}-${spec.suffix}`
- const matches=release.assets.filter(asset=>asset.name===name)
- assert.equal(matches.length,1,`Expected one website installer: ${name}`)
- const asset=matches[0]
- assert.equal(asset.browser_download_url,`https://github.com/${repository}/releases/download/v${version}/${name}`)
- assert.match(asset.digest??'',/^sha256:[a-f0-9]{64}$/,'Installer must carry a GitHub SHA-256 digest')
- assert.ok(Number.isSafeInteger(asset.size)&&asset.size>0)
- const url=origin+websiteRoot+channel+'/'+version+'/'+name
  const releaseInfo={tag:'v'+version,notes:'开发预览版的功能与测试范围见本版发布说明。',schoolReleaseUrl:releaseURL}
  if(channel==='stable'){
   releaseInfo.notes='当前稳定版汇总了工作台、Knowledge Studio、学校服务与桌面体验更新，完整内容请查看发行说明。'
@@ -51,8 +57,16 @@ export function websiteManifest(release,platform,origin=websiteOrigin,channel='s
  }
  const manifest={schemaVersion:1,distribution:'eduwork-chatecnu',channel,version,target:spec.target,publishedAt:release.published_at,
   release:releaseInfo,
-  artifacts:[{shell:'electron',flavor:'installer',format:spec.format,fileName:name,bytes:asset.size,sha256:asset.digest.slice(7),url,sha256Url:url+'.sha256'}]}
- if(platform==='windows-exe')manifest.fallbackArtifact=websiteManifest(release,'windows',origin,channel).artifacts[0]
+  artifacts:[publishedArtifact(release,origin,channel,version,name,spec.format)]}
+ if(platform==='windows-exe'){
+  manifest.fallbackArtifact=websiteManifest(release,'windows',origin,channel).artifacts[0]
+  // Old sites can keep serving the portable pair while new sites prefer the installer.
+  if(channel==='development'&&hasDevInstaller(version)){
+   const installed=publishedArtifact(release,origin,channel,version,setupFile(version),'installed-exe')
+   assert.ok(![manifest.artifacts[0],manifest.fallbackArtifact].some(a=>a.sha256===installed.sha256),'Installer must differ from portable files')
+   manifest.installedArtifact=installed
+  }
+ }
  return manifest
 }
 
@@ -78,7 +92,7 @@ export async function verifyWebsiteRelease(release,{origin=websiteOrigin,fetcher
    }
   }
   assert.deepEqual(received,manifest,'Website pointer differs from the selected release')
-  for(const asset of [...manifest.artifacts,...(manifest.fallbackArtifact?[manifest.fallbackArtifact]:[])]){
+  for(const asset of [...manifest.artifacts,manifest.fallbackArtifact,manifest.installedArtifact].filter(Boolean)){
   const head=await fetcher(asset.url,{method:'HEAD',cache:'no-store'})
   assert.equal(head.status,200,'Website installer unavailable')
   assert.equal(Number(head.headers.get('content-length')),asset.bytes,'Website installer size mismatch')
@@ -86,7 +100,7 @@ export async function verifyWebsiteRelease(release,{origin=websiteOrigin,fetcher
   assert.equal(checksum.status,200,'Website installer checksum unavailable')
   assert.equal((await checksum.text()).trim(),`${asset.sha256}  ${asset.fileName}`,'Website installer checksum mismatch')
   }
-  verified.push({target:spec.target,version:manifest.version,pointerURL,installer:manifest.artifacts[0].fileName})
+  verified.push({target:spec.target,version:manifest.version,pointerURL,installer:(manifest.installedArtifact??installer).fileName})
  }
  return {version:release.tag_name.slice(1),websiteVerified:true,platforms:verified}
 }

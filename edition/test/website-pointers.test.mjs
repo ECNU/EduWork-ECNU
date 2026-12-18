@@ -15,8 +15,10 @@ function server(release,mutate=()=>{},channel='stable'){
  for(const [platform,spec] of Object.entries(websitePlatforms)){
   const manifest=websiteManifest(release,platform,undefined,channel),asset=manifest.artifacts[0]
   replies.set('https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com/chatecnu-work/releases-bridge/'+channel+'/website/'+spec.pointer,{body:manifest,headers:{'Cache-Control':'no-cache','Access-Control-Allow-Origin':'*'}})
-  replies.set(asset.url,{body:null,headers:{'Content-Length':String(asset.bytes)}})
-  replies.set(asset.sha256Url,{body:asset.sha256+'  '+asset.fileName+'\n'})
+  for(const item of [asset,manifest.installedArtifact].filter(Boolean)){
+   replies.set(item.url,{body:null,headers:{'Content-Length':String(item.bytes)}})
+   replies.set(item.sha256Url,{body:item.sha256+'  '+item.fileName+'\n'})
+  }
  }
  mutate(replies)
  return async url=>{const reply=replies.get(url);if(!reply)return new Response(null,{status:404});return new Response(typeof reply.body==='object'&&reply.body!==null?JSON.stringify(reply.body):reply.body,{status:reply.status??200,headers:reply.headers})}
@@ -58,6 +60,32 @@ test('preview pointers require a published dated school dev release and use a se
  const result=await verifyWebsiteRelease(release,{channel:'development',fetcher:server(release,()=>{},'development')})
  assert.equal(result.platforms.length,4)
  assert.ok(result.platforms.every(p=>p.pointerURL.includes('/development/website/')))
+})
+
+test('dual Windows previews prefer the verified installer and keep both legacy portable routes',async()=>{
+ const version='0.4.16-dev.20261217.1',release=fixture(version),channel='development'
+ const name=`EduWork@ECNU-Setup-${version}-x64.exe`
+ const setup={name,state:'uploaded',size:456,digest:'sha256:'+'f'.repeat(64),
+  browser_download_url:`https://github.com/ECNU/EduWork-ECNU/releases/download/v${version}/${encodeURIComponent(name)}`}
+ const manifest=()=>websiteManifest(release,'windows-exe',undefined,channel)
+ for(const assets of [[],[setup,setup],[{...setup,state:'starter'}],[{...setup,digest:null}],
+  [{...setup,digest:release.assets[0].digest}],[{...setup,browser_download_url:release.assets[0].browser_download_url}]]){
+  release.assets.splice(4,2,...assets)
+  assert.throws(manifest)
+ }
+ release.assets.splice(4,2,setup)
+ const {installedArtifact,artifacts,fallbackArtifact}=manifest()
+ assert.equal(installedArtifact.format,'installed-exe')
+ assert.ok(installedArtifact.url.endsWith('/development/'+version+'/'+name))
+ assert.equal(artifacts[0].format,'setup-exe')
+ assert.equal(fallbackArtifact.format,'setup-zip')
+ assert.equal(websiteManifest(release,'windows',undefined,channel).installedArtifact,undefined)
+ assert.equal(websiteManifest(fixture('0.4.16'),'windows-exe').installedArtifact,undefined)
+ const verify=mutate=>verifyWebsiteRelease(release,{channel,fetcher:server(release,mutate,channel)})
+ assert.ok((await verify()).platforms.some(p=>p.installer===name))
+ for(const asset of [installedArtifact,artifacts[0],fallbackArtifact]){
+  await assert.rejects(verify(map=>map.delete(asset.sha256Url)),/checksum unavailable/)
+ }
 })
 
 test('Mac verification accepts only a signed object bound to the GitHub digest',async()=>{

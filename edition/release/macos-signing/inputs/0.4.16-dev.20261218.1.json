@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "repository": "ECNU/EduWork-ECNU",
+  "version": "0.4.16-dev.20261218.1",
+  "releaseId": 487990662,
+  "sourceRun": "50289660213",
+  "tag": "v0.4.16-dev.20261218.1",
+  "draft": true,
+  "editionCommit": "0a1316240541322c44ac77a144f46fa6743830bf",
+  "coreCommit": "2b66dc7cd63e28cd73797d481000cef38ac4f4d2",
+  "bodySHA256": "fc601472c4e071e15e98587f2030160c53882239ae5a1c36578fd937eaf88782",
+  "assets": [
+    {
+      "id": 901405520,
+      "name": "dev.yml",
+      "size": 479,
+      "digest": "sha256:3dd8d028f0e421d1ffc0b8f06b2ac333a592b5cf2fd889a50d6a9a15c7712a17"
+    },
+    {
+      "id": 901405593,
+      "name": "dev.yml.sha256",
+      "size": 74,
+      "digest": "sha256:fc845b8b4c5112b99fbdbec5aa93be086e1331307e536ec322815747e4f73251"
+    },
+    {
+      "id": 901407220,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-arm64-electron.dmg",
+      "size": 647600947,
+      "digest": "sha256:4d78fd6d2804386d9df141b2c00464dfa1a1481226af7ccf9435d69732acd0dd"
+    },
+    {
+      "id": 901408815,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-arm64-electron.dmg.sha256",
+      "size": 126,
+      "digest": "sha256:e9c5be51bcb2017507f15532e200be856c9511c2da80ef141477bdd639fac759"
+    },
+    {
+      "id": 901405909,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-arm64-electron.zip",
+      "size": 609557232,
+      "digest": "sha256:50c84095c7d427ed54bfcac455ce6b8b8619cc3b5dff092d1cdb32be4ff74778"
+    },
+    {
+      "id": 901407102,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-arm64-electron.zip.sha256",
+      "size": 126,
+      "digest": "sha256:6231a01af773430b79d19b3d59ea13ea52058c5b0eb4d9742ba51a5019c6e60b"
+    },
+    {
+      "id": 901410625,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-x64-electron.dmg",
+      "size": 678907288,
+      "digest": "sha256:4eac275bc7b0516ff312ff09cdc2a015fade108e18c3ebaa844b379815756694"
+    },
+    {
+      "id": 901416120,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-x64-electron.dmg.sha256",
+      "size": 124,
+      "digest": "sha256:ac37d184a4ffb4bd470e0cceb09c199c76480e1d5577984c8ad0e3569d440013"
+    },
+    {
+      "id": 901409012,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-x64-electron.zip",
+      "size": 635565097,
+      "digest": "sha256:6bf9f130a4dc2f214211b7eaec7120774bbe4dbdeb262d83329fb66637c45052"
+    },
+    {
+      "id": 901410533,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-macos-x64-electron.zip.sha256",
+      "size": 124,
+      "digest": "sha256:6b816b903d2ec125032ea3435e544f90abf9ad0fdcba4101d858f5ac7feb1e49"
+    },
+    {
+      "id": 901397964,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-electron.zip",
+      "size": 684228893,
+      "digest": "sha256:33fdd8dfaa479f26576bc8cfa660860a7950d2f13410c93d908105befdf5dd47"
+    },
+    {
+      "id": 901400893,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-electron.zip.sha256",
+      "size": 126,
+      "digest": "sha256:46f6c6aad4f5b74642e99eb0792e3d7f6352fa81daae9e0efdb806be9a1b9034"
+    },
+    {
+      "id": 901402632,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-setup.exe",
+      "size": 687960872,
+      "digest": "sha256:1092c5eb8975c7552911732a19c1489c6a7f6d36af16bcb8e8baaa5b1fbe91c2"
+    },
+    {
+      "id": 901404149,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-setup.exe.sha256",
+      "size": 123,
+      "digest": "sha256:f124675430c8abe11943075a6054bf93567212f67b43a2ae21e1ce2773ea9163"
+    },
+    {
+      "id": 901401007,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-setup.zip",
+      "size": 675225290,
+      "digest": "sha256:594460390f0fe999db41a8fda65fc4d3536284effee5b229fff361e25ae64764"
+    },
+    {
+      "id": 901405708,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-setup.zip.json",
+      "size": 1102,
+      "digest": "sha256:bf16b97b6417d24a7dd7dc62cf66185bc39ec51ded91aa6ba1b18b067e64803a"
+    },
+    {
+      "id": 901402549,
+      "name": "EduWork-ECNU-0.4.16-dev.20261218.1-windows-x64-setup.zip.sha256",
+      "size": 123,
+      "digest": "sha256:67cb67a3f1a761c6c9af76ba076f3418cb89cf1b303c51019ea94c60174f2b20"
+    },
+    {
+      "id": 901404237,
+      "name": "EduWork@ECNU-Setup-0.4.16-dev.20261218.1-x64.exe",
+      "size": 524984936,
+      "digest": "sha256:d7fca93630d0255e5ac4784b9f67de9214191c6a2b033917faac31e156684061"
+    },
+    {
+      "id": 901405368,
+      "name": "EduWork@ECNU-Setup-0.4.16-dev.20261218.1-x64.exe.blockmap",
+      "size": 543643,
+      "digest": "sha256:a8fee5250098d81bc768ed4242295e7d7b789dbe982c7676903eb25861bcda5a"
+    },
+    {
+      "id": 901405461,
+      "name": "EduWork@ECNU-Setup-0.4.16-dev.20261218.1-x64.exe.blockmap.sha256",
+      "size": 124,
+      "digest": "sha256:9eb1f9654fc94f6914f08dec42e0469c5f046efd34e3694cf321acf3058cc571"
+    },
+    {
+      "id": 901405314,
+      "name": "EduWork@ECNU-Setup-0.4.16-dev.20261218.1-x64.exe.sha256",
+      "size": 115,
+      "digest": "sha256:217e1cb992727031450ffb98f79b3575268d248bc6173906ebc430745a3b6b39"
+    },
+    {
+      "id": 901408876,
+      "name": "macos-release-receipt.json",
+      "size": 3341,
+      "digest": "sha256:981fefb59933a5f1bf3bdec0a0f4af79a0421a53951ca0451eb8182415e6406f"
+    },
+    {
+      "id": 901416183,
+      "name": "macos-x64-release-receipt.json",
+      "size": 3335,
+      "digest": "sha256:ad9154d05391c78e3d230e236ba3dda493794590744ec28a20982eb02a6c7186"
+    },
+    {
+      "id": 901416238,
+      "name": "RELEASE-NOTES.md",
+      "size": 1039,
+      "digest": "sha256:fc601472c4e071e15e98587f2030160c53882239ae5a1c36578fd937eaf88782"
+    },
+    {
+      "id": 901405657,
+      "name": "update-windows-amd64.json",
+      "size": 662,
+      "digest": "sha256:517fb6c31cc155bc3b88c956a7858968dbd11a1f063a035bb30b55b9f8070c5e"
+    },
+    {
+      "id": 901405780,
+      "name": "windows-release-receipt.json",
+      "size": 1086727,
+      "digest": "sha256:ef25310d2f41d3c8c4cd687e62aa91b371e35370a46abbf2126719657d98c857"
+    }
+  ]
+}

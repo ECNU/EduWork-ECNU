@@ -2,7 +2,7 @@ const ecnu = { id: 'ecnu', displayName: '示例大学', organization: '示例大
 const other = { ...ecnu, id: 'third-party', displayName: '另一所学校', organization: '另一所学校' }
 const configuration = { uiMode: 'standard', profiles: [ecnu], manageProductBrand: false }
 const connected = profileID => ({ profileID, state: 'connected', credentialReady: true, userName: profileID === 'ecnu' ? 'ECNU synthetic user' : 'Other synthetic user' })
-let account = connected('ecnu'), reads = 0, calls = [], pending = false, quotaReleases = [], remaining = 90, quotaFailure = null
+let account = connected('ecnu'), reads = 0, calls = [], pending = false, quotaReleases = [], remaining = 90, quotaFailure = null, renewal = 0
 let quotaOverride = null
 const pointsEnabled = new URLSearchParams(location.search).has('points')
 let pointReads = 0, invitationCalls = 0, denied = false, pointFailure = null, delayInvitation = false, releaseInvitation
@@ -80,7 +80,7 @@ window.mountFixture = async () => {
   window.fixture = {
     reads: () => reads, calls: () => calls,
     points: () => ({ pointReads, invitationCalls }),
-    renew: async () => { account = { ...account }; await emit('credentials/reference-updated') },
+    renew: async () => { account = { ...account, accessExpiresAt: `2099-01-01T00:${String(++renewal).padStart(2, '0')}:00Z` }; await emit('credentials/reference-updated') },
     replaceAccount: async () => { accountRevision = '10000000-0000-4000-8000-000000000002'; account = { ...account }; await emit('credentials/reference-updated') },
     reconnect: async () => { accountRevision = '10000000-0000-4000-8000-000000000003'; await Promise.all([...(localEvents.get('connection/reset') ?? [])].map(listener => listener())) },
     deny: () => { denied = true }, pointFailure: state => { pointFailure = state },

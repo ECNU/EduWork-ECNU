@@ -11,3 +11,9 @@ test('unknown denominators never become a fabricated percentage',()=>{
  assert.equal(remainingPercent(null,100),null)
  assert.equal(remainingPercent(5,0),null)
 })
+test('resource pack summary preserves explicit zero and returns null for inactive or unknown packs',()=>{
+ assert.equal(quotaSummary({resourcePacks:[{remaining:0,total:100,status:'active',expiresAt:'2099-01-01'}]},Date.parse('2026-09-10')).poolRemaining,0)
+ assert.equal(quotaSummary({resourcePacks:[{remaining:50,total:100,status:'expired'}]},Date.parse('2026-09-10')).poolRemaining,null)
+ assert.equal(quotaSummary({resourcePacks:[{remaining:50,total:100,status:'active',expiresAt:'2020-01-01'}]},Date.parse('2026-09-10')).poolRemaining,null)
+ assert.equal(quotaSummary({resourcePacks:[{remaining:null,total:100,status:'active'}]},Date.parse('2026-09-10')).poolRemaining,null)
+})

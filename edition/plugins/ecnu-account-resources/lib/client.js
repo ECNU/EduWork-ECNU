@@ -135,7 +135,10 @@ window.__ModuleLoader__.load({
 		}
 		function mergeDefs(...defs) {
 			const mergedDescriptors = {};
-			for (const def of defs) Object.assign(mergedDescriptors, Object.getOwnPropertyDescriptors(def));
+			for (const def of defs) {
+				const descriptors = Object.getOwnPropertyDescriptors(def);
+				Object.assign(mergedDescriptors, descriptors);
+			}
 			return Object.defineProperties({}, mergedDescriptors);
 		}
 		function esc(str) {
@@ -927,10 +930,11 @@ window.__ModuleLoader__.load({
 		const _encode = (_Err) => {
 			const parse = _parse(_Err);
 			const fn = (schema, value, _ctx, _params) => {
-				return parse(schema, value, _ctx ? {
+				const ctx = _ctx ? {
 					..._ctx,
 					direction: "backward"
-				} : { direction: "backward" }, finalizeParams(fn, _params));
+				} : { direction: "backward" };
+				return parse(schema, value, ctx, finalizeParams(fn, _params));
 			};
 			return fn;
 		};
@@ -944,10 +948,11 @@ window.__ModuleLoader__.load({
 		const _encodeAsync = (_Err) => {
 			const parseAsync = _parseAsync(_Err);
 			const fn = async (schema, value, _ctx, _params) => {
-				return await parseAsync(schema, value, _ctx ? {
+				const ctx = _ctx ? {
 					..._ctx,
 					direction: "backward"
-				} : { direction: "backward" }, finalizeParams(fn, _params));
+				} : { direction: "backward" };
+				return await parseAsync(schema, value, ctx, finalizeParams(fn, _params));
 			};
 			return fn;
 		};
@@ -2411,7 +2416,7 @@ window.__ModuleLoader__.load({
 			inst._zod.optout = "optional";
 			defineLazyInternal(inst, "values", (zod) => {
 				const values = zod.def.innerType._zod.values;
-				return values ? new Set([...values, void 0]) : void 0;
+				return values ? /* @__PURE__ */ new Set([...values, void 0]) : void 0;
 			});
 			defineLazyInternal(inst, "pattern", (zod) => {
 				const pattern = zod.def.innerType._zod.pattern;
@@ -2447,7 +2452,7 @@ window.__ModuleLoader__.load({
 				return pattern ? new RegExp(`^(${cleanRegex(pattern.source)}|null)$`) : void 0;
 			});
 			defineLazyInternal(inst, "values", (zod) => {
-				return zod.def.innerType._zod.values ? new Set([...zod.def.innerType._zod.values, null]) : void 0;
+				return zod.def.innerType._zod.values ? /* @__PURE__ */ new Set([...zod.def.innerType._zod.values, null]) : void 0;
 			});
 			inst._zod.parse = (payload, ctx) => {
 				if (payload.value === null) return payload;
@@ -3716,7 +3721,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		/** Keywords `foldIntersection` knows how to combine. Anything else — `$ref`, `patternProperties`,
 		* an annotation like `description` — makes a member unfoldable, so a constraint this does not
 		* understand leaves the `allOf` alone instead of being silently dropped or misattributed. */
-		const FOLDABLE_KEYS = new Set([
+		const FOLDABLE_KEYS = /* @__PURE__ */ new Set([
 			"type",
 			"properties",
 			"required",
@@ -4039,7 +4044,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			json_string: "json-string",
 			regex: ""
 		};
-		const exactPatterns = new Map([[base64Charset, base64], [base64urlCharset, base64url]]);
+		const exactPatterns = /* @__PURE__ */ new Map([[base64Charset, base64], [base64urlCharset, base64url]]);
 		const exactPattern = (p) => exactPatterns.get(p) ?? p;
 		const stringProcessor = (schema, ctx, _json, _params) => {
 			const json = _json;
@@ -4927,11 +4932,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}
 		});
 		function object(shape, params) {
-			return new ZodObject({
+			const def = {
 				type: "object",
 				shape: shape ?? {},
 				...normalizeParams(params)
-			});
+			};
+			return new ZodObject(def);
 		}
 		const ZodUnion = /*@__PURE__*/ $constructor("ZodUnion", (inst, def) => {
 			$ZodUnion.init(inst, def);
@@ -4989,9 +4995,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			};
 		});
 		function _enum(values, params) {
+			const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
 			return new ZodEnum({
 				type: "enum",
-				entries: Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values,
+				entries,
 				...normalizeParams(params)
 			});
 		}
@@ -5628,9 +5635,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				if (previousIdentity.current !== identity) {
 					setOpen(false);
 					setExpanded(false);
+					setValue(null);
 				}
 				previousIdentity.current = identity;
-				setValue(null);
 				readAt.current = 0;
 				if (enabled) read(true);
 				else {
@@ -5760,7 +5767,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					value: ratio,
 					"aria-label": `${periodName(row.type)}剩余`
 				}), row.resetAt && h$1("p", { className: "ecnu-quota-reset" }, `${date(row.resetAt)} 重置`));
-			}), packs.length > 0 && h$1("div", { className: "ecnu-quota-line ecnu-quota-pool" }, h$1("span", null, "资源包余额"), h$1("strong", null, amount$1(summary.poolRemaining))), !rows.length && !packs.length && h$1("p", { className: "ecnu-quota-empty" }, "暂无额度数据")) : h$1("p", {
+			}), summary.poolRemaining !== null && h$1("div", { className: "ecnu-quota-line ecnu-quota-pool" }, h$1("span", null, "资源包余额"), h$1("strong", null, amount$1(summary.poolRemaining))), !rows.length && summary.poolRemaining === null && h$1("p", { className: "ecnu-quota-empty" }, "暂无额度数据")) : h$1("p", {
 				role: "status",
 				className: "ecnu-quota-empty"
 			}, reading ? "正在读取额度…" : "暂时无法读取额度，可稍后刷新。"), details, quota && (rows.length > 0 || packs.length > 0) && h$1(_deepseek_ai_dsh_client_ui_primitives.MenuItemButton, { onSelect: () => setExpanded(!expanded) }, expanded ? "收起明细" : "查看明细")));

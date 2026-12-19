@@ -103,8 +103,8 @@ jobs:
           echo "mac_targets=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).filter(t => t.script === "macos")))' "$targets")" >> "$GITHUB_OUTPUT"
           echo "version=$RELEASE_VERSION" >> "$GITHUB_OUTPUT"
           node --input-type=module - "$RELEASE_VERSION" >> "$GITHUB_OUTPUT" <<'NODE'
-          import { hasDevInstaller } from './institution/edition/release/windows-signing/installed-id.mjs'
-          console.log('dual_windows=' + hasDevInstaller(process.argv[2]))
+          import { hasWindowsInstaller } from './institution/edition/release/windows-signing/installed-id.mjs'
+          console.log('dual_windows=' + hasWindowsInstaller(process.argv[2]))
           NODE
   build:
     timeout-minutes: ${{ matrix.script == 'windows' && 60 || matrix.platform == 'macos-x64' && 130 || 75 }}

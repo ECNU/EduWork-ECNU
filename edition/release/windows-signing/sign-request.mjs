@@ -1,4 +1,4 @@
-import { hasDevInstaller } from './installed-id.mjs'
+import { hasWindowsInstaller } from './installed-id.mjs'
 import { verifyUninstallerSource } from './nsis-input.mjs'
 // Local hardware-key operation. All approval fields are mandatory; this script
 // never accepts a digest in isolation or reads a PIN from an input/environment.
@@ -38,7 +38,7 @@ else {
   payloadRoot=join(output,'hosted-files')
   await github.download(filesArtifact,join(output,'hosted-files.zip'),payloadRoot)
 }
-if(request.stage==='inner' && hasDevInstaller(request.context.version)) await verifyUninstallerSource(github,request,output)
+if(request.stage==='inner' && hasWindowsInstaller(request.context.version)) await verifyUninstallerSource(github,request,output)
 await checkSigningPayload(request,payloadRoot,join(output,'regenerated'))
 const response=await signBatch(request,output,v['resume-from'] && resolve(v['resume-from']))
 await writeFile(join(output,'response.json'),JSON.stringify(response),{flag:'wx'})

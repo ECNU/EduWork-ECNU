@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { hasDevInstaller, outerTargets, setupFile, feedURL } from '../release/windows-signing/installed-id.mjs'
+import { hasWindowsInstaller, outerTargets, setupFile, feedURL } from '../release/windows-signing/installed-id.mjs'
 import { prepareInstalledProfile } from './installed-browser-profile.mjs'
 import { projectLayout, signedFeed } from '../release/windows-signing/installed-candidate.mjs'
 import { validateInstalledFeed } from '../release/windows-signing/installed-validation.mjs'
@@ -19,18 +19,21 @@ const fixture=async t=>{
   return dir
 }
 
-test('development releases keep both Windows targets without listing each build',async()=>{
+test('stable and development keep both Windows targets from their respective rollout dates',async()=>{
   assert.deepEqual(outerTargets(product,version),['EduWork-ECNU-Setup.exe','EduWork@ECNU-Setup-0.4.16-dev.20261213.1-x64.exe'])
-  for (const next of ['0.4.16-dev.20261213.2', '0.4.16-dev.20261215.1', '0.4.16-dev.20261215.2',
+  const {signingTargets}=await import('../release/windows-signing/protocol.mjs')
+  assert.deepEqual(signingTargets('0.4.16'),signingTargets(version))
+  assert(!signingTargets('0.4.15').includes('Uninstall EduWork-Electron.exe'))
+  for (const next of ['0.4.16','0.4.17','0.5.0','1.0.0','0.4.16-dev.20261213.2', '0.4.16-dev.20261215.1', '0.4.16-dev.20261215.2',
     '0.4.16-dev.20261217.1', '0.4.17-dev.20270101.10', '0.5.0-dev.20270301.1', '1.0.0-dev.20271201.1']) {
-    assert.equal(hasDevInstaller(next),true,next)
+    assert.equal(hasWindowsInstaller(next),true,next)
     assert.deepEqual(outerTargets(product,next),['EduWork-ECNU-Setup.exe',setupFile(next)])
   }
   for (const v of ['0.4.16-dev.20261213.3', '0.4.16-dev.20261214.1', '0.4.15-dev.20261202.1',
-    '0.4.15-dev.20261217.1', '0.4.15', '0.4.16', '0.4.17', '0.4.16-rc.1', '0.4.16-dev.20261217.0',
+    '0.4.15-dev.20261217.1', '0.4.15', '0.3.99', '0.4.016', '0.4.16+local', '0.4.16-rc.1', '0.4.16-dev.20261217.0',
     '0.4.16-dev.20261217.01', '0.4.16-dev.20261217.1+local', '0.4.16-dev.20270229.1', '0.4.16-dev.20261217.1/path',
     '0.04.16-dev.20261217.1', undefined, null, [version]]) {
-    assert.equal(hasDevInstaller(v),false,String(v))
+    assert.equal(hasWindowsInstaller(v),false,String(v))
     assert.deepEqual(outerTargets(product,v),['EduWork-ECNU-Setup.exe'])
     assert.deepEqual(await validateInstalledFeed(null,{version:v}),[])
     await assert.rejects(validateInstalledFeed(null,{version:v,signedInstaller:{}}))
@@ -52,7 +55,10 @@ test('a fresh installed browser smoke completes both first-run gates before laun
   await assert.rejects(prepareInstalledProfile(params),/installed/)
 })
 
-test('installed projection preserves native and bootstrap files without portability flags or transition launchers',
+for (const [version,policy,metadata] of [
+  ['0.4.16','stable','latest.yml'],['0.4.16-dev.20261217.1','development','dev.yml']
+]) {
+test(policy+' installed projection preserves native and bootstrap files without portability flags or transition launchers',
   {skip:!process.env.EDUWORK_CORE_ROOT},async t=>{
   const root=await fixture(t),app=join(root,'portable'),target=join(root,'installed')
   const meta={version,distribution}
@@ -69,38 +75,47 @@ test('installed projection preserves native and bootstrap files without portabil
   const cfg=await json('resources/app/eduwork.desktop.json')
   assert.equal(cfg.dataLayout,'installed')
   assert.equal(cfg.portableMigration,undefined)
-  assert.deepEqual(cfg.updates,{provider:'generic',url:feedURL,useMultipleRangeRequest:false,defaultPolicy:'development'})
+  assert.deepEqual(cfg.updates,{provider:'generic',url:feedURL,useMultipleRangeRequest:false,defaultPolicy:policy})
   assert.equal((await json('resources/app/package.json')).version,version)
   const files=(await json('RELEASE-MANIFEST.json')).files
   for(const path of ['EduWork.exe','ChatECNU-Work.exe']) assert(!files.some(f=>f.path===path))
   for(const path of ['EduWork-Electron.exe','resources/test.node']) {
     assert.deepEqual(files.find(f=>f.path===path),{path,...await fileIdentity(join(app,path))})
   }
-  await assert.rejects(projectLayout(app,target,{...meta,version:'0.4.16'}))
+  await assert.rejects(projectLayout(app,join(root,'mismatch'),{...meta,version:'0.4.17'}))
   await mkdir(join(app,'data'))
   await assert.rejects(projectLayout(app,join(root,'blocked'),meta))
 })
 
-test('development metadata and block map describe only the final executable bytes',
+test(policy+' metadata and block map describe only the final executable bytes',
   {skip:process.env.EDUWORK_TEST_INSTALLED_FEED!=='true'},async t=>{
-  const version='0.4.16-dev.20261217.1'
   const root=await fixture(t),publish=join(root,'out')
   const name=setupFile(version),executable=join(root,name)
   await mkdir(publish)
   await writeFile(executable,Buffer.alloc(256*1024,1))
   const binary={path:name,...await fileIdentity(executable)}
   const result=await signedFeed({executable,version,publish})
+  assert.equal(result.channel,metadata.split('.')[0])
+  assert.equal(result.files[2].name,metadata)
   const receipt={version,signing:{files:[binary,{path:'Uninstall EduWork-Electron.exe',sha256:'test-hash'}]},signedInstaller:{...result,installation:{
     files:123,uninstallerSHA256:'test-hash',installedLaunch:'passed',uninstall:'passed'}}}
   assert.deepEqual(await validateInstalledFeed(publish,receipt),result.files)
+  const wrong=policy==='stable'?'dev':'latest'
+  const invalid=structuredClone(receipt)
+  invalid.signedInstaller.files[2].name=wrong+'.yml'
+  await assert.rejects(validateInstalledFeed(publish,invalid))
+  await assert.rejects(validateInstalledFeed(publish,{...receipt,signedInstaller:{...receipt.signedInstaller,channel:wrong}}))
+  await assert.rejects(readFile(join(publish,wrong+'.yml')),{code:'ENOENT'})
   await writeFile(join(publish,name),Buffer.alloc(256*1024,2))
   await assert.rejects(validateInstalledFeed(publish,receipt))
   await writeFile(join(publish,name),Buffer.alloc(256*1024,1))
-  const yaml=join(publish,'dev.yml')
+  const yaml=join(publish,metadata)
   await writeFile(yaml,(await readFile(yaml,'utf8')).replace(name,'unrelated.exe'))
   await assert.rejects(validateInstalledFeed(publish,receipt))
 })
 
+
+}
 
 test('NSIS keeps the reviewed uninstaller separate from the portable release',async t=>{
   const { default: sign } = await import('../release/windows-signing/nsis-uninstaller.cjs')
@@ -156,25 +171,35 @@ test('a new dev defaults to ZIP updates and voluntary same-version migration',as
   assert.throws(()=>pilotPlan(portable,version,assets,'https://example.org/development/'+version+'/'))
 })
 
-test('direct upgrade requires this exact dev and a confirmation-capable installer, keeping both feeds',async()=>{
+for (const [version,channel,metadata] of [
+  ['0.4.16','stable','latest.yml'],['0.4.16-dev.20261217.1','development','dev.yml']
+]) test(channel+' upgrade requires an exact version and confirmation; neither channel may cross over',async()=>{
+  const other=channel==='stable'?'development':'stable'
   const { pilotPlan }=await import('../release/installer-feed.mjs')
-  const version='0.4.16-dev.20261217.1',name=setupFile(version)
-  const base=new URL(feedURL).origin+'/chatecnu-work/releases-bridge/development/'+version+'/'
-  const portable={version,distribution,channel:'development',target:'windows-amd64',
+  const name=setupFile(version)
+  const base=new URL(feedURL).origin+'/chatecnu-work/releases-bridge/'+channel+'/'+version+'/'
+  const portable={version,distribution,channel,target:'windows-amd64',
     artifacts:[{fileName:'portable.zip',deltas:[{fileName:'patch.zip'}]}]}
-  const assets=[name,name+'.blockmap','dev.yml'].map((name,i)=>({name,bytes:i+1,sha256:'a'.repeat(64)}))
+  const assets=[name,name+'.blockmap',metadata].map((name,i)=>({name,bytes:i+1,sha256:'a'.repeat(64)}))
   const same=pilotPlan(portable,version,assets,base)
   const opt={version,installerInclude:'!macro customInit\r\n  !insertmacro EduWorkConfirmPortableMigration\r\n!macroend'}
   const direct=pilotPlan(portable,version,assets,base,opt)
   assert.deepEqual(direct.manifest,{...portable,portableMigration:same.manifest.portableMigrationSameVersion})
   assert(!('portableMigrationSameVersion' in direct.manifest))
   assert.deepEqual(direct.plan,same.plan)
+  assert.equal(direct.plan.channel,channel)
+  assert.equal(direct.plan.installedPointer.url,feedURL+'/'+metadata)
+  assert.equal(direct.plan.immutable[0].url,base.replace(version+'/','')+name)
+  assert.throws(()=>pilotPlan(portable,version,assets,base.replace(channel,other),opt))
+  const wrong=structuredClone(assets)
+  wrong[2].name=metadata==='latest.yml'?'dev.yml':'latest.yml'
+  assert.throws(()=>pilotPlan(portable,version,wrong,base,opt))
   assert.deepEqual(pilotPlan(portable,version,assets,base),same)
   assert.throws(()=>pilotPlan(portable,version,assets,base,{...opt,version:'latest'}),/exact release/)
   for(const installerInclude of ['','!macro EduWorkConfirmPortableMigration','!macro customInit\n; !insertmacro EduWorkConfirmPortableMigration','!macro customInstall\n  !insertmacro EduWorkConfirmPortableMigration']){
     assert.throws(()=>pilotPlan(portable,version,assets,base,{...opt,installerInclude}),/confirmation/)
   }
-  for(const change of [{channel:'stable'},{target:'macos-arm64'},{portableMigrationSameVersion:null},{portableMigration:{}}]){
+  for(const change of [{channel:other},{target:'macos-arm64'},{portableMigrationSameVersion:null},{portableMigration:{}}]){
     assert.throws(()=>pilotPlan({...portable,...change},version,assets,base,opt))
   }
 })

@@ -1,5 +1,5 @@
 import { verifyUninstallerSource } from './nsis-input.mjs'
-import { outerTargets, hasDevInstaller } from './installed-id.mjs'
+import { outerTargets, hasWindowsInstaller } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { validatePolicy, validateRequest, validateResponse, validateArtifact, signingTargets, ownedWindowsFiles, requestHash, sha256 } from './protocol.mjs'
 
@@ -51,7 +51,7 @@ export async function verifySigningChain({github,receipt,policy,sourceRun,finalR
   assert.equal(signing.sourceRun,String(sourceRun));assert.equal(signing.finalRun,String(finalRun))
   assert.equal(signing.inner.request.context.repository,repository)
   assert.deepEqual(await github.artifact(sourceRun,'windows-unsigned'),signing.sourceArtifact)
-  if(hasDevInstaller(receipt.version)) await verifyUninstallerSource(github,signing.inner.request,root)
+  if(hasWindowsInstaller(receipt.version)) await verifyUninstallerSource(github,signing.inner.request,root)
   await github.signingRun(finalRun,receipt.editionCommit)
   const {readFile}=await import('node:fs/promises'),{join}=await import('node:path')
   for(const stage of ['inner','outer']){

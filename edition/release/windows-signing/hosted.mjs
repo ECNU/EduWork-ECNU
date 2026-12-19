@@ -1,5 +1,5 @@
 import { fetchNSISInputs } from './nsis-input.mjs'
-import { hasDevInstaller, setupFile, uninstaller, nsisInputs } from './installed-id.mjs'
+import { hasWindowsInstaller, setupFile, uninstaller, nsisInputs } from './installed-id.mjs'
 import { buildInstalled, exerciseInstaller, projectLayout, signedFeed } from './installed-candidate.mjs'
 // Two request rounds and finalization. The only outputs are Actions artifacts.
 import assert from 'node:assert/strict'
@@ -60,7 +60,7 @@ try {
     await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles,output:thirdParty},join(output,'inventory'))
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
     if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
-    if(hasDevInstaller(receipt.version)) {
+    if(hasWindowsInstaller(receipt.version)) {
       const src=await fetchNSISInputs(github,env.SOURCE_RUN_ID,output)
       for(const name of nsisInputs) await copyFile(join(src,name),join(payload,name),1)
     }
@@ -90,7 +90,7 @@ try {
       state.inner=record
       state.innerFiles=await ingestSigningResponse({request:previous,response,root:payload,work:join(output,'ingest')})
       // Carry the NSIS input separately. It must never enter the portable ZIP.
-      if(hasDevInstaller(receipt.version)) {
+      if(hasWindowsInstaller(receipt.version)) {
         for(const name of nsisInputs) await rename(join(payload,name),join(stateRoot,name))
       }
       const approved=new Set(previous.entries.map(e=>e.path))
@@ -104,7 +104,7 @@ try {
       const deliveredManifest=JSON.parse(archiveReader.read(archiveReader.entries.find(e=>e.name===receipt.edition+'/RELEASE-MANIFEST.json')).toString('utf8'))
       compareManifests(state.originalManifest,deliveredManifest)
       state.prepared=await buildSetup(signedArchive,join(stateRoot,'extractor'))
-      if (hasDevInstaller(receipt.version)) {
+      if (hasWindowsInstaller(receipt.version)) {
         // The signed portable payload is the sole input. Keep both outer
         // executables for the request, never the unsigned update metadata.
         await buildInstalled({portable:payload,receipt,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
@@ -141,7 +141,7 @@ try {
       const completed={...receipt,passed:true,publication:'signed-and-verified',asset:checks.asset,portableExtractor:checks.portableExtractorAssets,setupExecutable:{name:setupName,bytes:portableSetup.bytes,sha256:portableSetup.sha256},deltas,checks:{sourceAndDependencies:receipt.checks.sourceAndDependencies,...checks,authenticode:'passed'},signing}
       delete completed.checks.asset;delete completed.checks.portableExtractorAssets
       validateSigningReceipt(completed,policy)
-      if(hasDevInstaller(receipt.version)){
+      if(hasWindowsInstaller(receipt.version)){
         const executable=join(stateRoot,'extractor',setupFile(receipt.version))
         // Verify against a fresh copy: portable first-launch checks may
         // have initialized files under the unpacked configuration directory.

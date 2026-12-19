@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFile, readdir, unlink} from 'node:fs/promises'
 import {join} from 'node:path'
+import {pathToFileURL} from 'node:url'
 import {readReviewedRelease, releaseAPI} from '../../release/macos-signing/github.mjs'
 import {coreRoot, editionRoot, verifyCheckout} from '../../release/windows-signing/core.mjs'
 import {validateSignedFiles} from '../../release/windows-signing/files.mjs'
-import {hasDevInstaller, setupFile} from '../../release/windows-signing/installed-id.mjs'
+import {hasWindowsInstaller, setupFile} from '../../release/windows-signing/installed-id.mjs'
 import {localSigningPolicy, signingGitHub} from '../../release/windows-signing/io.mjs'
 import {run} from '../../release/windows-signing/util.mjs'
 
@@ -56,10 +57,12 @@ export async function prepare({root, scenario, from, record}) {
   const policy = await localSigningPolicy(editionRoot)
   const lock = await read(join(editionRoot, 'core.lock.json'))
   await verifyCheckout(coreRoot(), lock.commit)
+  // A stable release sorts after its own dev builds, even though its name is shorter.
+  const {compareVersions} = await import(pathToFileURL(join(coreRoot(), 'dsh-host/content-update-protocol.mjs')))
   const version = process.env.TARGET_VERSION || (await readdir(join(editionRoot, 'edition/release/macos-signing/inputs')))
-    .map(name => name.replace(/\.json$/, '')).filter(hasDevInstaller)
-    .sort((a, b) => a.localeCompare(b, 'en', {numeric:true})).at(-1)
-  assert(hasDevInstaller(version) && version.localeCompare(from, 'en', {numeric:true}) > 0)
+    .map(name => name.replace(/\.json$/, '')).filter(hasWindowsInstaller)
+    .sort(compareVersions).at(-1)
+  assert(hasWindowsInstaller(version) && compareVersions(version, from) > 0)
   const plan = await readReviewedRelease(version)
   assert.equal(plan.repository, repository)
   assert.equal(plan.coreCommit, lock.commit)

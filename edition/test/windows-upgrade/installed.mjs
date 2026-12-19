@@ -1,12 +1,12 @@
 // Disposable Windows runner only. The caller verifies both Authenticode signatures,
-// the draft's dev.yml, installer digest and blockmap before invoking this scenario.
+// the installer feed metadata, installer digest and blockmap before invoking this scenario.
 import assert from 'node:assert/strict'
 import {execFile} from 'node:child_process'
 import {lstat, mkdir, readFile, writeFile} from 'node:fs/promises'
 import {basename, dirname, join} from 'node:path'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {promisify} from 'node:util'
-import {feedURL, setupFile} from '../../release/windows-signing/installed-id.mjs'
+import {feedURL, installerPolicy, setupFile} from '../../release/windows-signing/installed-id.mjs'
 import {seedHistory, userSettings} from './shared.mjs'
 
 const exec = promisify(execFile)
@@ -65,7 +65,7 @@ async function checkLayout(version) {
   assert.equal(settings.portableMigration, undefined)
   assert.equal(settings.updates.provider, 'generic')
   assert.equal(settings.updates.url, feedURL)
-  assert.equal(settings.updates.defaultPolicy, 'development')
+  assert.equal(settings.updates.defaultPolicy, installerPolicy(version).releaseChannel)
   assert.equal((await json(join(app, 'release.json'))).version, version)
   const yaml = await readFile(join(app, 'resources/app-update.yml'), 'utf8')
   assert(yaml.split(/\r?\n/).includes('url: ' + JSON.stringify(feedURL)))

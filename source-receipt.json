@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-18T14:34:39.074Z",
-  "fileSetSHA256": "a7a42f56d98e150f67c8721703cb71d9393c012087df6a4bc10a2ac0da3131b6",
+  "createdAt": "2026-12-19T11:38:25.866Z",
+  "fileSetSHA256": "51993cd30a23c8f2aa6d1c301a51b1c6d0382fd2d7af82789e796267f678d594",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "a827e7d9750f55c99bbec6a420d27a2efe95ef9ef74fba1fd10646fc499e7551"
+      "sha256": "c390d80761a1772f635f1309f5659527e2bca3fd1115c3d597850b9aa307f405"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -21,7 +21,7 @@
     },
     {
       "path": ".github/workflows/macos-signing-release.yml",
-      "sha256": "e98558158626c28b3ed6f418a7271f3f5a5675e3cf80f96396d33e0d58402a36"
+      "sha256": "7f570466ccd151e528693e5d78667ec3d16addb198b895e4707829943d2f655a"
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
@@ -33,7 +33,7 @@
     },
     {
       "path": ".github/workflows/publish-macos-signing.yml",
-      "sha256": "9b23d02c2584347c00621536f4b73cc47a71f2409ce6d52cc0837d1d8f609bc2"
+      "sha256": "e7aba1fb3fdb1160695441ad82f4620a564fbda822a153bfb7696a9079e67889"
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
@@ -53,7 +53,7 @@
     },
     {
       "path": ".github/workflows/windows-upgrade.yml",
-      "sha256": "881ef25e6678082e8f428c6cf157497079e19dfce75f3c7baa4075c121e626ee"
+      "sha256": "714091d0df2850aca7904fdca73a2ea53587124f4a61ead83f17ce9642a82e79"
     },
     {
       "path": ".gitignore",
@@ -129,7 +129,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "34a4aee2ce82b5b8afa193e4897458c8fef2693159ace98a09cabb66bce5800b"
+      "sha256": "8328921560196646c9744b9bd5ee69dc17368456fba18ab1920d10c5a81b1edf"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -248,6 +248,10 @@
       "sha256": "fc601472c4e071e15e98587f2030160c53882239ae5a1c36578fd937eaf88782"
     },
     {
+      "path": "docs/releases/0.4.16.md",
+      "sha256": "d48be7eb49136ee5cab71d32e65c9f9860fe92b70bd9be55e83046f1952cf75e"
+    },
+    {
       "path": "docs/releases/0.4.2.md",
       "sha256": "acce4644954f121500052c9a531dcf26e8c34dc9bdcbbe1409df5aee4d8a5ec5"
     },
@@ -297,7 +301,7 @@
     },
     {
       "path": "docs/WINDOWS-SIGNING.md",
-      "sha256": "2fc85883e25120cd3e522c42d1c996b04f624d70e7ee50ed3544b3385700f592"
+      "sha256": "c4b09bb3967cbd09e9a78e87b63c47b955e73fb23446f14b5560c152101243c9"
     },
     {
       "path": "edition/adapters/browser/build.mjs",
@@ -1781,7 +1785,7 @@
     },
     {
       "path": "edition/release/installer-feed.mjs",
-      "sha256": "54fd4d6091be2b175c355241cb6dd04faef717e1edbabfc10069fe79f063cbdf"
+      "sha256": "117b4478bdd32359896992a3009d370ac4b24e8d3eb78f9ecff5ff854ba63a89"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -1797,7 +1801,7 @@
     },
     {
       "path": "edition/release/macos-signing/formal-drafts.json",
-      "sha256": "b9d1179e5a538c7bd9ae0b8d329fea25e8e8216733d57150ad419b3513a8c76a"
+      "sha256": "fa2704d7318de866a531b2ff97b438c00e50b12ec76e8cda83443e5d5f7290d4"
     },
     {
       "path": "edition/release/macos-signing/github.mjs",
@@ -1852,6 +1856,10 @@
       "sha256": "6e54b46827e918743a8a679885c1917b6578931d78580880382f535c5d02b853"
     },
     {
+      "path": "edition/release/macos-signing/inputs/0.4.16.json",
+      "sha256": "4de9358e2f22db775d8f998dcd58750ff8d6f68bc713ebe82b330b6b4539b542"
+    },
+    {
       "path": "edition/release/macos-signing/minimum-evidence.mjs",
       "sha256": "461c5a7db2fc5cf0f1f3d0056cf8f658994cce399fbc02a0100102ca733c016d"
     },
@@ -1885,7 +1893,7 @@
     },
     {
       "path": "edition/release/oss-feed-inputs.mjs",
-      "sha256": "a728c5e4c9051445ac6d4c6392fb6f83368abcfd59e91622bea5488259d00fd1"
+      "sha256": "7bb0fda926983c15dfec319d2c573171cceab118e38b8e13ad107a3c88d830e1"
     },
     {
       "path": "edition/release/prepare-skills-snapshot.mjs",
@@ -1901,7 +1909,7 @@
     },
     {
       "path": "edition/release/website-pointers.mjs",
-      "sha256": "06e90d1c1a87fb768c5f746db241d8fe36e0094672c5480d4f25821e45f6d486"
+      "sha256": "ad8499acfde2861f8461e72f1d46df2616501be924353c168cb4a532941e0a3d"
     },
     {
       "path": "edition/release/windows-signing/artifact-zip.mjs",
@@ -1917,19 +1925,19 @@
     },
     {
       "path": "edition/release/windows-signing/hosted.mjs",
-      "sha256": "e042b56ac45f85e5433325e136378eac2b7a2d51332bd706901fbe6933c97bfd"
+      "sha256": "fc67264c9261e27bbe8c6a60435a802fba92564c2b627a06da0922f56a6518f7"
     },
     {
       "path": "edition/release/windows-signing/installed-candidate.mjs",
-      "sha256": "d6d9eac7902e586a1c04a2b7cf815f6cb96a2a8f170140a30b8d85143e1a084c"
+      "sha256": "65914874cc81bdce0d72b214b4c1234eb1a05fce40614e759c706a5b078abccc"
     },
     {
       "path": "edition/release/windows-signing/installed-id.mjs",
-      "sha256": "8962ce21cc0214b1b56fe7fc2538d0ff87cdaedb4a66dd70a5b1916b662e8202"
+      "sha256": "4231c6a24ed607ddae8f3fae341d20618609f7a14aca0330bc1824dd1d022f1f"
     },
     {
       "path": "edition/release/windows-signing/installed-validation.mjs",
-      "sha256": "31bd1e9f59c94e10e5df330d3d4b21b99994526df65cc3c7c3da113c23607b7e"
+      "sha256": "531b4c5265d62963266d87aedab2b4f805700999500a9dbefdf000a0c228b0ad"
     },
     {
       "path": "edition/release/windows-signing/installer-preflight.mjs",
@@ -1977,7 +1985,7 @@
     },
     {
       "path": "edition/release/windows-signing/protocol.mjs",
-      "sha256": "43c2a967e69bcb96e4ef9940a331aee8140757ec12c39e7df77447ba3ce89730"
+      "sha256": "ac4b96a3bd443bde9cfeb6efe9acbabb8b1d40b3dd941b3002282ba81a159ffe"
     },
     {
       "path": "edition/release/windows-signing/publication-source.mjs",
@@ -1989,7 +1997,7 @@
     },
     {
       "path": "edition/release/windows-signing/receipt.mjs",
-      "sha256": "26d9ab5ff72f24c087ee608461ffb501e444407f3b0e22bcfaead5122508413b"
+      "sha256": "063526e2fd1c7673eb825fd0104555d45ffc53b2740decb31f5c9225631eea6e"
     },
     {
       "path": "edition/release/windows-signing/response-parts.mjs",
@@ -1997,7 +2005,7 @@
     },
     {
       "path": "edition/release/windows-signing/sign-request.mjs",
-      "sha256": "6daa827cefb303e1e79c4cee74235ec671e671e986329a11c4b4d78d3f5ebcbc"
+      "sha256": "5ae339cf1998cccaa15da4eb3f3c2f86d56c996a8bd0539abbd6694c41f4bd11"
     },
     {
       "path": "edition/release/windows-signing/tool.ps1",
@@ -2185,7 +2193,7 @@
     },
     {
       "path": "edition/test/website-pointers.test.mjs",
-      "sha256": "d1678df9cd480289ba402f883ff9c08a744cadd8d7e59c1536c49d6d9474afac"
+      "sha256": "b9502742d5c28ebecc4163fcbb782e6c51439f3601c246e038068cf538f1a96e"
     },
     {
       "path": "edition/test/windows-signing-artifact.test.mjs",
@@ -2193,7 +2201,7 @@
     },
     {
       "path": "edition/test/windows-signing-installed.test.mjs",
-      "sha256": "3d82fb3ca20cb40a61a3dc053dca0ef634db2756f69ab01319cf25c8fa02d076"
+      "sha256": "bb7964b38db41cc56d1e53150e06e28e1ce65523b473dd952f10a56d9a87ac80"
     },
     {
       "path": "edition/test/windows-signing-publication.test.mjs",
@@ -2209,15 +2217,15 @@
     },
     {
       "path": "edition/test/windows-upgrade/inputs.mjs",
-      "sha256": "99080338e2c52954b4691181f3ad3f50b93309c339349cdff467f32e9bb88ddc"
+      "sha256": "8026f73ce42ec806a843f7cdb4a4473d6fa50695edb3d579d69b379eee36107a"
     },
     {
       "path": "edition/test/windows-upgrade/installed.mjs",
-      "sha256": "413bf80f3b001eb02819d3bb70a865e99ab4a8306b5d683223b31546ed911126"
+      "sha256": "d7a21e105af3d480d75b42680069300181fa5fc298ce449306170ae1336d66ff"
     },
     {
       "path": "edition/test/windows-upgrade/legacy.mjs",
-      "sha256": "f0804976bf2b269959bf9681d5e006690604554c7c666e47965df08e6e4ff977"
+      "sha256": "c216078b0a5cd6cd745a3d7316d6bd976564d4cef287ee53d406ed02c2e44cad"
     },
     {
       "path": "edition/test/windows-upgrade/migrate-dialog.ps1",

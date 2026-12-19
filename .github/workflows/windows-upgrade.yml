@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Reviewed development version
+        description: Reviewed release version
         required: true
         type: string
       final_run:
@@ -45,6 +45,10 @@ jobs:
             from: 0.4.16-dev.20261217.1
           - scenario: installed
             from: 0.4.16-dev.20261217.1
+          - scenario: migrate
+            from: 0.4.16-dev.20261218.1
+          - scenario: installed
+            from: 0.4.16-dev.20261218.1
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

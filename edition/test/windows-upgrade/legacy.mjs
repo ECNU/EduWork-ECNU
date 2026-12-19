@@ -10,6 +10,7 @@ import {createServer} from 'node:net'
 import {basename, join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
 import {pathToFileURL} from 'node:url'
+import {installerPolicy} from '../../release/windows-signing/installed-id.mjs'
 import {sha256File, writeJSON} from '../../release/windows-signing/util.mjs'
 import {seedHistory, unzip, userSettings as settings} from './shared.mjs'
 
@@ -82,7 +83,8 @@ export async function run({work, oldZip, zip, version, from, core, record}) {
   const env = {...process.env, EDUWORK_CONFIG_FILE: config}
   for (const key of ['GITHUB_TOKEN', 'ELECTRON_RUN_AS_NODE', 'DSH_HOME', 'EDUWORK_DESKTOP_TEST_DATA_ROOT']) delete env[key]
   const preferences = join(state, 'update-preferences.json')
-  const policy = {schemaVersion: 1, policy: 'development', source: 'user'}
+  const {releaseChannel} = installerPolicy(version)
+  const policy = {schemaVersion: 1, policy: releaseChannel, source: 'user'}
   await writeJSON(preferences, policy)
   await writeFile(config, JSON.stringify(settings))
   const markers = [join(home, 'attachments/user.json'), join(workspace, '资料.json'), join(app, 'unmanaged.json')]
@@ -110,7 +112,7 @@ export async function run({work, oldZip, zip, version, from, core, record}) {
   const staged = join(download, basename(zip))
   await copyFile(zip, staged)
   const sha256 = await sha256File(zip)
-  await writeJSON(pending, {schemaVersion: 1, version, channel: 'development', flavor: 'offline',
+  await writeJSON(pending, {schemaVersion: 1, version, channel: releaseChannel, flavor: 'offline',
     zipPath: staged, sha256, installDir: app, executableName: executable, restartArgs: [],
     state: 'ready', installOnNextStart: false, targetShell: 'electron', allowShellMigration: true,
     createdAt: new Date().toISOString()})

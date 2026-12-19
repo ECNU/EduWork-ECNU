@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {hasDevInstaller,setupFile} from './windows-signing/installed-id.mjs'
+import {hasWindowsInstaller,setupFile} from './windows-signing/installed-id.mjs'
 
 export const websiteOrigin='https://ecnunic-data-cdn.oss-cn-shanghai.aliyuncs.com'
 const websiteRoot='/chatecnu-work/releases-bridge/'
@@ -61,7 +61,7 @@ export function websiteManifest(release,platform,origin=websiteOrigin,channel='s
  if(platform==='windows-exe'){
   manifest.fallbackArtifact=websiteManifest(release,'windows',origin,channel).artifacts[0]
   // Old sites can keep serving the portable pair while new sites prefer the installer.
-  if(channel==='development'&&hasDevInstaller(version)){
+  if(hasWindowsInstaller(version)){
    const installed=publishedArtifact(release,origin,channel,version,setupFile(version),'installed-exe')
    assert.ok(![manifest.artifacts[0],manifest.fallbackArtifact].some(a=>a.sha256===installed.sha256),'Installer must differ from portable files')
    manifest.installedArtifact=installed

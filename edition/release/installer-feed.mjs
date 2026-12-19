@@ -3,15 +3,16 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
-import { hasDevInstaller, feedURL, setupFile } from './windows-signing/installed-id.mjs'
+import { installerPolicy, feedURL, setupFile } from './windows-signing/installed-id.mjs'
 import { validateInstalledFeed } from './windows-signing/installed-validation.mjs'
 import { validateSigningReceipt } from './windows-signing/receipt.mjs'
 import { localSigningPolicy } from './windows-signing/io.mjs'
 import { fileIdentity } from './windows-signing/operations.mjs'
 
 export function pilotPlan(manifest,version,assets,baseURL,directInstall) {
-  assert(hasDevInstaller(version))
-  assert.equal(manifest.channel,'development')
+  const policy=installerPolicy(version)
+  assert(policy)
+  assert.equal(manifest.channel,policy.releaseChannel)
   assert.equal(manifest.distribution,'eduwork-chatecnu')
   assert.equal(manifest.version,version)
   assert.equal(manifest.target,'windows-amd64')
@@ -25,10 +26,10 @@ export function pilotPlan(manifest,version,assets,baseURL,directInstall) {
     field='portableMigration'
   }
   const origin=new URL(feedURL).origin
-  const bridge=origin+'/chatecnu-work/releases-bridge/development/'
+  const bridge=origin+'/chatecnu-work/releases-bridge/'+policy.releaseChannel+'/'
   assert.equal(baseURL,bridge+version+'/')
   const [exe,map,channel]=assets
-  assert.deepEqual(assets.map(f=>f.name),[setupFile(version),setupFile(version)+'.blockmap','dev.yml'])
+  assert.deepEqual(assets.map(f=>f.name),[setupFile(version),setupFile(version)+'.blockmap',policy.metadata])
   for(const f of assets) {
     assert(Number.isSafeInteger(f.bytes)&&f.bytes>0&&f.bytes<2**31)
     assert.match(f.sha256,/^[0-9a-f]{64}$/)
@@ -36,9 +37,9 @@ export function pilotPlan(manifest,version,assets,baseURL,directInstall) {
   const target={fileName:exe.name,bytes:exe.bytes,sha256:exe.sha256}
   return {
     manifest:{...manifest,[field]:target},
-    plan:{version,channel:'development',
+    plan:{version,channel:policy.releaseChannel,
       immutable:[{...exe,url:bridge+exe.name},...[exe,map].map(f=>({...f,url:feedURL+'/'+f.name}))],
-      installedPointer:{...channel,url:feedURL+'/dev.yml'}}
+      installedPointer:{...channel,url:feedURL+'/'+policy.metadata}}
   }
 }
 

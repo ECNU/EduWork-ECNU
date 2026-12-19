@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { mkdir, readFile, writeFile, copyFile, lstat, cp, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { feedURL, setupFile, hasDevInstaller, uninstaller, installerTool } from './installed-id.mjs'
+import { feedURL, setupFile, installerPolicy, uninstaller, installerTool } from './installed-id.mjs'
 import { coreModule, coreRoot, editionRoot } from './core.mjs'
 import { run, runNode, writeJSON, sha256File } from './util.mjs'
 import { fileIdentity } from './operations.mjs'
@@ -29,7 +29,8 @@ export async function projectLayout(portable, candidate, receipt) {
   const {version}=receipt
   const app=await json(join(portable,'resources/app/eduwork.desktop.json'))
   const release=await json(join(portable,'release.json'))
-  assert(hasDevInstaller(version))
+  const policy=installerPolicy(version)
+  assert(policy)
   assert.equal(release.version,version)
   assert.equal(receipt.distribution,distribution)
   assert.equal(app.productVersion,version)
@@ -57,7 +58,7 @@ export async function projectLayout(portable, candidate, receipt) {
   app.dataLayout='installed'
   // Same routing flag used by core assembleWindows for installed generic feeds.
   app.updateChannel='github'
-  app.updates={...feed,defaultPolicy:'development'}
+  app.updates={...feed,defaultPolicy:policy.releaseChannel}
   await writeJSON(join(candidate,'resources/app/eduwork.desktop.json'),app)
   await writeJSON(join(candidate,'resources/app/package.json'),desktopAppPackage({identity:release,version,dataLayout:'installed'}))
   await writeFile(join(candidate,'README.txt'),['EduWork@ECNU '+version,'Run EduWork-Electron.exe. Data: %LOCALAPPDATA%\\EduWork\\'+distribution,''].join('\r\n'),{flag:'wx'})
@@ -123,10 +124,11 @@ export async function exerciseInstaller({executable,candidate,work,uninstallerFi
 }
 
 // Recreate both update artifacts from the timestamped bytes, never from
-// electron-builder's unsigned installer and never from a stable channel file.
+// electron-builder's unsigned installer or a metadata file from another channel.
 export async function signedFeed({executable,version,publish}) {
   const file=setupFile(version)
-  assert(hasDevInstaller(version))
+  const policy=installerPolicy(version)
+  assert(policy)
   assert.equal(basename(executable),file)
   const installer=join(publish,file)
   await copyFile(executable,installer,1)
@@ -140,7 +142,7 @@ export async function signedFeed({executable,version,publish}) {
   assert.equal(sha512,hash.digest('base64'))
   const meta={version,files:[{url:file,size,sha512}],path:file,sha512,releaseDate:new Date().toISOString()}
   const yaml=require('js-yaml')
-  const channel=join(publish,'dev.yml')
+  const channel=join(publish,policy.metadata)
   // JSON is also valid YAML. The isolated publisher can recheck the complete
   // metadata without installing electron-builder or loading the application.
   await writeJSON(channel,meta)
@@ -151,5 +153,5 @@ export async function signedFeed({executable,version,publish}) {
     files.push(descriptor)
     await writeFile(path+'.sha256',descriptor.sha256+'  '+descriptor.name+'\n',{flag:'wx'})
   }
-  return {version,feedURL,channel:'dev',files}
+  return {version,feedURL,channel:policy.channel,files}
 }

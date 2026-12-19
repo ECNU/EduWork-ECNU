@@ -1,4 +1,4 @@
-import { hasDevInstaller } from './windows-signing/installed-id.mjs'
+import { installerPolicy } from './windows-signing/installed-id.mjs'
 // Prepare local OSS feed inputs. Uploading or promoting a channel is separate.
 import assert from 'node:assert/strict'
 import {readFile,writeFile,mkdir,stat,link,copyFile} from 'node:fs/promises'
@@ -13,12 +13,13 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
  assert.equal(full.coreCommit,m.coreCommit);assert.equal(full.edition,'EduWork-ECNU')
  assert.equal(basename(full.asset.name),full.asset.name);assert.ok(!full.asset.name.includes('\\'))
  assert.equal(receipt.version,full.version);assert.equal(receipt.target.archive.name,full.asset.name)
+ const policy=installerPolicy(receipt.version)
  let directInstall
  if(directInstallVersion!==undefined){
   assert.equal(receipt.platform,'windows')
-  assert.equal(receipt.channel,'development')
   assert.equal(directInstallVersion,receipt.version,'Direct install must name this exact release')
-  assert(hasDevInstaller(receipt.version),'Direct install requires a dual-package Windows preview')
+  assert(policy,'Direct install requires a dual-package Windows release')
+  assert.equal(receipt.channel,policy.releaseChannel)
   // Both receipts and the clean checkout above identify the same locked core.
   const {installerInclude}=await import(pathToFileURL(join(core,'scripts/pack-windows-installer.mjs')))
   const distribution='eduwork-chatecnu'
@@ -48,7 +49,7 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
  if(receipt.platform==='windows'){
   assert.ok(fullManifest)
   const manifest=windowsManifest(await json(fullManifest),receipt,baseURL)
-  if(hasDevInstaller(receipt.version)){
+  if(policy){
    const {preparePilot}=await import('./installer-feed.mjs')
    const pilot=await preparePilot(manifest,full,archiveDirectory,baseURL,directInstall)
    await save('windows-installed-plan.json',pilot.plan)

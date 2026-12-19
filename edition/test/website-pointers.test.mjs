@@ -62,8 +62,9 @@ test('preview pointers require a published dated school dev release and use a se
  assert.ok(result.platforms.every(p=>p.pointerURL.includes('/development/website/')))
 })
 
-test('dual Windows previews prefer the verified installer and keep both legacy portable routes',async()=>{
- const version='0.4.16-dev.20261217.1',release=fixture(version),channel='development'
+for(const [version,channel] of [['0.4.16','stable'],['0.4.16-dev.20261217.1','development']])
+test(channel+' Windows prefers the verified installer and keeps both portable routes',async()=>{
+ const release=fixture(version)
  const name=`EduWork@ECNU-Setup-${version}-x64.exe`
  const setup={name,state:'uploaded',size:456,digest:'sha256:'+'f'.repeat(64),
   browser_download_url:`https://github.com/ECNU/EduWork-ECNU/releases/download/v${version}/${encodeURIComponent(name)}`}
@@ -76,11 +77,11 @@ test('dual Windows previews prefer the verified installer and keep both legacy p
  release.assets.splice(4,2,setup)
  const {installedArtifact,artifacts,fallbackArtifact}=manifest()
  assert.equal(installedArtifact.format,'installed-exe')
- assert.ok(installedArtifact.url.endsWith('/development/'+version+'/'+name))
+ assert.ok(installedArtifact.url.endsWith('/'+channel+'/'+version+'/'+name))
  assert.equal(artifacts[0].format,'setup-exe')
  assert.equal(fallbackArtifact.format,'setup-zip')
  assert.equal(websiteManifest(release,'windows',undefined,channel).installedArtifact,undefined)
- assert.equal(websiteManifest(fixture('0.4.16'),'windows-exe').installedArtifact,undefined)
+ assert.equal(websiteManifest(fixture('0.4.15'),'windows-exe').installedArtifact,undefined)
  const verify=mutate=>verifyWebsiteRelease(release,{channel,fetcher:server(release,mutate,channel)})
  assert.ok((await verify()).platforms.some(p=>p.installer===name))
  for(const asset of [installedArtifact,artifacts[0],fallbackArtifact]){

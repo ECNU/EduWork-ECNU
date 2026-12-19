@@ -1,4 +1,4 @@
-import { outerTargets, hasDevInstaller, nsisInputs, installerTool } from './installed-id.mjs'
+import { outerTargets, hasWindowsInstaller, nsisInputs, installerTool } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { createHash, X509Certificate, verify, constants } from 'node:crypto'
 
@@ -7,7 +7,7 @@ import { nativeInputs, requiresCoverage, supplement } from './native-inputs.mjs'
 import nsisSign from './nsis-uninstaller.cjs'
 
 export function signingTargets(version) {
-  return hasDevInstaller(version) ? [...innerTargets(version),...nsisInputs] : innerTargets(version)
+  return hasWindowsInstaller(version) ? [...innerTargets(version),...nsisInputs] : innerTargets(version)
 }
 export function innerTargets(version) {
   return requiresCoverage(version) ? [...ownedWindowsFiles,...supplement] : ownedWindowsFiles

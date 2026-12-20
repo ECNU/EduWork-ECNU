@@ -6,6 +6,7 @@ import { cp, mkdir, readFile, readdir, symlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { linuxFeeds, linuxSource } from './linux-feeds.mjs'
+import { buildLinuxShell } from './linux-shell.mjs'
 
 const editionRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const [core, work, mode] = process.argv.slice(2)
@@ -53,13 +54,37 @@ async function acceptSchool(workspace) {
   const seed = parse(await readFile(join(product, 'resources/desktop/eduwork.jsonc'), 'utf8'), errors)
   assert.equal(errors.length, 0)
   assert.deepEqual(seed.organizations, [])
-  await writeJSON(join(resources, 'eduwork.jsonc'), { ...seed, ...configuration,
-    features: { ...seed.features, ...configuration.features }, contentUpdates: descriptor.contentUpdates })
+  // publisherBootstrap replaces seed.updates with the trusted platform descriptor.
+  // The default channel is asserted on the packaged desktop above.
+  const template = { ...seed, ...configuration, updates: descriptor.updates,
+    features: { ...seed.features, ...configuration.features }, contentUpdates: descriptor.contentUpdates }
+  await writeJSON(join(resources, 'eduwork.jsonc'), template)
   const output = workspace.resolvePath('acceptance')
-  await acceptLinuxAppImage({ appimage: packaged.output, product: expected, output, coreRoot, sourceIdentity })
-  // Check what the running desktop actually activated, not just the feed responses.
   const userRoot = join(output, 'normal/config/eduwork-chatecnu-electron')
   const profile = join(userRoot, 'config/eduwork.jsonc')
+  try {
+    await acceptLinuxAppImage({ appimage: packaged.output, product: expected, output, coreRoot, sourceIdentity })
+  } catch (error) {
+    // Report only check names, locations and mismatched template sections.
+    // Never upload profile files, private desktop logs or assertion values.
+    const session = await readJSON(join(output, 'session-result.json')).catch(() => null)
+    const log = await readFile(join(output, 'environment.log'), 'utf8').catch(() => '')
+    const smoke = await readFile(join(output, 'desktop-smoke.log'), 'utf8').catch(() => '')
+    const actual = await readFile(profile, 'utf8').then(text => parse(text)).catch(() => null)
+    const { assertInitializedConfiguration } = await load('scripts/accept-linux-appimage')
+    const different = actual && Object.keys(template).filter(key => {
+      try {
+        assertInitializedConfiguration(JSON.stringify(actual), JSON.stringify({ schemaVersion: 1, [key]: template[key] }))
+        return false
+      } catch { return true }
+    })
+    console.error('School startup', { passed: Object.keys(session?.checks ?? {}), different,
+      examples: await readdir(join(userRoot, 'config/examples')).then(files => files.length).catch(() => null),
+      locations: [...new Set((log + smoke).match(/(?:accept-linux-appimage|desktop-smoke(?:-config)?)\.mjs:\d+:\d+/g))],
+      errors: [...new Set((log + smoke).match(/\b(?:E[A-Z_]{3,24}|TimeoutError|AssertionError|TypeError)\b/g))] })
+    throw error
+  }
+  // Check what the running desktop actually activated, not just the feed responses.
   const actual = parse(await readFile(profile, 'utf8'), errors)
   assert.equal(errors.length, 0)
   assert.ok(actual.organizations.length > 0 && actual.contentUpdates.skills && actual.contentUpdates.configuration)
@@ -74,8 +99,12 @@ async function acceptSchool(workspace) {
   await cp(join(output, 'result.json'), workspace.resolvePath('evidence-public/linux-appimage-acceptance.json'))
   await writeJSON(workspace.resolvePath('evidence-public/school.json'), { version, sourceIdentity, results, firstRun: true })
 }
-// PRs can check assembly before the Linux feeds exist. They produce no publishable artifacts.
-const stages = [...pinnedSourceStages({ coreRoot, editionRoot, version }), ...linux.filter(s =>
+const sourceStages = directory => pinnedSourceStages({ coreRoot: directory, editionRoot, version })
+const sources = sourceStages(coreRoot).map(s => s.name !== 'shell' ? s : stage({ ...s.definition,
+  clean: ['shell', 'linux-shell-source'],
+  run: workspace => buildLinuxShell(workspace, coreRoot, scratch =>
+    sourceStages(scratch).find(entry => entry.name === 'shell').run(workspace)) }))
+const stages = [...sources, ...linux.filter(s =>
   mode === 'qualify' || ['desktop', 'native-inputs'].includes(s.name)).map(s => s.name !== 'accept' ? s :
   stage({ name: 'accept', requires: s.requires, outputs: [...s.outputs, 'evidence-public/school.json'],
     clean: ['acceptance', 'expected-product'], run: acceptSchool }))]

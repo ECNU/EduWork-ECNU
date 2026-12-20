@@ -5,8 +5,17 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { linuxDescriptor, linuxSource } from '../release/linux-feeds.mjs'
 import { validateRun, validateRelease } from '../release/linux-append.mjs'
+import { withLinuxExamples } from '../release/linux-shell.mjs'
 
 const json = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'))
+test('school Linux seeds examples only after publisher initialization, leaving other layouts alone', async () => {
+  const src = await readFile(join(process.env.EDUWORK_CORE_ROOT, 'dsh-electron/src/product.mjs'), 'utf8')
+  const adapted = withLinuxExamples(src.replaceAll('\r\n', '\n'))
+  const pos = adapted.lastIndexOf('await initializeUserConfig(')
+  assert.ok(pos > adapted.indexOf('await publisherBootstrap(') && pos < adapted.indexOf('user = loadUserConfig(paths.config)', pos))
+  assert.match(adapted.slice(pos - 140, pos), /platform === 'linux'.*configurationOwnership === 'publisher'.*!process.env.EDUWORK_CONFIG_FILE/)
+  assert.throws(() => withLinuxExamples(adapted))
+})
 test('Linux uses dedicated school feeds with the same publisher key and manual software updates', async () => {
   const linux = await json('desktop-split/publisher-bootstrap.linux.json')
   assert.deepEqual(linux, linuxDescriptor(await json('desktop-split/publisher-bootstrap.json')))

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-20T07:33:05.405Z",
-  "fileSetSHA256": "433c4507bdb8df20341dd5cf1d4c8f5815de566ece902c280c6d32ae9e9ad498",
+  "createdAt": "2026-12-20T08:21:46.419Z",
+  "fileSetSHA256": "48943bcc5c8f8a903bf179029ec799bddc04697f52f6592fa672550d44698be3",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/linux-appimage.yml",
-      "sha256": "0b2df762e35128ec4018c4a9d62524e6baf1a1c592680c7f7382218c498eca64"
+      "sha256": "c7dae41ee2bf52c22c528f4c7e88eca51d86e961157aae7064a022d9903365aa"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -1797,11 +1797,15 @@
     },
     {
       "path": "edition/release/linux-candidate.mjs",
-      "sha256": "2761e7b34b648a82151499b71394831f598b058bf9072c8850ddd3385c8911e5"
+      "sha256": "db9a33250d9cfd7e611520fbe620e58d189eb8f7efce276f5ea5873c21498ab9"
     },
     {
       "path": "edition/release/linux-feeds.mjs",
       "sha256": "4d61b37de3bc92b6a7edc9d87e9793c9005c87095abd83bdf7adc4aea0cc906d"
+    },
+    {
+      "path": "edition/release/linux-shell.mjs",
+      "sha256": "6bce151bf5f9d18eddc38b775d448de0661adcf8c2a9d65b1bee248b0c1f1198"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -2157,7 +2161,7 @@
     },
     {
       "path": "edition/test/linux.test.mjs",
-      "sha256": "1e4ec2ef577756d67cdc33257e3e6dd5023faf435fc6e0e59df064a42058822c"
+      "sha256": "d769580529b31a11ff3509ccbac61a37a9b208d6350c110adb64a46689e44c86"
     },
     {
       "path": "edition/test/macos-architecture.test.mjs",

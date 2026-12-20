@@ -2,10 +2,10 @@
 // The empty organization list in the public seed must be replaced by the signed
 // directory on first boot. No organization data is included in the AppImage.
 import assert from 'node:assert/strict'
-import { cp, mkdir, readFile, symlink } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, symlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { linuxFeeds } from './linux-feeds.mjs'
+import { linuxFeeds, linuxSource } from './linux-feeds.mjs'
 
 const editionRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const [core, work, mode] = process.argv.slice(2)
@@ -58,10 +58,18 @@ async function acceptSchool(workspace) {
   const output = workspace.resolvePath('acceptance')
   await acceptLinuxAppImage({ appimage: packaged.output, product: expected, output, coreRoot, sourceIdentity })
   // Check what the running desktop actually activated, not just the feed responses.
-  const profile = join(output, 'normal/config/eduwork-chatecnu-electron/config/eduwork.jsonc')
+  const userRoot = join(output, 'normal/config/eduwork-chatecnu-electron')
+  const profile = join(userRoot, 'config/eduwork.jsonc')
   const actual = parse(await readFile(profile, 'utf8'), errors)
   assert.equal(errors.length, 0)
   assert.ok(actual.organizations.length > 0 && actual.contentUpdates.skills && actual.contentUpdates.configuration)
+  const cache = join(userRoot, 'data/content-updates')
+  const scopes = (await readdir(cache)).filter(name => /^[a-f0-9]{64}$/.test(name))
+  const journals = await Promise.all(scopes.map(name => readJSON(join(cache, name, 'state.json'))))
+  for (const item of results.filter(r => r.channel === 'stable')) {
+    assert.ok(journals.some(j => j.active[item.component] === item.revision + '-' + item.sha256),
+      'First boot did not activate the signed ' + item.component + ' revision')
+  }
   await mkdir(workspace.resolvePath('evidence-public'), { recursive: true })
   await cp(join(output, 'result.json'), workspace.resolvePath('evidence-public/linux-appimage-acceptance.json'))
   await writeJSON(workspace.resolvePath('evidence-public/school.json'), { version, sourceIdentity, results, firstRun: true })
@@ -74,6 +82,7 @@ const stages = [...pinnedSourceStages({ coreRoot, editionRoot, version }), ...li
 const workspace = new Workspace({ root, parameters, stages, platform: 'linux-x64' })
 await workspace.enter()
 await runPipeline(workspace, { jobs: 3 })
+await linuxSource(coreRoot, workspace.resolvePath('desktop/candidate/resources/product'))
 if (mode === 'qualify') {
   assert.equal((await readJSON(join(root, 'publish/release-receipt.json'))).passed, true)
   await cp(join(root, 'evidence-public/school.json'), join(root, 'publish/school.json'))

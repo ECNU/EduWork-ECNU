@@ -51,7 +51,7 @@ jobs:
       - name: Validate source, descriptor and release guard
         run: |
           node core/scripts/audit-eduwork-distribution.mjs --root institution --edition ecnu --verify-receipt
-          node --test core/tests/linux-appimage.test.mjs institution/edition/test/linux.test.mjs
+          EDUWORK_CORE_ROOT="$PWD/core" node --test core/tests/linux-appimage.test.mjs institution/edition/test/linux.test.mjs
       - name: Install Linux desktop test dependencies
         if: inputs.operation == 'qualify'
         run: |

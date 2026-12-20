@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-19T11:21:51.735Z",
-  "fileSetSHA256": "3352f38cdd55d5d01a780185e38b027a493ebe8f3fc6b26f505da29ffc263e1f",
+  "createdAt": "2026-12-20T07:19:39.785Z",
+  "fileSetSHA256": "4709adcb1fe062e39e155a742f7020d0e1fd6504015fef708a1c85517f44b41a",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,6 +14,10 @@
     {
       "path": ".github/workflows/development-windows.yml",
       "sha256": "c390d80761a1772f635f1309f5659527e2bca3fd1115c3d597850b9aa307f405"
+    },
+    {
+      "path": ".github/workflows/linux-appimage.yml",
+      "sha256": "6e8540585f99f5e37102cf63ac1f02dec69ec5075ecd83828e10c94bedb9b4d0"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -440,6 +444,10 @@
       "sha256": "50c8a4a98a6e2a9331de7864b508077efe36abfcbab3db86a9b69702f7f519ea"
     },
     {
+      "path": "edition/desktop-split/publisher-bootstrap.linux.json",
+      "sha256": "05d8a538c738a06a7e592a63ffcf8b1a035256e22283b73478a46f7587b3cbd9"
+    },
+    {
       "path": "edition/desktop/configuration-options.json",
       "sha256": "2875163d392785108eea6c066ea2034687721349de674b7bf25fd795deb96d77"
     },
@@ -473,7 +481,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "0f4ea13467b10bb8a9d3eb7aff8404c464fe074e6adcac45ef0b624a1b4dbc28"
+      "sha256": "2f5050e720c67636911e0858bd22c7b2f08142f566348d0b1cbfdf4f4be477b7"
     },
     {
       "path": "edition/macos-signing.json",
@@ -1784,6 +1792,18 @@
       "sha256": "117b4478bdd32359896992a3009d370ac4b24e8d3eb78f9ecff5ff854ba63a89"
     },
     {
+      "path": "edition/release/linux-append.mjs",
+      "sha256": "15e778bfa1847a841cc448d2f478e5e554d9c753b44e8042bbf91201a047ad29"
+    },
+    {
+      "path": "edition/release/linux-candidate.mjs",
+      "sha256": "d0d5e60bf190f220d6aa4c8a71602fb43c6230488e2fcd1c2cae69ed5872ae51"
+    },
+    {
+      "path": "edition/release/linux-feeds.mjs",
+      "sha256": "d6c9c06b74f11d38e98a5fcb394b48a52607450df2c7f4096f9842478ebb34c6"
+    },
+    {
       "path": "edition/release/macos-signing/accept-signed.mjs",
       "sha256": "80159b7488344594690daee7e430636dfda057e108bdf06b2ff405ccb18f19ac"
     },
@@ -2134,6 +2154,10 @@
     {
       "path": "edition/test/interaction-assembly.test.mjs",
       "sha256": "bb7403adc8e67243b72a0dcdc2d50d24923c753371d2fdab2e2922d58f3cf782"
+    },
+    {
+      "path": "edition/test/linux.test.mjs",
+      "sha256": "b118f7296d659b5a72e03ead8828111f027bb5a47823f3e833b8bbe1e51029ac"
     },
     {
       "path": "edition/test/macos-architecture.test.mjs",

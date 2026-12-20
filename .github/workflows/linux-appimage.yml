@@ -53,7 +53,6 @@ jobs:
           node core/scripts/audit-eduwork-distribution.mjs --root institution --edition ecnu --verify-receipt
           EDUWORK_CORE_ROOT="$PWD/core" node --test core/tests/linux-appimage.test.mjs institution/edition/test/linux.test.mjs
       - name: Install Linux desktop test dependencies
-        if: inputs.operation == 'qualify'
         run: |
           sudo apt-get update
           sudo apt-get install -y libfuse2t64 xvfb xauth dbus-x11 gnome-keyring libsecret-1-0 libglib2.0-bin bubblewrap apparmor-utils
@@ -61,15 +60,13 @@ jobs:
             printf '%s\n' 'abi <abi/4.0>,' 'profile ecnu-linux-acceptance flags=(unconfined) {' '  userns,' '}' > "$RUNNER_TEMP/ecnu.apparmor"
             sudo apparmor_parser -r "$RUNNER_TEMP/ecnu.apparmor"
           fi
-      - name: Assemble AppImage and qualify only on main
-        env:
-          MODE: ${{ inputs.operation || 'assemble' }}
+      - name: Assemble AppImage and verify isolated first boot
         run: |
           runner=()
           if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then runner=(aa-exec -p ecnu-linux-acceptance --); fi
-          "${runner[@]}" node institution/edition/release/linux-candidate.mjs core "$RUNNER_TEMP/linux" "$MODE"
+          "${runner[@]}" node institution/edition/release/linux-candidate.mjs core "$RUNNER_TEMP/linux" qualify
       - name: Remove temporary test policy
-        if: always() && inputs.operation == 'qualify'
+        if: always()
         run: |
           if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then sudo apparmor_parser -R "$RUNNER_TEMP/ecnu.apparmor"; fi
       - uses: actions/upload-artifact@v7

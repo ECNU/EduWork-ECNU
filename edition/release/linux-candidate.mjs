@@ -1,0 +1,89 @@
+// Run the pinned public stages with a school-specific *expected* first-run profile.
+// The empty organization list in the public seed must be replaced by the signed
+// directory on first boot. No organization data is included in the AppImage.
+import assert from 'node:assert/strict'
+import { cp, mkdir, readFile, readdir, symlink } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { linuxFeeds, linuxSource } from './linux-feeds.mjs'
+
+const editionRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const [core, work, mode] = process.argv.slice(2)
+assert(['assemble', 'qualify'].includes(mode))
+assert(core && work && process.platform === 'linux' && process.arch === 'x64')
+const coreRoot = resolve(core), root = resolve(work)
+const load = path => import(pathToFileURL(join(coreRoot, path + '.mjs')))
+const lib = name => load('scripts/lib/' + name)
+const { Workspace, runPipeline, stage } = await lib('stage-runner')
+const { desktopSourceIdentity } = await lib('build-source')
+const { pinnedSourceStages } = await lib('pinned-source-stages')
+const { linuxStages } = await lib('linux-stages')
+const { readJSON, writeJSON, setCacheRoot } = await lib('build-util')
+const { assertPinnedNodeVersion } = await lib('node-runtime-contract')
+const { acceptLinuxAppImage } = await load('scripts/accept-linux-appimage')
+const { parse } = await import(pathToFileURL(join(coreRoot, 'dsh-host/vendor/jsonc-parser/parser.js')))
+assertPinnedNodeVersion()
+const { version, distributionConfig } = await readJSON(join(editionRoot, 'core.lock.json'))
+const sourceIdentity = await desktopSourceIdentity({ coreRoot, editionRoot })
+const cacheRoot = join(dirname(root), 'linux-cache')
+setCacheRoot(cacheRoot)
+const parameters = { coreRoot, editionRoot, version, distributionConfig, edition: 'EduWork-ECNU', sourceIdentity, cacheRoot }
+const receiptBase = { schemaVersion: 1, kind: 'eduwork-linux-release', version, edition: parameters.edition,
+  shell: 'electron', validationProfile: 'appimage-assembly-v1', sourceSnapshotVerified: true, recipe: 'pinned-source',
+  sourceIdentity, coreCommit: sourceIdentity.core.commit, editionCommit: sourceIdentity.edition.commit }
+const linux = linuxStages({ coreRoot, receiptBase })
+assert.equal(linux.filter(s => s.name === 'accept').length, 1)
+
+async function acceptSchool(workspace) {
+  const candidate = workspace.resolvePath('desktop/candidate/resources')
+  const product = join(candidate, 'product')
+  const desktop = await readJSON(join(candidate, 'app/eduwork.desktop.json'))
+  assert.equal(desktop.configurationOwnership, 'publisher')
+  assert.equal(desktop.updates.provider, 'disabled')
+  assert.equal(desktop.updates.defaultPolicy, 'stable')
+  const packaged = await readJSON(workspace.resolvePath('desktop/package.json'))
+  const { configuration, descriptor, results } = await linuxFeeds({ core: coreRoot, product })
+  const expected = workspace.resolvePath('expected-product')
+  const resources = join(expected, 'resources/desktop')
+  await mkdir(resources, { recursive: true })
+  // The smoke test must load the candidate's own Host, dependencies and examples.
+  for (const name of ['d', 'assembly.json', 'composition.json', 'resources/desktop/examples'])
+    await symlink(join(product, name), join(expected, name))
+  const errors = []
+  const seed = parse(await readFile(join(product, 'resources/desktop/eduwork.jsonc'), 'utf8'), errors)
+  assert.equal(errors.length, 0)
+  assert.deepEqual(seed.organizations, [])
+  await writeJSON(join(resources, 'eduwork.jsonc'), { ...seed, ...configuration,
+    features: { ...seed.features, ...configuration.features }, contentUpdates: descriptor.contentUpdates })
+  const output = workspace.resolvePath('acceptance')
+  await acceptLinuxAppImage({ appimage: packaged.output, product: expected, output, coreRoot, sourceIdentity })
+  // Check what the running desktop actually activated, not just the feed responses.
+  const userRoot = join(output, 'normal/config/eduwork-chatecnu-electron')
+  const profile = join(userRoot, 'config/eduwork.jsonc')
+  const actual = parse(await readFile(profile, 'utf8'), errors)
+  assert.equal(errors.length, 0)
+  assert.ok(actual.organizations.length > 0 && actual.contentUpdates.skills && actual.contentUpdates.configuration)
+  const cache = join(userRoot, 'data/content-updates')
+  const scopes = (await readdir(cache)).filter(name => /^[a-f0-9]{64}$/.test(name))
+  const journals = await Promise.all(scopes.map(name => readJSON(join(cache, name, 'state.json'))))
+  for (const item of results.filter(r => r.channel === 'stable')) {
+    assert.ok(journals.some(j => j.active[item.component] === item.revision + '-' + item.sha256),
+      'First boot did not activate the signed ' + item.component + ' revision')
+  }
+  await mkdir(workspace.resolvePath('evidence-public'), { recursive: true })
+  await cp(join(output, 'result.json'), workspace.resolvePath('evidence-public/linux-appimage-acceptance.json'))
+  await writeJSON(workspace.resolvePath('evidence-public/school.json'), { version, sourceIdentity, results, firstRun: true })
+}
+// PRs can check assembly before the Linux feeds exist. They produce no publishable artifacts.
+const stages = [...pinnedSourceStages({ coreRoot, editionRoot, version }), ...linux.filter(s =>
+  mode === 'qualify' || ['desktop', 'native-inputs'].includes(s.name)).map(s => s.name !== 'accept' ? s :
+  stage({ name: 'accept', requires: s.requires, outputs: [...s.outputs, 'evidence-public/school.json'],
+    clean: ['acceptance', 'expected-product'], run: acceptSchool }))]
+const workspace = new Workspace({ root, parameters, stages, platform: 'linux-x64' })
+await workspace.enter()
+await runPipeline(workspace, { jobs: 3 })
+await linuxSource(coreRoot, workspace.resolvePath('desktop/candidate/resources/product'))
+if (mode === 'qualify') {
+  assert.equal((await readJSON(join(root, 'publish/release-receipt.json'))).passed, true)
+  await cp(join(root, 'evidence-public/school.json'), join(root, 'publish/school.json'))
+}

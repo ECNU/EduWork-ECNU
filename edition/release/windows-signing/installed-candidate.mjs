@@ -66,8 +66,9 @@ export async function projectLayout(portable, candidate, receipt) {
   return candidate
 }
 
-export async function buildInstalled({portable,receipt,work,destination,uninstallerFile}) {
+export async function buildInstalled({portable,receipt,work,destination,uninstallerFile,upstream}) {
   hosted()
+  assert(upstream,'Installer UI requires the core-pinned DSH checkout')
   const {version,coreCommit}=receipt
   await mkdir(work)
   const candidate=await projectLayout(portable,join(work,'app'),receipt)
@@ -94,7 +95,7 @@ export async function buildInstalled({portable,receipt,work,destination,uninstal
       EW_NSIS_UNINSTALLER:uninstallerFile,EW_NSIS_STAGE:stage}})
     for(const input of [uninstallerFile,toolInput]) assert.equal(await readFile(input+'.'+stage,'utf8'),'ok')
   }
-  const result=await packWindowsInstaller({runBuilder,candidate,output,installedReceipt,electronBuilderCli:builder,
+  const result=await packWindowsInstaller({runBuilder,candidate,output,installedReceipt,upstream,electronBuilderCli:builder,
     icon:join(coreRoot(),'assets/eduwork/icon.ico')})
   assert.equal(result.artifact.file,setupFile(version))
   const path=join(output,'artifacts',result.artifact.file)

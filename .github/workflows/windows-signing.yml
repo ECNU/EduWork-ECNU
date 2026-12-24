@@ -99,6 +99,22 @@ jobs:
           ref: ${{ steps.pins.outputs.tools }}
           path: setup-tools
           persist-credentials: false
+      - name: Read the upstream installer UI pin from the locked core
+        id: dsh
+        if: inputs.stage == 'outer-request'
+        shell: pwsh
+        run: |
+          $build = Get-Content -LiteralPath 'core/config/desktop-build.json' -Raw | ConvertFrom-Json
+          $pin = Get-Content -LiteralPath (Join-Path 'core' $build.sourceLock) -Raw | ConvertFrom-Json
+          if ($pin.repository -cne 'https://github.com/deepseek-ai/deepseek-harness.git' -or $pin.commit -cnotmatch '^[a-f0-9]{40}$') { throw 'Invalid installer source pin' }
+          "commit=$($pin.commit)" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        if: inputs.stage == 'outer-request'
+        with:
+          repository: deepseek-ai/deepseek-harness
+          ref: ${{ steps.dsh.outputs.commit }}
+          path: upstream
+          persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26.6'
@@ -117,6 +133,7 @@ jobs:
           SIGNING_RESPONSE: ${{ inputs.response_json }}
           EDUWORK_CORE_ROOT: ${{ github.workspace }}/core
           EDUWORK_SETUP_CORE_ROOT: ${{ github.workspace }}/setup-tools
+          EDUWORK_DSH_UPSTREAM: ${{ github.workspace }}/upstream
           GOFLAGS: '-mod=readonly'
         run: node institution/edition/release/windows-signing/hosted.mjs
       - uses: actions/upload-artifact@v4

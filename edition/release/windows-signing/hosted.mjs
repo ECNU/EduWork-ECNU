@@ -107,7 +107,8 @@ try {
       if (hasWindowsInstaller(receipt.version)) {
         // The signed portable payload is the sole input. Keep both outer
         // executables for the request, never the unsigned update metadata.
-        await buildInstalled({portable:payload,receipt,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
+        await buildInstalled({portable:payload,receipt,upstream:env.EDUWORK_DSH_UPSTREAM,
+          uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
       }
       request=await createSigningRequest({stage:'outer',policy,context:{...previous.context,requestRun:env.GITHUB_RUN_ID,parentRun:env.PARENT_RUN_ID},root:join(stateRoot,'extractor'),work:join(output,'digest')})
       await rm(join(stateRoot,'payload'),{recursive:true});await rm(join(stateRoot,'signed'),{recursive:true})

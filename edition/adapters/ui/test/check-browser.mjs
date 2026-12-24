@@ -1,4 +1,4 @@
-// Real RC3 registry/renderer + generated school bundles. Browser state is disposable.
+// Real RC5 registry/renderer + generated school bundles. Browser state is disposable.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
@@ -14,7 +14,7 @@ const { build } = require('esbuild'), { chromium } = require('playwright-core')
 const dependencies = join(resolve(runtime), 'node_modules')
 // Use the real primitives imported by these owners without pulling unrelated
 // Markdown/code-highlight clients and their lazy language payloads into this test.
-const primitiveRoot = join(dependencies, '@deepseek-ai/dsh-client-ui-primitives/src')
+const primitiveRoot = join(dependencies, '@deepseek-ai/dsh-client-ui-primitives/src/client')
 const primitiveIndex = await readFile(join(primitiveRoot, 'index.ts'), 'utf8')
 const primitivePaths = new Map()
 for (const match of primitiveIndex.matchAll(/export\s*\{([^}]+)\}\s*from\s*'([^']+)'/gu)) {
@@ -29,7 +29,7 @@ for (const owner of ['layout', 'workspace', 'sidebar']) {
   for (const name of await readdir(root, { recursive: true })) {
     if (!/\.tsx?$/u.test(name)) continue
     const source = await readFile(join(root, name), 'utf8')
-    for (const match of source.matchAll(/import\s*\{([^}]+)\}\s*from\s*'@deepseek-ai\/dsh-client-ui-primitives'/gu)) {
+    for (const match of source.matchAll(/import\s*\{([^}]+)\}\s*from\s*'@deepseek-ai\/dsh-client-ui-primitives(?:\/client)?'/gu)) {
       for (const item of match[1].split(',')) {
         const imported = item.trim().split(/\s+as\s+/u)[0]
         if (imported && !imported.startsWith('type ')) primitiveNames.add(imported)
@@ -44,16 +44,17 @@ const primitiveExports = [...primitiveNames].map(name => {
 }).join('\n')
 for (const name of ['renderer', 'layout', 'workspace', 'sidebar']) {
   const manifest = JSON.parse(await readFile(join(dependencies, '@deepseek-ai/dsh-client-ui-' + name, 'package.json'), 'utf8'))
-  assert.equal(manifest.version, '0.2.2-rc.3')
+  assert.equal(manifest.version, '0.3.0-rc.5')
 }
 const bundle = await build({ entryPoints: [join(here, 'browser-fixture.tsx')], bundle: true, write: false,
   outfile: join(resolve(output), 'fixture.js'), format: 'iife', platform: 'browser', target: 'es2022', jsx: 'automatic',
   nodePaths: [join(resolve(tools), 'node_modules'), dependencies], loader: { '.css': 'local-css', '.woff2': 'dataurl', '.woff': 'dataurl', '.ttf': 'dataurl', '.svg': 'dataurl' },
   define: { 'process.env.NODE_ENV': '"development"', 'process.env.DSH_CLIENT_TITLE': '"Synthetic EduWork"',
-    'process.env.DSH_CLIENT_VERSION': '"0.2.2-rc.3"', 'process.env.DSH_CLIENT_COMMIT_HASH': '"synthetic"', 'process.env.DSH_CLIENT_GIT_DIRTY': '"false"' },
+    'process.env.DSH_CLIENT_VERSION': '"0.3.0-rc.5"', 'process.env.DSH_CLIENT_COMMIT_HASH': '"synthetic"', 'process.env.DSH_CLIENT_GIT_DIRTY': '"false"' },
   plugins: [{ name: 'official-owner-primitives', setup(builder) {
     builder.onResolve({ filter: /^(react|react-dom)(\/|$)/ }, ({ path }) => ({ path: require.resolve(path) }))
-    builder.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives$/ }, () => ({ path: 'primitives', namespace: 'official-owner-primitives' }))
+    builder.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-slots\/client$/ }, () => ({ path: join(dependencies, '@deepseek-ai/dsh-client-ui-slots/src/client/index.ts') }))
+    builder.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives(\/client)?$/ }, () => ({ path: 'primitives', namespace: 'official-owner-primitives' }))
     builder.onLoad({ filter: /.*/, namespace: 'official-owner-primitives' }, () => ({ contents: primitiveExports, resolveDir: primitiveRoot, loader: 'js' }))
   } }],
 })
@@ -99,7 +100,7 @@ try {
   await page.getByTestId('original-main').waitFor()
   await page.getByText('Local workspace', { exact: true }).waitFor()
   await page.getByText('Local conversation', { exact: true }).waitFor()
-  checks.push('generated adapters run through the official RC3 SlotRegistry and React renderer; all three extension slots render once')
+  checks.push('generated adapters run through the official RC5 SlotRegistry and React renderer; all three extension slots render once')
   const position = await page.evaluate(() => {
     const notice = document.querySelector('[data-testid="announcement"]').getBoundingClientRect(), main = document.querySelector('[data-testid="original-main"]').getBoundingClientRect()
     return { noticeBottom: notice.bottom, mainTop: main.top }
@@ -180,10 +181,10 @@ try {
   await page.screenshot({ path: join(output, 'slots-narrow.png'), animations: 'disabled' })
   checks.push('narrow original frame keeps the announcement and avoids horizontal document overflow')
   assert.deepEqual(errors, [])
-  await writeFile(join(output, 'result.json'), JSON.stringify({ ok: true, runtime: '0.2.2-rc.3', browser: browser.version(), adapterSHA256, checks, errors, measurements,
+  await writeFile(join(output, 'result.json'), JSON.stringify({ ok: true, runtime: '0.3.0-rc.5', browser: browser.version(), adapterSHA256, checks, errors, measurements,
     limitations: ['Synthetic Host/service sources and an absent Session scope; no real account, cloud API or native Electron window.',
-      'Generated bundle factories run with real RC3 SlotRegistry, renderer, sidebar and imported primitives; this is not the product boot loader.',
-      'Platform/cloud business plugins are represented by synthetic slot contributions; layout reinstallation unmounts React first, as RC3 requires a root owner.',
+      'Generated bundle factories run with real RC5 SlotRegistry, renderer, sidebar and imported primitives; this is not the product boot loader.',
+      'Platform/cloud business plugins are represented by synthetic slot contributions; layout reinstallation unmounts React first, as RC5 requires a root owner.',
       'No desktop installer, updater, upload or long-duration renewal coverage.'] }, null, 2))
   console.log(JSON.stringify({ checks, errors }))
 } catch (error) {

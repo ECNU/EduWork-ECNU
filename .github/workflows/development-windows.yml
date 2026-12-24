@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - name: Read the pinned public core
         id: core
@@ -136,7 +136,7 @@ jobs:
           token: ${{ github.token }}
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - name: Select the shared macOS toolchain
         if: matrix.script == 'macos'
@@ -303,7 +303,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - uses: actions/download-artifact@v8
         with:

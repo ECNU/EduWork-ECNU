@@ -11,6 +11,10 @@ on:
         type: choice
         options: [qualify, append]
         required: true
+      version:
+        description: School version to qualify (must match the pinned base)
+        type: string
+        default: '0.5.0-dev.20261225.1'
       candidate:
         description: Successful main qualification run ID (append only)
         type: string
@@ -39,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
@@ -61,10 +65,12 @@ jobs:
             sudo apparmor_parser -r "$RUNNER_TEMP/ecnu.apparmor"
           fi
       - name: Assemble AppImage and verify isolated first boot
+        env:
+          SCHOOL_VERSION: ${{ inputs.version || '0.5.0-dev.20261225.1' }}
         run: |
           runner=()
           if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then runner=(aa-exec -p ecnu-linux-acceptance --); fi
-          "${runner[@]}" node institution/edition/release/linux-candidate.mjs core "$RUNNER_TEMP/linux" qualify
+          "${runner[@]}" node institution/edition/release/linux-candidate.mjs core "$RUNNER_TEMP/linux" qualify "$SCHOOL_VERSION"
       - name: Remove temporary test policy
         if: always()
         run: |
@@ -91,7 +97,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - name: Verify main run and append only the two qualified Linux files
         env:

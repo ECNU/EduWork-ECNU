@@ -3,11 +3,26 @@ import assert from 'node:assert/strict'
 import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { linuxDescriptor, linuxSource } from '../release/linux-feeds.mjs'
+import { linuxDescriptor, linuxSource, checkLinuxSkills } from '../release/linux-feeds.mjs'
 import { validateRun, validateRelease } from '../release/linux-append.mjs'
 import { withLinuxExamples } from '../release/linux-shell.mjs'
 
 const json = async path => JSON.parse(await readFile(new URL('../' + path, import.meta.url), 'utf8'))
+test('signed Linux Skills still require the same file set and reject unreviewed differences', () => {
+  const path = 'artifact-documents/SKILL.md', files = new Map([[path, Buffer.from('guide')]])
+  const snapshot = { files: [{ path, data: Buffer.from('guide').toString('base64') }] }
+  const identity = { dshVersion: '0.3.0-rc.5', version: '0.5.0-dev.20261225.1' }
+  const manifest = { revision: 1, bundle: { sha256: 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9' } }
+  const check = () => checkLinuxSkills(files, snapshot, identity, manifest)
+  check()
+  files.set(path, Buffer.from('unreviewed'))
+  assert.throws(check, /Unexpected Skill drift/)
+  snapshot.files.push(snapshot.files[0])
+  assert.throws(check)
+  snapshot.files.length = 0
+  assert.throws(check)
+})
+
 test('school Linux seeds examples only after publisher initialization, leaving other layouts alone', async () => {
   const src = await readFile(join(process.env.EDUWORK_CORE_ROOT, 'dsh-electron/src/product.mjs'), 'utf8')
   const adapted = withLinuxExamples(src.replaceAll('\r\n', '\n'))

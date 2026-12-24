@@ -22,7 +22,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0"
+    "@deepseek-ai/cordis": "4.2.1"
   },
   "license": "MulanPSL-2.0 AND MIT",
   "files": [

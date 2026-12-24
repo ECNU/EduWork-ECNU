@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { deriveEventMessage, isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/surface'
+import { deriveEventMessage, isAppendSurfaceEvent } from '@deepseek-ai/dsh-session'
 export const validID = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,256}$/.test(value)
 const visibleText = message => message.content.filter(block => block.type === 'text' && typeof block.text === 'string').map(block => block.text).join('\n')
 /** Read append-origin transcript text, never model context, tool results or reasoning. */

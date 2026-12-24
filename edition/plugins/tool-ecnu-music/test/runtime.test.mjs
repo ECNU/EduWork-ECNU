@@ -6,9 +6,12 @@ import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { Context } from '@deepseek-ai/cordis'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
-import { Session, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+import { ArraySessionData, SessionDataService } from '@deepseek-ai/dsh-session-data'
+import Projections from '@deepseek-ai/dsh-session-projection'
+import { checkSessionLog, SessionId, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import * as music from '../lib/index.js'
 
 test('conversation calls use native tool policy, session workspace and Host authorization', async t => {
@@ -16,7 +19,11 @@ test('conversation calls use native tool policy, session workspace and Host auth
   t.after(() => rm(cwd, { recursive: true, force: true }))
   const ctx = new Context(), calls = [], checks = [], fibers = []
   const id = SessionId('music-conversation-test')
-  const session = Session.create(id, undefined, { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: Date.now(), cwd })
+  t.after(async () => { for (const fiber of fibers.reverse()) await fiber.dispose() })
+  for (const plugin of [SessionDataService, SessionStore, Projections]) fibers.push(await ctx.plugin(plugin))
+  const header = { version: SESSION_FORMAT_VERSION, isSeeded: false, id, createdAt: Date.now(), cwd, delegationDepth: 0 }
+  const data = new ArraySessionData(checkSessionLog(id, header, [], 0, 'snapshot'), ctx.sessionData)
+  const session = ctx.sessions.prepare(data, { mode: 'create' })
   const agent = { id, session }
   let narrowed = false
   ctx.provide('credentials', { resolve() { throw Error('School tools must not read personal keys') } })
@@ -35,10 +42,9 @@ test('conversation calls use native tool policy, session workspace and Host auth
       return Response.json({ id: 'conversation-job', status: 'queued' }, { status: 202 })
     },
   })
-  t.after(async () => { for (const fiber of fibers.reverse()) await fiber.dispose() })
-  // Match rc.1's official composition: registration and execution are separate
+  // Use the official model step registry. Registration and execution are separate
   // services. Exercise the native batch dispatcher rather than bypassing policy.
-  for (const plugin of [SystemPrompt, ToolRuntime, NativeToolExecutor]) fibers.push(await ctx.plugin(plugin))
+  for (const plugin of [SystemPrompt, ToolRuntime, NativeRegistry]) fibers.push(await ctx.plugin(plugin))
   ctx.on('tools/pre-execute', (exec, next) => { checks.push(exec.name); return next() })
   fibers.push(await ctx.plugin(music, { baseURL: 'https://school.example.org/v1', oidcProfileId: 'school' }))
   const execute = async (action, args) => {

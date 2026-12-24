@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 if (!process.env.EDUWORK_TEST_RUNTIME) throw Error('Select the pinned Runtime with EDUWORK_TEST_RUNTIME')
-const { build } = createRequire(resolve(process.env.EDUWORK_TEST_RUNTIME, 'package.json'))('esbuild')
+const { build } = createRequire(new URL('../../../adapters/ui/package.json', import.meta.url))('esbuild')
 // Execute the actual component while controlling only its React hooks and I/O.
 // These tests do not launch a window or contact a school service.
 const hooks = { states: [], refs: [], stateIndex: 0, refIndex: 0, first: true, effects: [] }

@@ -23,6 +23,7 @@
         "@chatecnu-work/dsh-ecnu-ui-layout",
         "@deepseek-ai/dsh-client-ui-renderer",
         "@deepseek-ai/dsh-client-ui-session",
+        "@deepseek-ai/dsh-client-ui-session-status",
         "@deepseek-ai/dsh-client-ui-sidebar",
         "@deepseek-ai/dsh-client-ui-context-menu"
       ],
@@ -30,7 +31,8 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0"
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-client-ui-workspace": "0.3.0-rc.5"
   },
   "license": "MulanPSL-2.0 AND MIT",
   "files": [
@@ -40,6 +42,7 @@
     "README_EN.md",
     "LICENSE",
     "LICENSE-DSH",
-    "LICENSE-CLSX"
+    "LICENSE-CLSX",
+    "LICENSE-FUZZYSORT"
   ]
 }

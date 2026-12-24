@@ -3,7 +3,7 @@ export const packages = {
   workspace: '@chatecnu-work/dsh-ecnu-ui-workspace',
 }
 const once = (text, from, to) => {
-  if (text.split(from).length !== 2) throw Error('DSH RC3 UI anchor changed: ' + from.slice(0, 100))
+  if (text.split(from).length !== 2) throw Error('DSH RC5 UI anchor changed: ' + from.slice(0, 100))
   return text.replace(from, to)
 }
 export function adapt(kind, path, source) {
@@ -27,12 +27,12 @@ export function adapt(kind, path, source) {
       "'sidebar.workspaces.directoryFlow': { kind: 'single', scope: 'root' },\n        'sidebar.workspaces.content': { kind: 'hoc', scope: 'root' },\n        'sidebar.workspaces.group.actions': { kind: 'list', scope: 'root', inline: true },")
     if (path === 'src/client/rows/WorkspaceBrowser.tsx') {
       source = once(source, 'export function WorkspaceBrowser(', 'function WorkspaceBrowserBase(')
-      source = once(source, '<ProjectRowItem\n', '<ProjectRowItem\n          renderSlot={renderSlot}\n')
+      source = once(source, '<GroupProjectRow\n', '<GroupProjectRow\n          renderSlot={renderSlot}\n')
       source += "\nexport function WorkspaceBrowser(props: WorkspaceBrowserProps) { return props.renderSlot('sidebar.workspaces.content', { wide: props.wide }, { children: <WorkspaceBrowserBase {...props} /> }) }\n"
     }
     if (path === 'src/client/rows/Rows.tsx') {
-      source = once(source, "'useWorkspaceAccess' | 'renderFactorySlot' | 'useContextMenuTarget' | 'useContextMenu'>", "'useWorkspaceAccess' | 'renderSlot' | 'renderFactorySlot' | 'useContextMenuTarget' | 'useContextMenu'>")
-      source = once(source, '  renderFactorySlot, useContextMenuTarget, useContextMenu,', '  renderSlot, renderFactorySlot, useContextMenuTarget, useContextMenu,')
+      source = once(source, "'useWorkspaceAccess' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'>", "'useWorkspaceAccess' | 'renderSlot' | 'renderFactorySlot' | 'useContextMenuOpener' | 'useContextMenu'>")
+      source = once(source, '  renderFactorySlot, useContextMenuOpener, useContextMenu,', '  renderSlot, renderFactorySlot, useContextMenuOpener, useContextMenu,')
       source = once(source, '<span className={css.title}>{label}</span>\n      </span>', '<span className={css.title}>{label}</span>\n      </span>\n      {row.workspaceId !== undefined && renderSlot(\'sidebar.workspaces.group.actions\', { workspaceID: row.workspaceId })}')
     }
     if (path === 'src/client/rows/WorkspaceBrowser.module.css') source += `

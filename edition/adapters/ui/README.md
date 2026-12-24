@@ -2,7 +2,7 @@
 
 [English](README_EN.md)
 
-保留 DSH 0.2.2-rc.3 的布局、工作区、快捷键与会话行为，只在学校装配中补充以下位置：
+保留 DSH 0.3.0-rc.5 的布局、工作区、快捷键与会话行为，只在学校装配中补充以下位置：
 
 - 主区域顶部的 `main.top`，供有效期内的公告使用。
 - 工作区浏览器的 `sidebar.workspaces.content`，供本地工作区下方的云端导航使用。
@@ -20,6 +20,8 @@ node build.mjs --runtime /path/to/pinned-runtime
 node build.mjs --runtime /path/to/pinned-runtime --check
 ```
 
-Runtime 必须是锁定的官方 0.2.2-rc.3 npm 装配。所有消费的源文件和编译器版本都有校验，源文件或锚点变化时构建失败；不能直接把新 DSH 版本当作兼容。生成文件放在 `edition/plugins/ecnu-ui-*`，正常产品装配直接使用这些经过检查的产物。
+Runtime 必须是锁定的官方 0.3.0-rc.5 npm 装配。所有消费的源文件和编译器版本都有校验，源文件或锚点变化时构建失败；不能直接把新 DSH 版本当作兼容。生成文件放在 `edition/plugins/ecnu-ui-*`，正常产品装配直接使用这些经过检查的产物。
 
 未来 DSH 提供等价的正式接入位置后，移除本目录、两个学校包及对应装配条目。适配不会向公版增加接口，也不会替换 npm 原包。
+
+工作区插件复用官方 Host 的导航配置，保持最近会话数量与界面同步。此目录还锁定云端会话阅读器的 Markdown 解析依赖，并将 JSZip 的浏览器兼容构建与许可文件复制到学校诊断插件。诊断包在本地生成，无需依赖其他插件的私有目录。

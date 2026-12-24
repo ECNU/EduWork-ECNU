@@ -83,7 +83,7 @@ export async function verifyOwnedFiles(root,request,work,uninstallerRoot){
   const files=[]
   for(const entry of request.entries){
     const output=join(work,entry.id,'verification.json')
-    const file=join(nsisInputs.includes(entry.path)?uninstallerRoot:root,entry.path)
+    const file=join(nsisInputs(request.context.version).includes(entry.path)?uninstallerRoot:root,entry.path)
     await signingTool('verify',{file,policy:request.policy,output},dirname(output))
     await verifyDigestImage(entry.path,file)
     files.push({path:entry.path,originalSHA256:entry.inputSHA256,beforeSHA256:entry.sha256,...JSON.parse(await readFile(output,'utf8'))})

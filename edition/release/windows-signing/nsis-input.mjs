@@ -13,7 +13,7 @@ export async function fetchNSISInputs(github,sourceRun,work) {
 }
 export async function verifyUninstallerSource(github,request,work) {
   const root=await fetchNSISInputs(github,request.context.sourceRun,work)
-  for(const name of nsisInputs) {
+  for(const name of nsisInputs(request.context.version)) {
     const entry=request.entries.find(e=>e.path===name)
     assert.deepEqual(await fileIdentity(join(root,name)),{bytes:entry.inputBytes,sha256:entry.inputSHA256})
   }

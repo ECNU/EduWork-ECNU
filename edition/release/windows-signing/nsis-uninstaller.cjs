@@ -17,6 +17,26 @@ module.exports = async function sign({path, hash}) {
   assert.equal(hash,'sha256')
   assert(['capture','embed'].includes(stage))
   const tool=join(dirname(dirname(resolve(installer))),'installer-project','.nsis-directory-installer','7za.exe')
+  // The UI DLL is compiled from pinned DSH sources. Like the uninstaller,
+  // carry the exact accepted candidate through the inner round. A later
+  // compiler invocation can produce a different linker timestamp.
+  const frame=join(dirname(tool),'window-frame.dll')
+  if(resolve(path)===frame) {
+    const approved=join(dirname(input),'window-frame.dll')
+    if(stage==='capture') {
+      const compiled=join(dirname(dirname(tool)),'installer-ui','window-frame.dll')
+      assert.equal(await digest(frame),await digest(compiled),'Unexpected installer UI helper')
+      await copyFile(frame,approved,COPYFILE_EXCL)
+    } else {
+      const expected=process.env.EW_NSIS_FRAME_SHA256
+      assert.match(expected,/^[a-f0-9]{64}$/)
+      assert.equal(await digest(approved),expected)
+      await copyFile(approved,frame)
+      assert.equal(await digest(frame),expected)
+    }
+    await writeFile(approved+'.'+stage,'ok',{flag:'wx'})
+    return
+  }
   if(resolve(path)===tool) {
     assert.equal(await digest(tool),toolSHA256,'Unexpected 7za input')
     const approved=join(dirname(input),'7za.exe')

@@ -5,6 +5,7 @@ import { readFile, cp } from 'node:fs/promises'
 import { buildInstalled, exerciseInstaller } from './installed-candidate.mjs'
 import { signingTool } from './operations.mjs'
 import { ownedWindowsFiles } from './protocol.mjs'
+import { checkInventory, requiresCoverage } from './native-inputs.mjs'
 import { writeJSON } from './util.mjs'
 
 assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
@@ -13,8 +14,8 @@ const receipt = JSON.parse(await readFile(join(workspace,'publish/release-receip
 assert.equal(receipt.passed,true)
 assert.equal(receipt.checks.desktopLaunch,'passed')
 assert.equal(receipt.editionCommit,process.env.GITHUB_SHA)
-// Evidence for dependency review only. The signing workflow independently
-// inventories the delivered archive and enforces the committed native lock.
+// Fail early on dependency drift. The signing workflow independently
+// inventories the delivered archive and enforces this same lock.
 const portable=join(workspace,'desktop/electron-candidate')
 const inventory=join(workspace,'native-inventory.json')
 await signingTool('inventory',{root:portable,exclude:ownedWindowsFiles,output:inventory},join(workspace,'inventory'))
@@ -23,6 +24,7 @@ await writeJSON(join(workspace,'evidence-public/native-inventory.json'),{
   version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,
   files:rows.map(({path,sha256,status})=>({path,sha256,status})),
 })
+if (requiresCoverage(receipt.version)) checkInventory(rows,'source')
 const uninstallerFile=join(workspace,uninstaller)
 const {path,candidate}=await buildInstalled({uninstallerFile,portable,upstream:join(workspace,'upstream'),
   receipt,work:join(workspace,'nsis-preview')})

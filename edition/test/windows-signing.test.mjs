@@ -458,6 +458,8 @@ test('native coverage preserves vendor binaries, binds reviewed input hashes and
   assert(supplement.some(p => p.endsWith('/koffi.node')))
   const retired = 'resources/product/d/node_modules/@ladybugdb/core-win32-x64/lbugjs.node'
   assert(!nativeInputs.has(retired))
+  assert(nativeInputs.has('resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-cua-windows.exe'))
+  assert(!source.some(row=>row.path.includes('/node-pty/prebuilds/win32-arm64/')))
   const substituted = [{ ...source[0], path: retired }, ...source.slice(1)]
   assert.throws(() => checkInventory(substituted, 'source', policy), /Unreviewed native path/)
   assert(supplement.some(p => p.endsWith('.pyd')))
@@ -488,6 +490,13 @@ test('native signatures cross dispatch boundaries only as a single complete appr
   assert.throws(()=>validateRequest(req),/Unexpected 7za input/)
   tool.inputSHA256='223b873c50380fe9a39f1a22b6abf8d46db506e1c08d08312902f6f3cd1f7ac3'
   validateRequest(req)
+  const withFrame=structuredClone(req)
+  withFrame.context.version='0.5.0-dev.20261225.1'
+  assert.throws(()=>validateRequest(withFrame))
+  withFrame.entries.push(entry('window-frame.dll'))
+  validateRequest(withFrame)
+  withFrame.context.version=req.context.version
+  assert.throws(()=>validateRequest(withFrame))
   const changed=structuredClone(req)
   changed.entries.at(-1).inputSHA256=sha256('unreviewed')
   assert.throws(()=>validateRequest(changed))

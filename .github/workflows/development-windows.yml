@@ -224,6 +224,7 @@ jobs:
           path: |
             ${{ runner.temp }}/ew-candidate/Uninstall EduWork-Electron.exe
             ${{ runner.temp }}/ew-candidate/7za.exe
+            ${{ runner.temp }}/ew-candidate/window-frame.dll
           if-no-files-found: error
       - name: Verify the assembled school calendar
         shell: bash

@@ -38,9 +38,9 @@ if (process.platform === 'win32') {
 }
 const identity = await json(join(product, 'assembly.json'))
 assert.equal(identity.distribution, 'eduwork-chatecnu')
-// The active instance uses the pinned core browser without a school overlay.
+// The candidate must contain the reviewed overlay before testing its behavior.
 assert.deepEqual(await readFile(join(product, 'd/node_modules/@eduwork/dsh-browser-upstream/lib/sidebar-client.js')),
-  await readFile(join(core, 'dsh-plugins/browser-upstream/lib/sidebar-client.js')))
+  await readFile(new URL('../adapters/browser/overlay/lib/sidebar-client.js', import.meta.url)))
 const output = join(candidate, 'browser-desktop-acceptance')
 const evidence = join(candidate, 'evidence-public/browser-desktop')
 await mkdir(output); await mkdir(evidence, { recursive: true })

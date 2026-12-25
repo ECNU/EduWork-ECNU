@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-25T07:40:18.392Z",
-  "fileSetSHA256": "ee7489b49d40f6b4a009118710cf0e1c996cc178b593cbd79e7ce51088d65766",
+  "createdAt": "2026-12-25T14:00:04.301Z",
+  "fileSetSHA256": "29a67a934cff7a2f2d0d20ef41fa4fe3af5f19000c25fc4ea5cebddc987d3444",
   "files": [
     {
       "path": ".gitattributes",
@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/linux-appimage.yml",
-      "sha256": "476f1acf696e66df6afd15c137b0c066e1e874efbdd5d8efa4b7b1ec2b7cce8d"
+      "sha256": "2071f425d70ee12030087d282aebe0468e0c2d91c03bb3f990f29bebf8035e51"
     },
     {
       "path": ".github/workflows/macos-signing-preflight.yml",
@@ -1809,7 +1809,7 @@
     },
     {
       "path": "edition/release/linux-append.mjs",
-      "sha256": "15e778bfa1847a841cc448d2f478e5e554d9c753b44e8042bbf91201a047ad29"
+      "sha256": "3c75bff0cf6e1d8a20acee6f093bd123f9755ac004fcd519c848b24c15de7b3d"
     },
     {
       "path": "edition/release/linux-candidate.mjs",

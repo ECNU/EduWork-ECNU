@@ -87,7 +87,7 @@ jobs:
       github.repository == 'ECNU/EduWork-ECNU' && github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' && inputs.operation == 'append'
     runs-on: ubuntu-24.04
-    concurrency: append-school-linux-0416
+    concurrency: append-school-linux-050-preview
     permissions:
       contents: write
       actions: read
@@ -102,5 +102,6 @@ jobs:
       - name: Verify main run and append only the two qualified Linux files
         env:
           GH_TOKEN: ${{ github.token }}
+          SCHOOL_VERSION: ${{ inputs.version }}
           CANDIDATE: ${{ inputs.candidate }}
         run: node edition/release/linux-append.mjs

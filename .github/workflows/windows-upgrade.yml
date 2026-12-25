@@ -1,0 +1,95 @@
+name: Verify Windows upgrades
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Reviewed release version
+        required: true
+        type: string
+      final_run:
+        description: Completed Windows signing run
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - .github/workflows/windows-upgrade.yml
+      - edition/test/windows-upgrade/**
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    if: >-
+      github.repository == 'ECNU/EduWork-ECNU' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.head_ref, 'test/windows-upgrade-acceptance-')))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: legacy
+            from: 0.4.15
+          - scenario: legacy
+            from: 0.4.16-dev.20261213.1
+          - scenario: legacy
+            from: 0.4.16-dev.20261213.2
+          - scenario: legacy
+            from: 0.4.16-dev.20261215.1
+          - scenario: legacy
+            from: 0.4.16-dev.20261217.1
+          - scenario: legacy
+            from: 0.4.16-dev.20261218.1
+          - scenario: legacy
+            from: 0.4.16
+          - scenario: installed
+            from: 0.4.16-dev.20261215.1
+          - scenario: installed
+            from: 0.4.16-dev.20261217.1
+          - scenario: installed
+            from: 0.4.16-dev.20261218.1
+          - scenario: installed
+            from: 0.4.16
+          - scenario: migrate
+            from: 0.5.0-dev.20261225.1
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: institution
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Read public core pin
+        id: pin
+        shell: pwsh
+        run: |
+          $lock = Get-Content -Raw -LiteralPath institution/core.lock.json | ConvertFrom-Json
+          if ($lock.repository.ToLowerInvariant() -ne 'https://github.com/ecnu/eduwork.git' -or $lock.commit -cnotmatch '^[a-f0-9]{40}$') { throw 'Invalid source pin' }
+          "commit=$($lock.commit)" >> $env:GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          repository: ECNU/EduWork
+          ref: ${{ steps.pin.outputs.commit }}
+          path: core
+          persist-credentials: false
+      - name: Verify signed inputs and exercise the original Windows client
+        env:
+          EDUWORK_CORE_ROOT: ${{ github.workspace }}/core
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET_VERSION: ${{ inputs.version }}
+          FINAL_RUN: ${{ inputs.final_run }}
+          SCENARIO: ${{ matrix.scenario }}
+          FROM_VERSION: ${{ matrix.from }}
+        shell: pwsh
+        run: node institution/edition/test/windows-upgrade/index.mjs $env:SCENARIO $env:FROM_VERSION
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-${{ matrix.scenario }}-${{ matrix.from }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/windows-upgrade.json
+          if-no-files-found: error

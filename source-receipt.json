@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-25T07:40:18.392Z",
-  "fileSetSHA256": "ee7489b49d40f6b4a009118710cf0e1c996cc178b593cbd79e7ce51088d65766",
+  "createdAt": "2026-12-25T08:26:30.018Z",
+  "fileSetSHA256": "7e0a96da107f0cc75e77afd0940b48939e0d7d7f9a8069e19838955c9f5d0b25",
   "files": [
     {
       "path": ".gitattributes",
@@ -54,6 +54,10 @@
     {
       "path": ".github/workflows/windows-signing.yml",
       "sha256": "7c6fcdf2e3304a78717896adfe83b6d743ccaf82be648eb0584e2b1a96220c42"
+    },
+    {
+      "path": ".github/workflows/windows-upgrade.yml",
+      "sha256": "88da55149a9d1e832e6e741003a81ac79bf6417546d7bbc1a7425db4ea8c77a7"
     },
     {
       "path": ".gitignore",
@@ -2254,6 +2258,34 @@
     {
       "path": "edition/test/windows-signing.test.mjs",
       "sha256": "3f86dbdbf1453d2e8dec49dbb9f280243358f520f4f00af7e21467fb7b661ec7"
+    },
+    {
+      "path": "edition/test/windows-upgrade/index.mjs",
+      "sha256": "a4b33e7e2d4912bb741a8f7e436fd1ebbd065d50abdd396dfb484edd7eca77aa"
+    },
+    {
+      "path": "edition/test/windows-upgrade/inputs.mjs",
+      "sha256": "74d038b682016cd927c63a3dedff16b6b2e5715af1d710e033e63387c46bcd86"
+    },
+    {
+      "path": "edition/test/windows-upgrade/installed.mjs",
+      "sha256": "d7a21e105af3d480d75b42680069300181fa5fc298ce449306170ae1336d66ff"
+    },
+    {
+      "path": "edition/test/windows-upgrade/legacy.mjs",
+      "sha256": "61113da0e66fc9547242c44d32cd1fd2a80bd4ede09ecffd7d34625e68d701a4"
+    },
+    {
+      "path": "edition/test/windows-upgrade/migrate-dialog.ps1",
+      "sha256": "857d1a5d6595197cc8038077ad14fadd9000ba68e3d8149499457ae810bbcdba"
+    },
+    {
+      "path": "edition/test/windows-upgrade/migrate.mjs",
+      "sha256": "0cac2ecf04ffd67a924efa1d90a04f597f01f4d30b0fd6dd0e729b601595012f"
+    },
+    {
+      "path": "edition/test/windows-upgrade/shared.mjs",
+      "sha256": "adf0734bb463fac994370b9d97a8f343541ea7c493fb6f70d1543cafc1146a6f"
     },
     {
       "path": "edition/windows-signing.json",

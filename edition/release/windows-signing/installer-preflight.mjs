@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { readFile, cp } from 'node:fs/promises'
 import { buildInstalled, exerciseInstaller } from './installed-candidate.mjs'
-import { coreModule, coreRoot } from './core.mjs'
+import { signingTool } from './operations.mjs'
+import { ownedWindowsFiles } from './protocol.mjs'
+import { checkInventory, requiresCoverage } from './native-inputs.mjs'
 import { writeJSON } from './util.mjs'
 
 assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
@@ -12,10 +14,19 @@ const receipt = JSON.parse(await readFile(join(workspace,'publish/release-receip
 assert.equal(receipt.passed,true)
 assert.equal(receipt.checks.desktopLaunch,'passed')
 assert.equal(receipt.editionCommit,process.env.GITHUB_SHA)
-const {verifyElectronBuilderLock}=await coreModule('scripts/pack-windows-installer.mjs')
-await verifyElectronBuilderLock(join(workspace,'upstream'),join(coreRoot(),'scripts/electron-builder/node_modules/electron-builder/cli.js'))
+// Fail early on dependency drift. The signing workflow independently
+// inventories the delivered archive and enforces this same lock.
+const portable=join(workspace,'desktop/electron-candidate')
+const inventory=join(workspace,'native-inventory.json')
+await signingTool('inventory',{root:portable,exclude:ownedWindowsFiles,output:inventory},join(workspace,'inventory'))
+const rows=JSON.parse(await readFile(inventory,'utf8'))
+await writeJSON(join(workspace,'evidence-public/native-inventory.json'),{
+  version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,
+  files:rows.map(({path,sha256,status})=>({path,sha256,status})),
+})
+if (requiresCoverage(receipt.version)) checkInventory(rows,'source')
 const uninstallerFile=join(workspace,uninstaller)
-const {path,candidate}=await buildInstalled({uninstallerFile,portable:join(workspace,'desktop/electron-candidate'),
+const {path,candidate}=await buildInstalled({uninstallerFile,portable,upstream:join(workspace,'upstream'),
   receipt,work:join(workspace,'nsis-preview')})
 const work=join(workspace,'nsis-acceptance')
 const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidate,work}).catch(async error=>{

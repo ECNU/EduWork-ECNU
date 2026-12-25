@@ -62,7 +62,7 @@ try {
     if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
     if(hasWindowsInstaller(receipt.version)) {
       const src=await fetchNSISInputs(github,env.SOURCE_RUN_ID,output)
-      for(const name of nsisInputs) await copyFile(join(src,name),join(payload,name),1)
+      for(const name of nsisInputs(receipt.version)) await copyFile(join(src,name),join(payload,name),1)
     }
     request=await createSigningRequest({stage:'inner',policy,context:{...common,version:receipt.version,product:receipt.edition,distribution:receipt.distribution,requestRun:env.GITHUB_RUN_ID,parentRun:null},root:payload,work:join(output,'digest')})
   } else {
@@ -91,7 +91,7 @@ try {
       state.innerFiles=await ingestSigningResponse({request:previous,response,root:payload,work:join(output,'ingest')})
       // Carry the NSIS input separately. It must never enter the portable ZIP.
       if(hasWindowsInstaller(receipt.version)) {
-        for(const name of nsisInputs) await rename(join(payload,name),join(stateRoot,name))
+        for(const name of nsisInputs(receipt.version)) await rename(join(payload,name),join(stateRoot,name))
       }
       const approved=new Set(previous.entries.map(e=>e.path))
       for(const file of state.originalManifest.files) {
@@ -107,7 +107,8 @@ try {
       if (hasWindowsInstaller(receipt.version)) {
         // The signed portable payload is the sole input. Keep both outer
         // executables for the request, never the unsigned update metadata.
-        await buildInstalled({portable:payload,receipt,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
+        await buildInstalled({portable:payload,receipt,upstream:env.EDUWORK_DSH_UPSTREAM,
+          uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
       }
       request=await createSigningRequest({stage:'outer',policy,context:{...previous.context,requestRun:env.GITHUB_RUN_ID,parentRun:env.PARENT_RUN_ID},root:join(stateRoot,'extractor'),work:join(output,'digest')})
       await rm(join(stateRoot,'payload'),{recursive:true});await rm(join(stateRoot,'signed'),{recursive:true})

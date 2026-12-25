@@ -12,7 +12,7 @@ const browser = window as any
 const modules: Record<string, any> = {
   react: ReactRuntime, 'react/jsx-runtime': ReactJSX, 'react-dom': ReactDOM,
   '@deepseek-ai/cordis': Cordis, '@deepseek-ai/dsh-client-store': Store,
-  '@deepseek-ai/dsh-client-ui-primitives': Primitives,
+  '@deepseek-ai/dsh-client-ui-primitives/client': Primitives,
 }
 browser.__ModuleLoader__ = { load({ id, factory }: any) {
   if (modules[id]) throw Error('Duplicate module: ' + id)
@@ -56,11 +56,14 @@ const schoolPlugin = { name: 'synthetic-school-slots', inject: ['slots'], apply(
 const counts = () => Object.fromEntries(['root', 'sidebar', 'sidebar.workspaces', 'main.top', 'sidebar.workspaces.content', 'sidebar.workspaces.group.actions']
   .map(name => [name, ctx.slots.entries(name).length]))
 async function start() {
+  ctx.provide('modules', { activeRecords: () => [], subscribeModules: () => () => {} })
+  ctx.provide('uiSession', { sessionStatus: emptyStatus })
+  ctx.provide('uiSession.sessionStatus', Object.assign(emptyStatus, { readingReady: allowed }))
   ctx.provide('locale', locale)
   ctx.provide('theme', { getTheme: () => ({ active: { colorScheme: 'light', tokens: {} }, preference: 'light',
     fontSizes: { text: 14, code: 13, terminal: 13 }, fontFamilies: { text: '', code: '', terminal: '' } }) })
   ctx.provide('shortcuts', { catalog: shortcuts, register: (row: any) => registerUnique(shortcutIDs, row) })
-  ctx.provide('contextMenus', { active: noMenu, register: (row: any) => registerUnique(menuIDs, row) })
+  ctx.provide('contextMenus', { opener: noMenu, register: (row: any) => registerUnique(menuIDs, { id: row.target + '/' + row.id }) })
   ctx.provide('sessions', { list: sessions, searchResultLimit: 50, search: async () => ({ ok: true, value: [] }),
     create: async () => session.id, refreshProjections: async () => {}, subagentAddress: () => undefined,
     retain: (id: string) => ({ sessionId: id, release() {} }) })
@@ -72,10 +75,10 @@ async function start() {
   ctx.slots.installLocale(locale)
   const absentSession = observable({ key: undefined, hooks: {}, keyedHooks: {}, props: {} })
   ctx.slots.installScope('session', { current: absentSession, bindingSource: () => absentSession })
-  ctx.slots.provideRoot({ hooks: { sessions, sessionStatus: emptyStatus, contextMenuTarget: noMenu },
+  ctx.slots.provideRoot({ hooks: { sessions, sessionStatus: emptyStatus },
     keyedHooks: { sessionAccess: () => allowed, remoteAccess: () => allowed }, props: { useContextMenu: () => ({ getTriggerProps: () => ({}) }) } })
   layoutFiber = await ctx.plugin(named('school-layout', modules['@chatecnu-work/dsh-ecnu-ui-layout']))
-  workspaceFiber = await ctx.plugin(named('school-workspace', modules['@chatecnu-work/dsh-ecnu-ui-workspace']))
+  workspaceFiber = await ctx.plugin(named('school-workspace', modules['@chatecnu-work/dsh-ecnu-ui-workspace']), { recentViewLimit: observable(10) })
   await ctx.plugin(named('official-sidebar', Sidebar))
   await ctx.plugin({ name: 'synthetic-main', inject: ['slots'], apply(inner: any) {
     inner.slots.inject('main', function* () {
@@ -95,11 +98,11 @@ browser.fixture = { start, ready: false, counts,
   async cycleWorkspace() {
     await workspaceFiber.dispose()
     const unloaded = counts()
-    workspaceFiber = await ctx.plugin(named('school-workspace', modules['@chatecnu-work/dsh-ecnu-ui-workspace']))
+    workspaceFiber = await ctx.plugin(named('school-workspace', modules['@chatecnu-work/dsh-ecnu-ui-workspace']), { recentViewLimit: observable(10) })
     return unloaded
   },
   async cycleLayout() {
-    // RC3 intentionally rejects a mounted application without a root owner.
+    // RC5 intentionally rejects a mounted application without a root owner.
     // Exercise Cordis dependency cleanup between complete renderer mounts.
     unmount()
     await layoutFiber.dispose()

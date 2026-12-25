@@ -53,11 +53,11 @@ test('school browser follows public ordinary-action and explicit-risk permission
   const ctx = { sandboxPolicy: { resolve: () => ({ mode }) } }
   const exec = (name, args = {}) => ({ name: 'mcp__playwright-mcp__' + name, agent: { session: {} }, arguments: args })
   assert.match(browserGuard(ctx, exec('browser_run_code_unsafe')), /full access/)
-  assert.equal(browserPermission(ctx, exec('browser_click'), () => 'continue'), 'continue')
-  assert.equal(browserPermission(ctx, exec('browser_snapshot'), () => 'continue'), 'continue')
-  assert.equal(browserPermission(ctx, exec('browser_evaluate'), () => 'continue').kind, 'ask')
-  assert.equal(browserPermission(ctx, exec('browser_navigate', { url: 'http://127.0.0.1/admin' }), () => 'continue').kind, 'ask')
+  assert.equal((await browserPermission(ctx, exec('browser_click'), () => ({ kind: 'allow' }))).kind, 'allow')
+  assert.equal((await browserPermission(ctx, exec('browser_snapshot'), () => ({ kind: 'allow' }))).kind, 'allow')
+  assert.equal((await browserPermission(ctx, exec('browser_evaluate'), () => ({ kind: 'allow' }))).kind, 'ask')
+  assert.equal((await browserPermission(ctx, exec('browser_navigate', { url: 'http://127.0.0.1/admin' }), () => ({ kind: 'allow' }))).kind, 'ask')
   mode = 'danger-full-access'
   assert.equal(browserGuard(ctx, exec('browser_run_code_unsafe')), undefined)
-  assert.equal(browserPermission(ctx, exec('browser_click'), () => 'continue'), 'continue')
+  assert.equal((await browserPermission(ctx, exec('browser_click'), () => ({ kind: 'allow' }))).kind, 'allow')
 })

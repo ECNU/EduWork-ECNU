@@ -254,6 +254,11 @@
     },
     {
       "root": "edition",
+      "source": "edition/desktop-split/publisher-bootstrap.linux.json",
+      "target": "desktop/publisher-bootstrap.linux.json"
+    },
+    {
+      "root": "edition",
       "source": "edition/desktop/configuration-options.json",
       "target": "desktop/configuration-options.json"
     },

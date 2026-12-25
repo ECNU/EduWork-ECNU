@@ -9,7 +9,7 @@ import * as Json from '@deepseek-ai/dsh-storage-json'
 import * as Domains from '@deepseek-ai/dsh-storage-domain'
 import * as Persistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 import Workspaces from '@deepseek-ai/dsh-workspace'
-import { Session, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { checkSessionLog, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import Cloud from '../lib/index.js'
 import { convertHistory } from '../lib/importer.js'
 
@@ -51,13 +51,13 @@ async function fixture(t, reuse, config = {}) {
     async input(workspaceID, connect = true) { const state = await ctx.ecnuCloud.cloudState(); await ctx.ecnuCloud.cloudList({ lease: state.lease }); assert.equal((await ctx.ecnuCloud.cloudProjects({ lease: state.lease })).state, 'available'); if (connect) assert.equal((await ctx.ecnuCloud.cloudWorkspaceConnect({ lease: state.lease, projectKey: 'notebook-30', workspaceID })).state, 'available'); const p = await ctx.ecnuCloud.cloudPreview({ lease: state.lease, conversationID: 'cloud-one' }); assert.equal(p.state, 'available'); return { lease: state.lease, conversationID: 'cloud-one', workspaceID, snapshot: p.snapshot, rememberProject: true } },
   }
 }
-test('official Session validates imported visible history without model execution; concurrent imports deduplicate and survive restart', async t => {
+test('official session log validator checks imported visible history without model execution; concurrent imports deduplicate and survive restart', async t => {
   const f = await fixture(t), workspace = await f.workspace(), input = await f.input(workspace.id)
   const [a, b] = await Promise.all([f.ctx.ecnuCloud.cloudImport(input), f.ctx.ecnuCloud.cloudImport(input)])
   assert.equal(a.state, 'available'); assert.equal(b.state, 'available'); assert.equal(a.sessionID, b.sessionID)
   const records = await f.ctx.sessionPersistence.list(); assert.equal(records.length, 1)
   const handle = await f.ctx.sessionPersistence.open(a.sessionID, 'read'), { events } = await handle.read()
-  Session.create(a.sessionID, events, handle.header); await handle.close()
+  checkSessionLog(a.sessionID, handle.header, events, undefined, 'snapshot'); await handle.close()
   assert.match(JSON.stringify(events), /VISIBLE QUESTION/); assert.match(JSON.stringify(events), /VISIBLE ANSWER/)
   assert.doesNotMatch(JSON.stringify(events), /PRIVATE THINKING/)
   assert.equal(events.find(e => e.type === 'system/message').data.message.content.length, 0)

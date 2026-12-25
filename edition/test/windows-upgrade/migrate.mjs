@@ -95,6 +95,7 @@ function handoff(helper, id, installer, size, digest) {
 
 export async function run({work, oldZip, setup, version, from, core, record}) {
   assert.equal(process.platform, 'win32')
+  assert.equal(from, version, 'Voluntary migration must use the same signed version')
   assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted')
   assert.equal(process.env.GITHUB_REPOSITORY, 'ECNU/EduWork-ECNU')
   assert(!process.env.EDUWORK_DESKTOP_TEST_DATA_ROOT && !process.env.EDUWORK_APPROVED_MIGRATION_SHA256)

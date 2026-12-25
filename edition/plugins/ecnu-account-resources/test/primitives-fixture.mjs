@@ -6,7 +6,7 @@ import { readFile, readdir } from 'node:fs/promises'
 export async function primitivesAssets() {
   const runtime = process.env.EDUWORK_TEST_RUNTIME
   if (!runtime) throw Error('Select the pinned runtime with EDUWORK_TEST_RUNTIME')
-  const { build } = createRequire(join(runtime, 'package.json'))('esbuild')
+  const { build } = createRequire(new URL('../../../adapters/ui/package.json', import.meta.url))('esbuild')
   const entry = [
     "export {Menu, MenuItemButton} from '@deepseek-ai/dsh-client-ui-primitives/src/Menu.tsx'",
     ...['Button', 'Modal', 'Tooltip'].map(name => `export {${name}} from '@deepseek-ai/dsh-client-ui-primitives/src/${name}.tsx'`),

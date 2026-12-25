@@ -1,6 +1,11 @@
 export const uninstaller='Uninstall EduWork-Electron.exe'
 export const installerTool='7za.exe'
-export const nsisInputs=[uninstaller,installerTool]
+export const installerFrame='window-frame.dll'
+export function nsisInputs(version) {
+  if (!hasWindowsInstaller(version)) return []
+  const [,major,minor]=versionPattern.exec(version)
+  return +major>0 || +minor>=5 ? [uninstaller,installerTool,installerFrame] : [uninstaller,installerTool]
+}
 // The version determines both the package set and the electron-updater channel.
 // Keep older releases verifiable with their original signature targets.
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-dev\.(\d{4})(\d{2})(\d{2})\.[1-9]\d*)?$/

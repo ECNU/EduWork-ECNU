@@ -139,7 +139,7 @@ export async function scenarios(page, snap, checks) {
   await page.setViewportSize({ width: 760, height: 760 }); await snap('sidebar-narrow')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1100, height: 800 })
-  checks.push('official RC3 controls retain primary contrast in both themes and fit a narrower desktop window')
+  checks.push('official RC5 controls retain primary contrast in both themes and fit a narrower desktop window')
   await page.evaluate(() => window.fixture.delay('cloudImport'))
   await primary.click()
   await page.waitForFunction(() => window.fixture.calls.some(c => c.method === 'cloudImport' && c.input.conversationID === 'cloud-3'))

@@ -62,7 +62,10 @@ export async function prepare({root, scenario, from, record}) {
   const version = process.env.TARGET_VERSION || (await readdir(join(editionRoot, 'edition/release/macos-signing/inputs')))
     .map(name => name.replace(/\.json$/, '')).filter(hasWindowsInstaller)
     .sort(compareVersions).at(-1)
-  assert(hasWindowsInstaller(version) && compareVersions(version, from) > 0)
+  assert.equal(version, '0.5.0-dev.20261225.1', 'Only a signed candidate for this exact preview is eligible')
+  assert(hasWindowsInstaller(version))
+  if (scenario === 'migrate') assert.equal(from, version)
+  else assert(compareVersions(version, from) > 0)
   const plan = await readReviewedRelease(version)
   assert.equal(plan.repository, repository)
   assert.equal(plan.coreCommit, lock.commit)
@@ -84,6 +87,13 @@ export async function prepare({root, scenario, from, record}) {
   await unlink(archive)
   const setup = join(directory, setupFile(version))
   await verifySetup(setup, policy)
+  if (scenario === 'migrate') {
+    // The full signed archive and Setup were checked against the same
+    // reviewed release and signing run above. Never use a previous ZIP here.
+    const oldZip = join(directory, receipt.asset.name)
+    record('verified-same-version', {zip: receipt.asset.name, version, candidateFiles: files.length})
+    return {core: coreRoot(), version, from, setup, oldZip}
+  }
   const old = await readReviewedRelease(from)
   const published = await github.request('/releases/' + old.releaseId)
   assert.equal(published.draft, false)

@@ -3,181 +3,349 @@
     "path": "d3dcompiler_47.dll",
     "sha256": "a05f99734f7c4822fefc12b367af21fd0976ed6608752fb1e1e80b6ece7ecbbb",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
   },
   {
     "path": "dxcompiler.dll",
-    "sha256": "494a0ca088d1b9dd8ff673d590aaddd6bdcff09c938befef8c88c2016c49ee9a",
+    "sha256": "c171ea1eb253d0c695aaf1c074235ef00c9759ce8603648f85084fdbe2a530bf",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
   },
   {
     "path": "dxil.dll",
     "sha256": "77e039c905030a641e53658a008b74e90635a5ea9b6b79eabd0f2003bdfca59a",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
   },
   {
     "path": "ffmpeg.dll",
-    "sha256": "0b4a5071d9cee1c8318f365d977f271ce771be8cce214cd12e24b714e239ff16",
+    "sha256": "797dee858331dd0bbe3cfebdf3f7d3b129927665b780ae2f341ef6e275710dcd",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/cs/System.CommandLine.resources.dll",
+    "sha256": "6f9d0520cf8da404cf88a7ebf93adf2bbeff6c727f6a07f2d03b646b5501df6a",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/CuaProtocol.dll",
+    "sha256": "8a6ae1e72d138199842d6b9d1492f5f21fc687a637c4f5da2dc1561007bc1adb",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/de/System.CommandLine.resources.dll",
+    "sha256": "fdd1cd573a92820baa9a37fbbe5b69af3c449426fc8a01e7a8808d374f540e48",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/dsh-cua-windows.exe",
+    "sha256": "10d1c1000d30c966babbbdd17a48cd0b96bfe57439c271ab24b08e2ad931e1ca",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/es/System.CommandLine.resources.dll",
+    "sha256": "d68f0101f83f95295ddb5f46c9db4bf22298c42435174aaa880fde754aad4b98",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/fr/System.CommandLine.resources.dll",
+    "sha256": "822adcffa73fa1ad3cf96dd2ffb3cf77cd2117276b10373d7bfc81067c769747",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Humanizer.dll",
+    "sha256": "545f7dbe75f4c8a99ac308454831f54a584aa7eedb4b9b663a700ea50eec3981",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/it/System.CommandLine.resources.dll",
+    "sha256": "0a4ffedf777779df7230737ac12d269926e512c9b7553d5f88fa3625fb10cb6b",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/ja/System.CommandLine.resources.dll",
+    "sha256": "2de2bc17364a08a5e0bd1779fa4d4f434932b64cde546811a3076522a4e3154f",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Json.More.dll",
+    "sha256": "969339ddab5b0d4561e3463cd426d794ebed9fbd2f67ac15c11136ec803be32a",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/JsonPointer.Net.dll",
+    "sha256": "12444f64274f68ebd64ce36fe2c283423d0eb9846fb73b7997db4107eb0034ae",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/JsonSchema.Net.dll",
+    "sha256": "75e75f19d84118fb5ff44656e9cf6b94e99b6a261a1586b4f4f21f49d38129c4",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/ko/System.CommandLine.resources.dll",
+    "sha256": "93ee9c6677f480e00cfb02851a7abcbe0ccb17be99b784ff2864835fb6508ed7",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.Bcl.AsyncInterfaces.dll",
+    "sha256": "5ec1d4c6bd9c232a3124015b254a80968305782ae7d26bfe3638e52d1b1a939d",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.Core.dll",
+    "sha256": "e5a84211e63002189da5d2e06f551aaa584a52cf08880efdcc83e9e8b4b518f2",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.dll",
+    "sha256": "6416ee4d8e005b0bdf4cc281080895feb5a613681841f1a4cb6bfe87dd711935",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.ExtendedLinguisticServices.dll",
+    "sha256": "b7f71723f132e1347accc36d57168a70d5e9da7d1380d3e9d13dd3c7607593e6",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.Sensors.dll",
+    "sha256": "e12edd8296794a7316227d1b080bb1518496ccaf7d843d13cdbf3d1f2680d7dc",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.Shell.dll",
+    "sha256": "d99866ab8e6faf52bc087f72208c58a027c71280d4f3e2e1859e98b89e6e3344",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/Microsoft.WindowsAPICodePack.ShellExtensions.dll",
+    "sha256": "268a50280959c5302694104e35b94b735e1a77758b3d38f907358f9df3c56bd6",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/pl/System.CommandLine.resources.dll",
+    "sha256": "b95b4ba367ede838d2dbe28ae17012a4fce5a57e0879f5434fabe30050aa1bd8",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/pt-BR/System.CommandLine.resources.dll",
+    "sha256": "dd37548357b2b243656e1bb8c649143df08d605ed9d3f54b48fad6ac035a8b72",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/ru/System.CommandLine.resources.dll",
+    "sha256": "2f2c709be53fc04b9bc3a877fa9103ec44e448e2a4292624172c579ca60c5c19",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Buffers.dll",
+    "sha256": "2d78d770c9cb997199154ae8c018b9f1d1efbc86729f7264dde6dbad2a12cac3",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Collections.Immutable.dll",
+    "sha256": "3ed2aaec4942b8dae5e1b4c2cf204f3f38033b436d656607ef1571e778453ee0",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.CommandLine.dll",
+    "sha256": "567da5a7489c3c935b28d2f42170a1dd3b87fb6b251cd6408e91941e4127bcfe",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.ComponentModel.Annotations.dll",
+    "sha256": "04113c8549185519f3202790ceb23df609644872b9c249a56d2bcf59566102c4",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.IO.Pipelines.dll",
+    "sha256": "fe8a96be0e0516fd83f6f0469284ff1b97f22d6555fd70a120aed4dc347da1d5",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Memory.dll",
+    "sha256": "d5e8e4866f9cfa66f7765660f84b210198893e55335487afe5ebda342c0e913d",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Numerics.Vectors.dll",
+    "sha256": "20c2fa81b8c70d651099d762954f285fd4f942e63b2d7217c145dab8d4b2f4c9",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Runtime.CompilerServices.Unsafe.dll",
+    "sha256": "08cbd7278b66f1e68425a82d4b97181a4130d93e3dd91831407aba7212ccdacf",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Text.Encodings.Web.dll",
+    "sha256": "9725f15a977f9592955c0f8fd06ad6903deed081c222c89ef232d5b7c3525c7c",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Text.Json.dll",
+    "sha256": "3dbe6d82ccd63aad9f5aaa2369999aa4f40bbca8d7b4be9a862ed8ff477ba8e8",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/System.Threading.Tasks.Extensions.dll",
+    "sha256": "af4e13ef418fd89b432de20cd1dfb7fa10a7179c8dd049c9856316e50c5949ca",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/tr/System.CommandLine.resources.dll",
+    "sha256": "ae0fa2815e727bc3cd92bdb8d2e5f9010a900f06db96007aa7b7123847836d0b",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/zh-Hans/System.CommandLine.resources.dll",
+    "sha256": "2d58e97e1d21cba1e59835ffd48c0c61d7e7920fe04fbf4c439c8e54eb7ef72c",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/zh-Hant/System.CommandLine.resources.dll",
+    "sha256": "0535502be6511e488374c9cffe5402cfef4837ebf304ad300b73f91b0a8c983c",
+    "status": "Valid",
+    "source": "@deepseek-ai/dsh-cua-windows@0.3.0-rc.5"
   },
   {
     "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit-win32-x64/bin/dsoffice.exe",
-    "sha256": "c9597966fe8db459e2d1cc0fefe5c070f10957349c4dd3daab211219eb75f933",
+    "sha256": "4b6532654685229c61f54d843ed80f6c1736bce053aed4761a8bd10b2e2c6ef3",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@deepseek-ai/libreoffice-kit-win32-x64@0.2.4"
   },
   {
     "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-arm64/frame-forwarding.node",
-    "sha256": "0fa51d85ffac1ecbeb57204c7dbad8bef33981a37119a2b43da2d4d6c89421a2",
+    "sha256": "199ba2af6e2c151b1b58782403a22874d969b83cff6c8f36ad5b7c7ececc2310",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@deepseek-ai/libreoffice-kit@0.2.5"
   },
   {
     "path": "resources/product/d/node_modules/@deepseek-ai/libreoffice-kit/frame-forwarding/prebuilds/win32-x64/frame-forwarding.node",
-    "sha256": "218335f7144a143a7eabd3943824c28747c84498cbdb69f7f74038460a192825",
+    "sha256": "faa5b0efcfe6dcb49fed2645486925f466171d19586356ed0201d2a6122580f3",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@deepseek-ai/libreoffice-kit@0.2.5"
   },
   {
-    "path": "resources/product/d/node_modules/@esbuild/win32-x64/esbuild.exe",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@esbuild/win32-x64/esbuild.exe",
     "sha256": "ec02ee9b14ab332416fedd10614dfb80eed5304d94f67745067c011934a8c3c3",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@esbuild/win32-x64@0.28.1"
   },
   {
-    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-42.dll",
-    "sha256": "06dab07cc386748513337a31672b1d5269fbc770a14ff403080575665bf0813f",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-cpp-8.18.7.dll",
-    "sha256": "25001dbd05305a0a29119ab49933622c70b4a20ea12ef1d5d20ca40181db53bf",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.5.node",
-    "sha256": "971048779f9c8598df14641dfc03c625885c93f473a788e65ca2deb50d0b083e",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@koromix/koffi-win32-x64/win32_x64/koffi.node",
-    "sha256": "eb0587c804bb76262968bf83028528da4dc2d4322f558845cce205c709e2ba20",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex-code-mode-host.exe",
-    "sha256": "deaebc21f354f151fcebeac46e12c6e8c4ef75ee448e25e3577502074e04b8d9",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/bin/codex.exe",
-    "sha256": "444a3f0008050605cae73cd9b7a2dcac61294062dfaab56dd20430fd6498518b",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-path/rg.exe",
-    "sha256": "14231169855ec5205cf5a1b6f1db358ff4aed4247c86b69ce8aae647c77f6680",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-resources/codex-command-runner.exe",
-    "sha256": "3eb267dc1f0d1d80efeacc26a211f26ed0f414466d32a2aa7304a8a0beec170c",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@openai/codex-win32-x64/vendor/x86_64-pc-windows-msvc/codex-resources/codex-windows-sandbox-setup.exe",
-    "sha256": "0c3eeb7cee8d2bc4c8644def3c818e8b06760979572dcedc919c38d0f38f64c4",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avcodec-61.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/avcodec-61.dll",
     "sha256": "f20de600c7a762768705821be4d7c7ec27524bd8f338659937785d7df0650914",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avdevice-61.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/avdevice-61.dll",
     "sha256": "b83c1035e74bd590bbb60387421a8f9428b69cee531199d6e5d38000979a0b75",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avfilter-10.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/avfilter-10.dll",
     "sha256": "856f2dc37b14f42e526be3ec378d420d4c6714ec1c191bc60c51de48040bc30b",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avformat-61.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/avformat-61.dll",
     "sha256": "d143e11641ec99b82787306aa9921348b10cacbe55ffbf4d9439f1b15fbe76a7",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/avutil-59.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/avutil-59.dll",
     "sha256": "3cbe1a3eaf12996de9915e3c9ad7f7f349912b3557208a470d926ecd34b39597",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/ffmpeg.exe",
     "sha256": "cec8044dabd562f06fc4a6ed1cd59b8289680f542ef4ccf07d1924c5b340bc68",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/ffprobe.exe",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/ffprobe.exe",
     "sha256": "3c7c023ed30f7034daa099f617ddf70dec87492dfb2bfb5000ece5a8768b0769",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libgcc_s_seh-1.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/libgcc_s_seh-1.dll",
     "sha256": "22f5d5bafd409871d8041686e55e3af1939d60f37cb1a48e7a4785136d0e9870",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libssp-0.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/libssp-0.dll",
     "sha256": "647dbde6fe577e2d8710f96510556c2405a42a4f10fc30e4e10521ce036584b4",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libstdc++-6.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/libstdc++-6.dll",
     "sha256": "65b141802009fd5e12c9ff1cc7c561f1be0607b5ec641971b313d8269e353606",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libvpx-1.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/libvpx-1.dll",
     "sha256": "e7da5d371cd3607cfe8d9819da040e2761074ad1c58ddcd7f8f47a9ebc088f0f",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/libwinpthread-1.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/libwinpthread-1.dll",
     "sha256": "e814c9ce497ccb9a79ab4180e0cffaafa987e33a1b7474f12f70cecb1e868705",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/msvcr100.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/msvcr100.dll",
     "sha256": "e8684453d54a1bf9b9ed4b9d32c0e01da034debcd91fc35b2fd66d11b760845b",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520",
     "absentCertificateTable": {
       "bytes": 823808,
       "offset": 296,
@@ -187,28 +355,28 @@
     }
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/remotion.exe",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/remotion.exe",
     "sha256": "99a3152d04c923f2880c8dd8107435c312d90be4b5846e287ea436c182145391",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/swresample-5.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/swresample-5.dll",
     "sha256": "e6f1c1196d0cb9ecac3801056a9d43533a56a7c9e7977eda9817aec6be011c21",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/swscale-8.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/swscale-8.dll",
     "sha256": "4b97a9efb593bd217d105dfc6e62c5c7fd61b3db57fb072751cd6030aecef860",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520"
   },
   {
-    "path": "resources/product/d/node_modules/@remotion/compositor-win32-x64-msvc/zlib1.dll",
+    "path": "resources/product/d/node_modules/@eduwork/node_modules/@remotion/compositor-win32-x64-msvc/zlib1.dll",
     "sha256": "fb23ab0f7f3def5a6af4653b2c70b5e3a42b5ae329d1c71ad986ba85ea439cf1",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)",
+    "source": "@remotion/compositor-win32-x64-msvc@4.0.520",
     "absentCertificateTable": {
       "bytes": 75776,
       "offset": 296,
@@ -218,118 +386,118 @@
     }
   },
   {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-42.dll",
+    "sha256": "06dab07cc386748513337a31672b1d5269fbc770a14ff403080575665bf0813f",
+    "status": "NotSigned",
+    "source": "@img/sharp-win32-x64@0.35.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/libvips-cpp-8.18.7.dll",
+    "sha256": "25001dbd05305a0a29119ab49933622c70b4a20ea12ef1d5d20ca40181db53bf",
+    "status": "NotSigned",
+    "source": "@img/sharp-win32-x64@0.35.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@img/sharp-win32-x64/lib/sharp-win32-x64-0.35.5.node",
+    "sha256": "971048779f9c8598df14641dfc03c625885c93f473a788e65ca2deb50d0b083e",
+    "status": "NotSigned",
+    "source": "@img/sharp-win32-x64@0.35.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/@koromix/koffi-win32-x64/win32_x64/koffi.node",
+    "sha256": "eb0587c804bb76262968bf83028528da4dc2d4322f558845cce205c709e2ba20",
+    "status": "NotSigned",
+    "source": "@koromix/koffi-win32-x64@3.1.1"
+  },
+  {
     "path": "resources/product/d/node_modules/@vscode/ripgrep-win32-x64/bin/rg.exe",
     "sha256": "f9dde63498b3193f098355dbec97af99dc4f6b8fa0df5ed04114a03012c042cb",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "@vscode/ripgrep-win32-x64@1.18.0"
   },
   {
     "path": "resources/product/d/node_modules/node-addon-require-builtin-win32-x64-msvc/prebuilt/win32-x64-msvc-napi-v9.node",
-    "sha256": "ead441d11202126827a789a7eb88e79abe8f7f374b16e7273c4244225c8d6c2b",
+    "sha256": "35e49e14dfa91c8df20ec67b3547998d449060d0807fa300971fbf3565d75e96",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-addon-require-builtin-win32-x64-msvc@0.1.10"
   },
   {
     "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty.node",
     "sha256": "ec2fd8545c30e051ee3fa17d26127f7e615919814879c7f746cf4c80845226e0",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe",
-    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
     "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty/conpty.dll",
     "sha256": "3319b484b80bb53d1f4d0a9eb0ea60fd0f61da69db7280ca43b84215f19245ff",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
+  },
+  {
+    "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty/OpenConsole.exe",
+    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
+    "status": "Valid",
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
     "path": "resources/product/d/node_modules/node-pty/prebuilds/win32-x64/conpty_console_list.node",
     "sha256": "d46800643f90fc56b9fd67398f04a04a871521de0e825211c8382d187859d3ed",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-arm64/OpenConsole.exe",
-    "sha256": "7fa560be0c9b6c81db5d1b855a4a6e0f3ee5a2ea75d36eebb3ae44443b8d4866",
-    "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
     "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-arm64/conpty.dll",
     "sha256": "b3a9f975c51d5b9b96d290bf784e990e3f85203b063c21614457353f566266ff",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
-    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-x64/OpenConsole.exe",
-    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-arm64/OpenConsole.exe",
+    "sha256": "7fa560be0c9b6c81db5d1b855a4a6e0f3ee5a2ea75d36eebb3ae44443b8d4866",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
     "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-x64/conpty.dll",
     "sha256": "3319b484b80bb53d1f4d0a9eb0ea60fd0f61da69db7280ca43b84215f19245ff",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
-    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-arm64-msvc/reflink.win32-arm64-msvc.node",
-    "sha256": "b7c3fe5620ead8872593acd949fac7bb4d860ec015e320f7e117260fa3b12d96",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-x64-msvc/reflink.win32-x64-msvc.node",
-    "sha256": "370cdee825881d1f0c3e87a85df5589ee51f1a7eec3bca3c252255b6521224dc",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x64.exe",
-    "sha256": "d1a71f9ac1728082c1b276392725c3e010b98714888579b99152e401abedbf11",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
-  },
-  {
-    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x86.exe",
-    "sha256": "017411f3b0b5c0402cc3b2cb87c32c6fc71abd82e5b17ea6108990096c75a65d",
-    "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "path": "resources/product/d/node_modules/node-pty/third_party/conpty/1.25.260303002/win10-x64/OpenConsole.exe",
+    "sha256": "7f68c840226505004215c0b82d4e502c24b5bc3f4b93c4baaaa19bd679c0def8",
+    "status": "Valid",
+    "source": "node-pty@1.2.0-beta.15"
   },
   {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/onnxruntime.dll",
     "sha256": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "sherpa-onnx-win-x64@1.13.8"
   },
   {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/onnxruntime_providers_shared.dll",
     "sha256": "551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "sherpa-onnx-win-x64@1.13.8"
   },
   {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx-c-api.dll",
     "sha256": "b0801cd8eeead83213c60b92cc004de6f3ac4cd4a9ac7c388c16b97c590f1e99",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "sherpa-onnx-win-x64@1.13.8"
   },
   {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx-cxx-api.dll",
     "sha256": "e709c46a63e4b84f3862aa0c843a804040b42ea054a398b420142f6c8e58ec77",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "sherpa-onnx-win-x64@1.13.8"
   },
   {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/sherpa-onnx.node",
     "sha256": "f5fd562bdc4bea167eee8ac981c6acd88c05cc8d2792b67d8951566818e293ca",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "sherpa-onnx-win-x64@1.13.8"
   },
   {
     "path": "resources/product/r/a/ggml-base.dll",
@@ -724,6 +892,48 @@
     "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
   },
   {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/_elementpath.cp312-win_amd64.pyd",
+    "sha256": "9b56c8b723e68b1606240724393d502104d2529bd985f48501d85ce2cce429e8",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/builder.cp312-win_amd64.pyd",
+    "sha256": "8a4a7aa5dba50b607f96b538b87b22566e9a285ae7de15aa60a58ef061a88ba2",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/etree.cp312-win_amd64.pyd",
+    "sha256": "0bed3fb2eb37c5b1036978e22422684cd9cf7ef5730d7a6ef4dd61cdb4c62d3f",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/html/_difflib.cp312-win_amd64.pyd",
+    "sha256": "2ad6516711102c2bb8a00b64781feb76933f53dba73b504175d62ca280ae86fb",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/html/diff.cp312-win_amd64.pyd",
+    "sha256": "8e837c0523cb850b62143cfe4a2d4d5866d30da2beee3e4ca476bc2ff938bcb5",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/objectify.cp312-win_amd64.pyd",
+    "sha256": "f4644b64e8e3494da9e6e4b8f823e6574b95cd44925f5ef33c88145568c146ef",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
+    "path": "resources/product/r/v/Lib/site-packages/lxml/sax.cp312-win_amd64.pyd",
+    "sha256": "00053067053e21c88524b89859ece54e705c805e428a36e94b26fc95dbe54f2c",
+    "status": "NotSigned",
+    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
+  },
+  {
     "path": "resources/product/r/v/Lib/site-packages/PIL/_avif.cp312-win_amd64.pyd",
     "sha256": "38b5ca8582752f4f25b4a68dede6653573c37697d9c8100a82e52ecde282e573",
     "status": "NotSigned",
@@ -770,48 +980,6 @@
     "sha256": "6af926fd1a58f3912b6f5e290ef37768c26017988bdd2217c0daa8e1107d4f71",
     "status": "NotSigned",
     "source": "pillow-12.2.0-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/_elementpath.cp312-win_amd64.pyd",
-    "sha256": "9b56c8b723e68b1606240724393d502104d2529bd985f48501d85ce2cce429e8",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/builder.cp312-win_amd64.pyd",
-    "sha256": "8a4a7aa5dba50b607f96b538b87b22566e9a285ae7de15aa60a58ef061a88ba2",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/etree.cp312-win_amd64.pyd",
-    "sha256": "0bed3fb2eb37c5b1036978e22422684cd9cf7ef5730d7a6ef4dd61cdb4c62d3f",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/html/_difflib.cp312-win_amd64.pyd",
-    "sha256": "2ad6516711102c2bb8a00b64781feb76933f53dba73b504175d62ca280ae86fb",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/html/diff.cp312-win_amd64.pyd",
-    "sha256": "8e837c0523cb850b62143cfe4a2d4d5866d30da2beee3e4ca476bc2ff938bcb5",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/objectify.cp312-win_amd64.pyd",
-    "sha256": "f4644b64e8e3494da9e6e4b8f823e6574b95cd44925f5ef33c88145568c146ef",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
-  },
-  {
-    "path": "resources/product/r/v/Lib/site-packages/lxml/sax.cp312-win_amd64.pyd",
-    "sha256": "00053067053e21c88524b89859ece54e705c805e428a36e94b26fc95dbe54f2c",
-    "status": "NotSigned",
-    "source": "lxml-6.0.2-cp312-cp312-win_amd64.whl"
   },
   {
     "path": "resources/product/r/v/Lib/site-packages/pip/_vendor/distlib/t32.exe",
@@ -863,20 +1031,20 @@
   },
   {
     "path": "resources/runtime/node.exe",
-    "sha256": "d702daa815eabbff763c7d3808e235cf031cf2ca70211b56847bc72f51e240e5",
+    "sha256": "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6",
     "status": "Valid",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "node-v24.22.3-win-x64.zip"
   },
   {
     "path": "vk_swiftshader.dll",
-    "sha256": "a3239fabefee509d40221a55d0bb1711746f59c9b620ffdb34335b450592acbb",
+    "sha256": "01ef2e3b45972efb24395e4ef6865f7d231cea8bc68238a2af7045f4ead32495",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
   },
   {
     "path": "vulkan-1.dll",
-    "sha256": "f3b192d1df5dc8d046c84d6e15bc575c9f6605fe0497b126d8b6664a9a75032f",
+    "sha256": "e7c297f25b28957037aaf05a636efb7c8969d7d963332c47746115a5664ff2e8",
     "status": "NotSigned",
-    "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
+    "source": "electron-v44.11.5-win32-x64.zip"
   }
 ]

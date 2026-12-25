@@ -26,17 +26,29 @@ export async function seedHistory(app, home, workspace, id = 'session-legacy-upg
   const require = createRequire(join(app, 'resources/product/d/package.json'))
   const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)))
   const {Context} = await load('cordis')
-  const {default: Sessions} = await load('dsh-session')
+  const runtime = await load('dsh-session')
   const jsonl = await load('dsh-session-persistence-jsonl')
   const ctx = new Context(), sessions = join(home, 'sessions')
   try {
-    await ctx.plugin(Sessions)
+    if (runtime.default) await ctx.plugin(runtime.default)
     await ctx.plugin(jsonl.default ?? jsonl, {root: sessions, compression: 'zstd'})
-    const session = ctx.sessions.create(id, {meta: {cwd: workspace, agentPreset: 'standard'}})
-    session.append('session/title', {title: 'Upgrade history', messageSeqs: [], source: {kind: 'user'}})
-    const handle = await ctx.sessionPersistence.create(session.header)
+    const title = {title: 'Upgrade history', messageSeqs: [], source: {kind: 'user'}}
+    let header, events
+    if (runtime.default) {
+      const session = ctx.sessions.create(id, {meta: {cwd: workspace, agentPreset: 'standard'}})
+      session.append('session/title', title)
+      header = session.header
+      events = session.snapshotEvents()
+    } else {
+      // rc.5 exports definitions and log validation. Retain the old persistence path for 0.4 clients.
+      const time = Date.now()
+      header = {version: runtime.SESSION_FORMAT_VERSION, id, createdAt: time, cwd: workspace, isSeeded: false, delegationDepth: 0}
+      events = [{type: 'session/title', seq: 0, time, data: title}]
+      runtime.checkSessionLog(id, header, events, undefined, 'snapshot')
+    }
+    const handle = await ctx.sessionPersistence.create(header)
     try {
-      await handle.append(session.snapshotEvents())
+      await handle.append(events)
       await handle.flush()
     } finally { await handle.close() }
   } finally { await ctx.fiber.dispose() }

@@ -65,8 +65,8 @@ test('actual assembled interaction bundles are enabled, retain their dependencie
   assert.equal(auto.config.authMode, 'oidc')
   assert.equal(rows.find(row => row.id === 'permission').config.presets[auto.config.preset].approval, 'ask')
   const nested = createRequire(require.resolve('@eduwork/dsh-auto-approval'))
-  assert.equal((await json(nested.resolve('@eduwork/dsh-decision/package.json'))).version, '0.1.1')
-  assert.equal((await json(require.resolve('@eduwork/dsh-decision/package.json'))).version, '0.1.2')
+  assert.equal((await json(nested.resolve('@eduwork/dsh-decision/package.json'))).version, '0.1.4')
+  assert.equal((await json(require.resolve('@eduwork/dsh-decision/package.json'))).version, '0.1.4')
 })
 
 test('fresh desktop configuration can start a profile with school approval settings', { skip: !core || !runtime }, async t => {

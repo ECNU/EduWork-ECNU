@@ -26,7 +26,7 @@ public static class MigrationDialog {
 }
 '@
 $limit = [DateTime]::UtcNow.AddSeconds(100)
-$title = if ($Action -eq 'conflict') { '安装版已有数据' } else { '升级到标准安装版？' }
+$title = if ($Action -eq 'conflict') { '安装版已有数据' } else { '切换到标准安装版？' }
 do {
     Start-Sleep -Milliseconds 200
     if ($Action -eq 'conflict') {

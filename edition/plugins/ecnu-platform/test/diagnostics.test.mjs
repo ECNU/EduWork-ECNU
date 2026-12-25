@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
-import JSZip from 'jszip'
+import { createRequire } from 'node:module'
+const JSZip = createRequire(new URL('../../../adapters/ui/package.json', import.meta.url))('jszip')
 import { DiagnosticReports } from '../lib/diagnostics.js'
 import { PlatformController } from '../lib/core.js'
 import { descriptors } from '../lib/typert-schemas.js'

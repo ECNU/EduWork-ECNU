@@ -2,5 +2,10 @@
   "name": "ecnu-ui-adapter-build",
   "private": true,
   "type": "module",
-  "dependencies": { "esbuild": "0.28.1", "clsx": "2.1.1" }
+  "dependencies": {
+    "clsx": "2.1.1",
+    "esbuild": "0.28.1",
+    "jszip": "3.10.1",
+    "mdast-util-from-markdown": "2.1.0"
+  }
 }

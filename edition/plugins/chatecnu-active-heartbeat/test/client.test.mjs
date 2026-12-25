@@ -31,8 +31,8 @@ test('official module loader loads the presence client and its focus lifecycle',
   window.__ModuleLoader__ = target
   const id = '@chatecnu-work/dsh-chatecnu-active-heartbeat'
   const loader = new bootstrap.ClientModuleSystem({
-    manifest: { rev: 'fixture', modules: [{ id, url: '/presence.js?rev=fixture', initialUrl: '/presence.js?rev=fixture', rev: 'fixture', inject: [], external: [] }], plugins: [{ id, inject: [], immediately: false }] },
-    staticModules: {}, registrationTarget: target,
+    manifest: { rev: 'fixture', modules: [{ id, url: '/presence.js?rev=fixture', initialUrl: '/presence.js?rev=fixture', rev: 'fixture', isolation: { script: false }, inject: [], external: [] }], plugins: [{ id, inject: [], immediately: false }] },
+    staticModules: [], registrationTarget: target,
     bootstrapModule: { id: '@deepseek-ai/dsh-client-modules', exports: bootstrap },
     loadBundle: async () => vm.runInNewContext(await readFile(new URL('../lib/client.js', import.meta.url), 'utf8'), globals),
   })

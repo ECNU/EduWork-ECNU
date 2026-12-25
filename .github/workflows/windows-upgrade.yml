@@ -33,22 +33,28 @@ jobs:
         include:
           - scenario: legacy
             from: 0.4.15
-          - scenario: migrate
+          - scenario: legacy
             from: 0.4.16-dev.20261213.1
-          - scenario: migrate
+          - scenario: legacy
             from: 0.4.16-dev.20261213.2
-          - scenario: migrate
+          - scenario: legacy
+            from: 0.4.16-dev.20261215.1
+          - scenario: legacy
+            from: 0.4.16-dev.20261217.1
+          - scenario: legacy
+            from: 0.4.16-dev.20261218.1
+          - scenario: legacy
+            from: 0.4.16
+          - scenario: installed
             from: 0.4.16-dev.20261215.1
           - scenario: installed
-            from: 0.4.16-dev.20261215.1
-          - scenario: migrate
             from: 0.4.16-dev.20261217.1
           - scenario: installed
-            from: 0.4.16-dev.20261217.1
-          - scenario: migrate
             from: 0.4.16-dev.20261218.1
           - scenario: installed
-            from: 0.4.16-dev.20261218.1
+            from: 0.4.16
+          - scenario: migrate
+            from: 0.5.0-dev.20261225.1
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,7 +63,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - name: Read public core pin
         id: pin
         shell: pwsh

@@ -23,6 +23,9 @@ test('stable and development keep both Windows targets from their respective rol
   assert.deepEqual(outerTargets(product,version),['EduWork-ECNU-Setup.exe','EduWork@ECNU-Setup-0.4.16-dev.20261213.1-x64.exe'])
   const {signingTargets}=await import('../release/windows-signing/protocol.mjs')
   assert.deepEqual(signingTargets('0.4.16'),signingTargets(version))
+  assert(!signingTargets(version).includes('window-frame.dll'))
+  assert.deepEqual(signingTargets('0.5.0-dev.20261225.1').slice(-3),['Uninstall EduWork-Electron.exe','7za.exe','window-frame.dll'])
+  assert.equal(signingTargets('0.5.0').filter(p=>p==='window-frame.dll').length,1)
   assert(!signingTargets('0.4.15').includes('Uninstall EduWork-Electron.exe'))
   for (const next of ['0.4.16','0.4.17','0.5.0','1.0.0','0.4.16-dev.20261213.2', '0.4.16-dev.20261215.1', '0.4.16-dev.20261215.2',
     '0.4.16-dev.20261217.1', '0.4.17-dev.20270101.10', '0.5.0-dev.20270301.1', '1.0.0-dev.20271201.1']) {
@@ -116,6 +119,42 @@ test(policy+' metadata and block map describe only the final executable bytes',
 
 
 }
+
+test('NSIS captures the pinned UI build and reuses only the reviewed frame helper',async t=>{
+  const {default:hook}=await import('../release/windows-signing/nsis-uninstaller.cjs')
+  const root=await fixture(t)
+  const staging=join(root,'installer-project','.nsis-directory-installer')
+  const build=join(root,'installer-project','installer-ui')
+  const dll=join(staging,'window-frame.dll'),approved=join(root,'window-frame.dll')
+  await mkdir(staging,{recursive:true})
+  await mkdir(build)
+  const before={...process.env}
+  t.after(()=>{for(const key of ['EW_NSIS_EXE','EW_NSIS_STAGE','EW_NSIS_UNINSTALLER','EW_NSIS_FRAME_SHA256']){
+    if(before[key]===undefined)delete process.env[key]
+    else process.env[key]=before[key]
+  }})
+  Object.assign(process.env,{EW_NSIS_EXE:join(root,'artifacts',setupFile('0.5.0')),
+    EW_NSIS_UNINSTALLER:join(root,'Uninstall EduWork-Electron.exe'),EW_NSIS_STAGE:'capture'})
+  const call=()=>hook({path:dll,hash:'sha256'})
+  await writeFile(join(build,'window-frame.dll'),'compiled')
+  await writeFile(dll,'other')
+  await assert.rejects(call(),/Unexpected installer UI helper/)
+  await assert.rejects(hook({path:approved,hash:'sha256'}))
+  await writeFile(dll,'compiled')
+  await call()
+  assert.equal(await readFile(approved,'utf8'),'compiled')
+  await assert.rejects(call())
+  await writeFile(dll,'rebuilt')
+  await writeFile(approved,'accepted fixture')
+  process.env.EW_NSIS_STAGE='embed'
+  process.env.EW_NSIS_FRAME_SHA256='0'.repeat(64)
+  await assert.rejects(call())
+  assert.equal(await readFile(dll,'utf8'),'rebuilt')
+  process.env.EW_NSIS_FRAME_SHA256=(await fileIdentity(approved)).sha256
+  await call()
+  assert.equal(await readFile(dll,'utf8'),'accepted fixture')
+  assert.equal(await readFile(approved+'.embed','utf8'),'ok')
+})
 
 test('NSIS keeps the reviewed uninstaller separate from the portable release',async t=>{
   const { default: sign } = await import('../release/windows-signing/nsis-uninstaller.cjs')

@@ -1,4 +1,4 @@
-// A pre-installer client consumes the full portable ZIP. Only the already
+// Each portable baseline consumes the full ZIP. Only the already
 // downloaded pending record is synthetic. The original updater owns the swap,
 // automatic launch, health handshake, commit and cleanup.
 import assert from 'node:assert/strict'

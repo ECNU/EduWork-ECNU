@@ -8,6 +8,10 @@ import Storage from '@deepseek-ai/dsh-storage'
 import * as Json from '@deepseek-ai/dsh-storage-json'
 import * as Domains from '@deepseek-ai/dsh-storage-domain'
 import Workspaces from '@deepseek-ai/dsh-workspace'
+import { SessionDataService } from '@deepseek-ai/dsh-session-data'
+import Projections from '@deepseek-ai/dsh-session-projection'
+import * as NativeRegistry from '@deepseek-ai/dsh-tool-registry-native'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import Tools from '@deepseek-ai/dsh-tools'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import Cloud from '../lib/index.js'
@@ -24,7 +28,7 @@ async function fixture(t, existingRoot) {
   async function mount(plugin, config) { const f = await ctx.plugin(plugin, config); fibers.push(f); return f }
   await mount(Storage); await mount(Json, { root: join(root, 'store') }); await mount(Domains, { backend: 'json' })
   await mount(class extends Service { constructor(ctx) { super(ctx, 'sessionPersistence') } async list() { return [] } })
-  await mount(Workspaces); await mount(SystemPrompt, {}); await mount(Tools)
+  await mount(Workspaces); await mount(SessionDataService); await mount(Projections); await mount(SystemPrompt, {}); await mount(Tools); await mount(NativeRegistry)
   await mount(class extends Service {
     constructor(ctx) { super(ctx, 'ecnuAiconsole'); this.profileID = 'school' }
     async read(_op, args) { return { data: { page: args.page, page_size: args.limit, has_more: false, items: [] } } }
@@ -70,26 +74,35 @@ async function fixture(t, existingRoot) {
 }
 const exec = agent => ({ agent, signal: new AbortController().signal })
 
-test('real RC3 Tools admit only explicitly bound workspaces; execute reads the Host-bound Notebook', async t => {
+test('real RC5 Tools admit only explicitly bound workspaces; execute reads the Host-bound Notebook', async t => {
   const f = await fixture(t), w = await f.workspace('project'), other = await f.workspace('other'), agent = f.agent(w), activation = exec(agent)
   await f.ctx.ecnuCloud.bindProject('30', w.id)
-  let admitted = await f.ctx.tools.resolve(activation)
-  assert.equal(admitted.view(agent).size, 0, 'old default-workspace preferences confer no knowledge access'); admitted.dispose()
+  await f.ctx.serial('agent/created', activation)
+  const capture = agent => ToolStep.capture(f.ctx.tools, agent)
+  const names = agent => capture(agent).declarations.map(tool => tool.name).sort()
+  assert.deepEqual(names(agent), [], 'old default-workspace preferences confer no knowledge access')
   const input = { ...await f.input(), workspaceID: w.id }
   assert.equal((await f.ctx.ecnuCloud.cloudWorkspaceConnect(input)).state, 'available')
-  admitted = await f.ctx.tools.resolve(activation)
-  assert.deepEqual([...admitted.view(agent).keys()].sort(), ['ecnu_project_read_source', 'ecnu_project_search', 'ecnu_project_sources'])
-  assert.equal(f.ctx.tools.executable('ecnu_project_search', agent), undefined, 'conditional tools cannot execute outside admitted steps')
-  const tool = f.ctx.tools.executable('ecnu_project_search', agent, admitted)
+  assert.deepEqual(names(agent), ['ecnu_project_read_source', 'ecnu_project_search', 'ecnu_project_sources'])
+  assert.equal(f.ctx.tools.get('ecnu_project_search'), undefined, 'no global project tools')
+  const tool = f.ctx.tools.get('ecnu_project_search', agent)
+  assert.ok(capture(agent).declares(tool))
   const result = JSON.parse(await tool.execute({ query: 'evidence' }, activation))
   assert.equal(result.chunks[0].title, 'Reference.docx'); assert.equal(result.chunks[0].text, 'Source evidence')
   assert.ok(!JSON.stringify(result).includes('private')); assert.equal(f.calls.at(-1).args.notebook_id, 30)
-  const otherAgent = f.agent(other), otherSet = await f.ctx.tools.resolve(exec(otherAgent))
-  assert.equal(otherSet.view(otherAgent).size, 0); otherSet.dispose()
+  const otherAgent = f.agent(other)
+  await f.ctx.serial('agent/created', exec(otherAgent))
+  assert.deepEqual(names(otherAgent), [])
+  assert.equal(f.ctx.tools.get('ecnu_project_search', otherAgent), undefined)
   await assert.rejects(tool.execute({ query: 'secret', notebook_id: 31 }, activation))
   await f.ctx.ecnuCloud.cloudWorkspaceDisconnect(input)
   await assert.rejects(tool.execute({ query: 'after unlink' }, activation), /未关联/)
-  assert.equal((await f.ctx.tools.resolve(activation)).view(agent).size, 0); admitted.dispose()
+  assert.deepEqual(names(agent), [])
+  await f.ctx.ecnuCloud.cloudWorkspaceConnect(input)
+  assert.equal(names(agent).length, 3)
+  f.switchAccount('user-b')
+  assert.deepEqual(names(agent), [])
+  f.ctx.emit('agent/disposed', { agent })
 })
 
 test('binding is durable, idempotent, account and Notebook endpoint isolated', async t => {

@@ -6,8 +6,8 @@ import { join, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const runtime = process.env.EDUWORK_TEST_RUNTIME, dependencies = process.env.EDUWORK_UI_TEST_DEPS?.split(delimiter), output = process.env.EDUWORK_TEST_OUTPUT
 if (!runtime || !dependencies?.length || !output) throw Error('Set pinned Runtime, UI test dependencies and evidence output')
-const { build } = createRequire(join(runtime, 'package.json'))('esbuild'), { chromium } = createRequire(join(dependencies[0], '../package.json'))('playwright-core')
-const primitiveSource = [...['Button', 'Tooltip', 'Modal'].map(n => `export {${n}} from '@deepseek-ai/dsh-client-ui-primitives/src/${n}.tsx'`), "export { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/src/Menu.tsx'", "export * from '@deepseek-ai/dsh-client-ui-primitives/src/icons/index.tsx'"].join('\n')
+const { build } = createRequire(new URL('../../../adapters/ui/package.json', import.meta.url))('esbuild'), { chromium } = createRequire(join(dependencies[0], '../package.json'))('playwright-core')
+const primitiveSource = [...['Button', 'Tooltip', 'Modal'].map(n => `export {${n}} from '@deepseek-ai/dsh-client-ui-primitives/src/client/${n}.tsx'`), "export { MenuItemButton } from '@deepseek-ai/dsh-client-ui-primitives/src/client/Menu.tsx'", "export * from '@deepseek-ai/dsh-client-ui-primitives/src/client/icons/index.tsx'"].join('\n')
 const bundle = await build({ entryPoints: [fileURLToPath(new URL('./browser-fixture.tsx', import.meta.url))], bundle: true, write: false, outfile: 'fixture.js', format: 'iife', platform: 'browser', jsx: 'automatic', nodePaths: dependencies,
   plugins: [{ name: 'official-primitives', setup(builder) { builder.onResolve({ filter: /^@deepseek-ai\/dsh-client-ui-primitives$/ }, () => ({ path: 'primitives', namespace: 'official' })); builder.onLoad({ filter: /.*/, namespace: 'official' }, () => ({ contents: primitiveSource, resolveDir: runtime, loader: 'js' })) } }],
 })

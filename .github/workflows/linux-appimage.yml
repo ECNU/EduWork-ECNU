@@ -1,0 +1,106 @@
+name: School Linux AppImage
+on:
+  pull_request:
+    paths:
+      - .github/workflows/linux-appimage.yml
+      - edition/desktop-split/publisher-bootstrap.linux.json
+      - edition/release/linux-*.mjs
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [qualify, append]
+        required: true
+      version:
+        description: School version to qualify (must match the pinned base)
+        type: string
+        default: '0.5.0-dev.20261225.1'
+      candidate:
+        description: Successful main qualification run ID (append only)
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    if: >-
+      github.repository == 'ECNU/EduWork-ECNU' &&
+      ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'qualify'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: institution
+          persist-credentials: false
+      - id: pin
+        run: echo "commit=$(node -p 'require("./institution/core.lock.json").commit')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: ECNU/EduWork
+          ref: ${{ steps.pin.outputs.commit }}
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.6'
+          cache: false
+      - name: Validate source, descriptor and release guard
+        run: |
+          node core/scripts/audit-eduwork-distribution.mjs --root institution --edition ecnu --verify-receipt
+          EDUWORK_CORE_ROOT="$PWD/core" node --test core/tests/linux-appimage.test.mjs institution/edition/test/linux.test.mjs
+      - name: Install Linux desktop test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2t64 xvfb xauth dbus-x11 gnome-keyring libsecret-1-0 libglib2.0-bin bubblewrap apparmor-utils
+          if [[ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" == 1 ]]; then
+            printf '%s\n' 'abi <abi/4.0>,' 'profile ecnu-linux-acceptance flags=(unconfined) {' '  userns,' '}' > "$RUNNER_TEMP/ecnu.apparmor"
+            sudo apparmor_parser -r "$RUNNER_TEMP/ecnu.apparmor"
+          fi
+      - name: Assemble AppImage and verify isolated first boot
+        env:
+          SCHOOL_VERSION: ${{ inputs.version || '0.5.0-dev.20261225.1' }}
+        run: |
+          runner=()
+          if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then runner=(aa-exec -p ecnu-linux-acceptance --); fi
+          "${runner[@]}" node institution/edition/release/linux-candidate.mjs core "$RUNNER_TEMP/linux" qualify "$SCHOOL_VERSION"
+      - name: Remove temporary test policy
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then sudo apparmor_parser -R "$RUNNER_TEMP/ecnu.apparmor"; fi
+      - uses: actions/upload-artifact@v7
+        if: success() && inputs.operation == 'qualify'
+        with:
+          name: school-linux-x64
+          path: ${{ runner.temp }}/linux/publish
+          if-no-files-found: error
+          compression-level: 0
+  append:
+    if: >-
+      github.repository == 'ECNU/EduWork-ECNU' && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && inputs.operation == 'append'
+    runs-on: ubuntu-24.04
+    concurrency: append-school-linux-0416
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify main run and append only the two qualified Linux files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+        run: node edition/release/linux-append.mjs

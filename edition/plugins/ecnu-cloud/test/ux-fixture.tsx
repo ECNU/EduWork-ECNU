@@ -84,12 +84,15 @@ createRoot(document.getElementById('root')!).render(
           </div>
         </WorkspaceFlow>
       </div>
-      <style>{'.footer-actions{display:flex}'}</style>
+      <style>{'.footer-actions{display:flex;margin-inline:12px;min-width:0}'}</style>
       <div className="footer-actions">
         <div data-slot="sidebar.footer.action" style={{ display: 'contents' }}>
-          <CloudSidebar {...common} wide />
-          <div data-testid="account" style={{ width: '100%', boxSizing: 'border-box', minWidth: 0, padding: '14px 10px' }}>学校账号</div>
-          <button data-testid="update">更新</button>
+          {/* RC5 wraps each list entry in its own layout-neutral slot item. */}
+          <div data-slot-item="" style={{ display: 'contents' }}><CloudSidebar {...common} wide /></div>
+          <div data-slot-item="" style={{ display: 'contents' }}>
+            <div data-testid="account" style={{ width: '100%', boxSizing: 'border-box', minWidth: 0, padding: '14px 10px' }}>学校账号 · 企业模型已连接</div>
+          </div>
+          <div data-slot-item="" style={{ display: 'contents' }}><button data-testid="update">更新</button></div>
         </div>
       </div>
       <div style={{ height: 36 }}>设置</div>

@@ -196,8 +196,8 @@ export function ProjectContext({ sessionId, useWorkspaces, store }: any) {
   return <Tooltip label="此工作区可检索关联的 ChatECNU 项目资料，点击查看" side="bottom" delayMs={350} portal><button className="ecnu-project-context" onClick={() => store.go(project ? 'project' : 'home', project, { tab: 'projects' })}><IconLinkOutlineRegular size={14} />{binding.title}</button></Tooltip>
 }
 export const navigationStyles = `
-/* The RC3 footer slot uses display:contents. Keep the account and update action on one line. */
-:has(>[data-slot="sidebar.footer.action"]>.ecnu-nav){display:grid;grid-template-columns:minmax(0,1fr) auto}
+/* The slot and RC5 list item both use display:contents. Only a wide sidebar mounts the nav. */
+:has(>[data-slot="sidebar.footer.action"] .ecnu-nav){display:grid;grid-template-columns:minmax(0,1fr) auto}
 .ecnu-nav{position:relative;grid-column:1/-1;order:-1;box-sizing:border-box;width:100%;min-width:0;container-type:inline-size;padding:6px 0 4px;font-size:inherit;color:var(--dsw-alias-label-primary,inherit);--nav-line:var(--dsw-alias-border-l2,#8883);--nav-muted:var(--dsw-alias-label-secondary,#67605e);--nav-hover:var(--dsw-alias-interactive-bg-hover,#8881)}
 .ecnu-nav *{box-sizing:border-box}
 .ecnu-nav-disclosure{width:100%;display:flex;align-items:center;gap:var(--dsh-sidebar-label-gap,6px);height:40px;border:0;border-radius:9px;padding:0 8px 0 var(--dsh-sidebar-row-padding,12px);background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}

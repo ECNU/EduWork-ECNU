@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "inputs": {
-    "package.json": "1cec8fb43a55d47c8f763cc83bd3fee0f57b00f47535252dd2aef1ccacfd617b",
-    "lib/sidebar-client.js": "e69218dc86baab3e46db1220e4cdaefa438f209c3506d6c978f8c772810ab945",
-    "src/client.ts": "7797f58873b01810a62ea8edbdd74bda2b2f6629a5e7bd91ea3bc121d05c04ec"
+    "package.json": "e5c81edeae615d87c432fb5614fbaa65412512cdb6e7b283827940a9497ace42",
+    "lib/sidebar-client.js": "35f6345ebe7fe6022a378ca5a7b77b1afcf732f673bbcf13b91f173d58282f10",
+    "src/client.ts": "b8e295d14df533bebe26f519d68f2139fcfd2923772bfca36b0a7a9ae1a9b885"
   }
 }

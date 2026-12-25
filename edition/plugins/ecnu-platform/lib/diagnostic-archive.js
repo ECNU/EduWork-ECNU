@@ -1,4 +1,4 @@
-import JSZip from 'jszip'
+import JSZip from './jszip.cjs'
 
 const version = /^[0-9]+(?:\.[0-9]+){1,4}(?:-[a-z]+\.[\d.]+)?$/i
 const names = /^(?:desktop-host|startup-error|host|desktop-shell|dsh-web|update)\.log(?:\.1)?$/

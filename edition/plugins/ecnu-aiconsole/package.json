@@ -9,7 +9,7 @@
   "files": ["lib/**/*.js", "README.md", "README_EN.md", "LICENSE"],
   "scripts": { "test": "node --test test/*.test.mjs" },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
+    "@deepseek-ai/cordis": "4.2.1",
     "@deepseek-ai/dsh-tools": ">=0.2.2-rc.3 <0.2.3-0",
     "@eduwork/dsh-oidc": "^0.3.4"
   },

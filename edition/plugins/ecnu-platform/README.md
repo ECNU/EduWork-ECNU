@@ -16,7 +16,7 @@
 
 ## 启用
 
-此插件为学校版的可选组件。需要学校 OIDC 插件提供 Host 专用的 `accountAuthorization` / `accountUserInfo` / `authorizedFetch`，以及桌面 `desktopServices.embedded`。公告条另需布局的 `main.top` 插槽；DSH 0.2.2-rc.3 未提供该槽，本地验证使用显式布局适配，不代表官方 SDK 已交付。
+此插件为学校版的可选组件。需要学校 OIDC 插件提供 Host 专用的 `accountAuthorization` / `accountUserInfo` / `authorizedFetch`，以及桌面 `desktopServices.embedded`。公告条另需布局的 `main.top` 插槽；DSH 0.3.0-rc.5 未提供该槽，本地验证使用显式布局适配，不代表官方 SDK 已交付。
 
 装配 ID 为 `ecnu-platform`，包名为 `@chatecnu-work/dsh-ecnu-platform`。组织和环境由配置指定，例如：
 
@@ -51,6 +51,6 @@
 
 ## 开发验证
 
-使用锁定的 DSH 0.2.2-rc.3 依赖运行 `node --test test/*.test.mjs`，使用项目准备的编译器运行 `tsdown`。界面检查入口为 `test/check-browser.mjs`，通过 `EDUWORK_TEST_RUNTIME`、`EDUWORK_UI_TEST_DEPS` 和 `EDUWORK_TEST_OUTPUT` 指定依赖及独立产物目录。测试使用合成材料。
+使用锁定的 DSH 0.3.0-rc.5 依赖运行 `node --test test/*.test.mjs`，使用项目准备的编译器运行 `tsdown`。界面检查入口为 `test/check-browser.mjs`，通过 `EDUWORK_TEST_RUNTIME`、`EDUWORK_UI_TEST_DEPS` 和 `EDUWORK_TEST_OUTPUT` 指定依赖及独立产物目录。测试使用合成材料。
 
 实际环境仍须验收学校重新登录、票据消费、PDF / 音频上传预览下载、页面到期续期和注销。源码、合成测试通过、实际服务联调、发布桌面版本是不同状态。

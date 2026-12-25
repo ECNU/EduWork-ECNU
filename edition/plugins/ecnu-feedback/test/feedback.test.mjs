@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createAssistantMessage, createUserMessage } from '@deepseek-ai/dsh-llm'
-import { Session, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
+import { SessionStore } from '@deepseek-ai/dsh-session-store'
+import { SessionDataService, ArraySessionData } from '@deepseek-ai/dsh-session-data'
+import { checkSessionLog, SESSION_FORMAT_VERSION } from '@deepseek-ai/dsh-session'
 import { Context, Service } from '@deepseek-ai/cordis'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import { resolve } from 'node:path'
@@ -18,7 +20,13 @@ import { descriptors } from '../lib/typert-schemas.js'
 import { z } from 'zod'
 const config = { profileID: 'school', providerID: 'school-ai', modelBaseURL: 'https://example.org/open/api/v1', workerBaseURL: 'https://example.org/api/worker/v1', reasons: ['回答不准确'] }
 function conversation(provider = 'school-ai', end = 'completed') {
-  const session = Session.create('session-1', [], { version: SESSION_FORMAT_VERSION, id: 'session-1', createdAt: Date.now(), isSeeded: false })
+  const ctx = new Context()
+  const header = { version: SESSION_FORMAT_VERSION, id: 'session-1', createdAt: Date.now(), cwd: process.cwd(), isSeeded: false, delegationDepth: 0 }
+  const data = new ArraySessionData(checkSessionLog(header.id, header, [], 0, 'snapshot'), new SessionDataService(ctx))
+  const store = new SessionStore(ctx)
+  const session = store.prepare(data, { mode: 'create' })
+  ctx.effect(() => store.enter(session))
+  store.announce(session)
   session.append('turn/start', { turn: 1 }); session.append('step/start', { turn: 1, step: 1 })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Visible question' }], source: { kind: 'user' } }), { surfaceOp: 'append' })
   session.append('user/message', createUserMessage({ content: [{ type: 'text', text: 'Hidden injected context' }], source: { kind: 'test' } }), { surfaceOp: 'append' })

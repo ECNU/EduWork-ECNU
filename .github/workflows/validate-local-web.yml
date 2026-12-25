@@ -41,7 +41,7 @@ jobs:
           token: ${{ github.token }}
       - uses: actions/setup-node@v6
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
           package-manager-cache: false
       - uses: actions/setup-go@v6
         with:

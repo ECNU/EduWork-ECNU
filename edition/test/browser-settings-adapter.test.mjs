@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile, readdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { pathToFileURL, fileURLToPath } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { adaptSettings, buildBrowserOverlay, checkOverlayFiles } from '../adapters/browser/build.mjs'
 
@@ -22,10 +22,13 @@ test('browser overlay is reproducible and rejects missing or ambiguous source an
 test('school assembly changes only the frontend helper, compiled client and expected manifest peers', async () => {
   await checkOverlayFiles(fileURLToPath(overlay))
   const original = join(core, 'dsh-plugins/browser-upstream')
-  const { rebuiltDshPeers } = await import(pathToFileURL(join(core, 'dsh-host/dsh-compatibility.mjs')))
   const manifest = JSON.parse(await readFile(join(original, 'package.json'), 'utf8'))
   const identity = JSON.parse(await readFile(join(dirname(resolve(runtime)), 'assembly.json'), 'utf8'))
-  manifest.peerDependencies = rebuiltDshPeers(manifest, identity.dshVersion, { editionOwned: true })
+  assert.equal(identity.dshVersion, '0.3.0-rc.5')
+  assert(!identity.externalPackages.some(row => row.name === manifest.name))
+  const peers = manifest.peerDependencies
+  for (const name of Object.keys(peers)) if (name.startsWith('@deepseek-ai/dsh-')) peers[name] = identity.dshVersion
+  peers['@deepseek-ai/schemastery'] = '3.20.1'
   manifest.private = true
   assert.deepEqual(JSON.parse(await readFile(join(browser, 'package.json'), 'utf8')), manifest)
   const files = async root => (await readdir(root, { recursive: true, withFileTypes: true }))
@@ -40,7 +43,7 @@ test('school assembly changes only the frontend helper, compiled client and expe
   assert.deepEqual(await readFile(join(browser, 'lib/sidebar-client.js')), await readFile(new URL('lib/sidebar-client.js', overlay)))
 })
 
-test('actual recompiled client reads and registers the school namespace and writes the same settings form', async () => {
+test('the school client binds the width setting without waiting for the plugin inventory', async () => {
   const source = await readFile(join(browser, 'lib/client.js'), 'utf8')
   let registration
   const cleanups = [], calls = [], settingsRows = []
@@ -63,18 +66,23 @@ test('actual recompiled client reads and registers the school namespace and writ
     effect: fn => { const stop = fn(); if (stop) cleanups.push(stop) },
     locale: { register: () => () => {}, bind: () => value => value },
     sidebarRight: { mounted: { subscribe: () => () => {} } }, workspaces: {}, sessions: {},
+    remote: { pluginManager: { listPlugins: () => { calls.push(['unexpected inventory lookup']); return new Promise(() => {}) } } },
     configForms: {
+      describe: () => ({
+        getSnapshot: () => ({ view: { namespaces: [{ ns: 'ecnu-browser', value: form.getSnapshot().value }] } }),
+        subscribe: () => () => {}, ensure: async () => {},
+      }),
       get: id => { calls.push(['get', id]); assert.equal(id, 'ecnu-browser'); return form },
-      whileServed: (ids, fn) => { calls.push(['served', ...ids]); assert.deepEqual([...ids], ['ecnu-browser']); return fn() },
     },
     slots: { inject: (_slot, fn) => fn(), register: row => { settingsRows.push(row); return () => {} } },
   }
-  await client.apply(context)
+  await client.apply(context, { sidebarWidth: { getSnapshot: () => 'sidebar', subscribe: () => () => {} } })
+  await new Promise(resolve => setImmediate(resolve))
   const row = settingsRows.find(row => row.id === 'eduwork-sidebar-browser-width')
   assert.ok(row, 'The width settings row must be registered')
   const injected = row.inject()
   assert.equal(injected.hooks.settings, form)
   await injected.choose('desktop'); await injected.choose('sidebar')
-  assert.deepEqual(calls, [['get', 'ecnu-browser'], ['served', 'ecnu-browser'], ['set', 'sidebarWidth', 'desktop'], ['set', 'sidebarWidth', 'sidebar']])
+  assert.deepEqual(calls, [['get', 'ecnu-browser'], ['set', 'sidebarWidth', 'desktop'], ['set', 'sidebarWidth', 'sidebar']])
   for (const stop of cleanups.reverse()) stop()
 })

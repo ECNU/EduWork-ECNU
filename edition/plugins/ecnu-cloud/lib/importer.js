@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { defineDomain, domainTable } from '@deepseek-ai/dsh-storage-domain'
-import { Session, SESSION_FORMAT_VERSION, SessionLogOffset } from '@deepseek-ai/dsh-session'
+import { checkSessionLog, SESSION_FORMAT_VERSION, SessionLogOffset } from '@deepseek-ai/dsh-session'
 import { z } from 'zod'
 
 const id = z.string().min(1).max(256)
@@ -40,7 +40,7 @@ export function convertHistory(history, sessionID, cwd) {
     }
   }
   const header = { version: SESSION_FORMAT_VERSION, id: sessionID, createdAt: history.messages[0].at, cwd, isSeeded: false, delegationDepth: 0 }
-  Session.create(sessionID, events, header)
+  checkSessionLog(sessionID, header, events, undefined, 'snapshot')
   return { header, events }
 }
 

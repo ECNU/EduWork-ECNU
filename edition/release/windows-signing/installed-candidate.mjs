@@ -1,12 +1,12 @@
 // Derive the installed layout from the exact portable file set. Inner PE
-// files are reused byte for byte. No compiler or dependency resolver runs here.
+// files are reused byte for byte. Only the installer UI is built separately.
 import assert from 'node:assert/strict'
 import { join, basename, resolve, dirname } from 'node:path'
 import { createRequire } from 'node:module'
 import { mkdir, readFile, writeFile, copyFile, lstat, cp, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { feedURL, setupFile, installerPolicy, uninstaller, installerTool } from './installed-id.mjs'
+import { feedURL, setupFile, installerPolicy, uninstaller, installerTool, installerFrame, nsisInputs } from './installed-id.mjs'
 import { coreModule, coreRoot, editionRoot } from './core.mjs'
 import { run, runNode, writeJSON, sha256File } from './util.mjs'
 import { fileIdentity } from './operations.mjs'
@@ -66,8 +66,9 @@ export async function projectLayout(portable, candidate, receipt) {
   return candidate
 }
 
-export async function buildInstalled({portable,receipt,work,destination,uninstallerFile}) {
+export async function buildInstalled({portable,receipt,work,destination,uninstallerFile,upstream}) {
   hosted()
+  assert(upstream,'Installer UI requires the core-pinned DSH checkout')
   const {version,coreCommit}=receipt
   await mkdir(work)
   const candidate=await projectLayout(portable,join(work,'app'),receipt)
@@ -80,6 +81,8 @@ export async function buildInstalled({portable,receipt,work,destination,uninstal
   const stage=destination?'embed':'capture'
   assert.equal(basename(uninstallerFile),uninstaller)
   const toolInput=join(dirname(uninstallerFile),installerTool)
+  const frameInput=join(dirname(uninstallerFile),installerFrame)
+  const inputs=nsisInputs(version)
   const runBuilder=async(command,args,options)=>{
     const config=join(options.cwd,'electron-builder.json')
     const project=await json(config)
@@ -90,11 +93,12 @@ export async function buildInstalled({portable,receipt,work,destination,uninstal
     for(const key of ['GITHUB_TOKEN','GH_TOKEN','SIGNING_RESPONSE']) delete builderEnv[key]
     await run(command,args,{...options,env:{...builderEnv,
       EW_NSIS_TOOL_SHA256:destination?await sha256File(toolInput):'',
+      EW_NSIS_FRAME_SHA256:destination && inputs.includes(installerFrame)?await sha256File(frameInput):'',
       EW_NSIS_EXE:join(output,'artifacts',setupFile(version)),
       EW_NSIS_UNINSTALLER:uninstallerFile,EW_NSIS_STAGE:stage}})
-    for(const input of [uninstallerFile,toolInput]) assert.equal(await readFile(input+'.'+stage,'utf8'),'ok')
+    for(const name of inputs) assert.equal(await readFile(join(dirname(uninstallerFile),name+'.'+stage),'utf8'),'ok')
   }
-  const result=await packWindowsInstaller({runBuilder,candidate,output,installedReceipt,electronBuilderCli:builder,
+  const result=await packWindowsInstaller({runBuilder,candidate,output,installedReceipt,upstream,electronBuilderCli:builder,
     icon:join(coreRoot(),'assets/eduwork/icon.ico')})
   assert.equal(result.artifact.file,setupFile(version))
   const path=join(output,'artifacts',result.artifact.file)

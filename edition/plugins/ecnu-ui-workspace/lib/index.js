@@ -1,2 +1,2 @@
-// Host entry for the school-owned UI derivative; no host behavior.
-export function apply() {}
+// Keep the official synced navigation config (including recentViewLimit).
+export { Config, apply } from '@deepseek-ai/dsh-client-ui-workspace'

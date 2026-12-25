@@ -43,7 +43,7 @@ The Host must provide the existing OIDC modelAuthorization and accountIdentity A
 
 Storage is partitioned by account identity, profile and environment. No tokens are persisted. Normal token renewal preserves bindings; new sign-ins, account changes and sign-out invalidate previous selection leases. Committed mappings survive restart. Browser RPCs are owner-only.
 
-Conversation browsing also requires the `ecnuAiconsole` read service for the same school profile. UI and Agent queries share one reader; there is no separate authentication or HTTP client. Missing services or read permissions have explicit states. The UI uses the DSH 0.2.2-rc.3 sidebar, main panel, buttons and icons.
+Conversation browsing also requires the `ecnuAiconsole` read service for the same school profile. UI and Agent queries share one reader; there is no separate authentication or HTTP client. Missing services or read permissions have explicit states. The UI uses the DSH 0.3.0-rc.5 sidebar, main panel, buttons and icons.
 
 The project adapter uses the same OIDC service and a fixed Notebook MCP endpoint, allowing only library listing, details, source listing, knowledge retrieval and source text reads. `workerBaseURL` defaults to `/api/worker/v1` on the model service origin and can be explicitly configured by the trusted edition; cross-origin configuration is rejected. The UI cannot supply URLs or arbitrary tool names. MCP POST requests use existing Host service authorization, with replay limited to buffered read-only requests. Project reads support cancellation and an overall deadline.
 
@@ -75,4 +75,4 @@ Set EDUWORK_TEST_RUNTIME to the pinned DSH Runtime and run from the school repos
 node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-cloud/test/*.test.mjs
 ```
 
-Tests use real DSH JSON storage and workspace registration with synthetic identities, covering restart, account/environment isolation, rebinding, duplicates/conflicts, missing directories, concurrent account changes and storage failures. Knowledge tests also use the real RC3 tool registry and MCP transport to check workspace activation, source boundaries, unlink revocation and endpoint isolation. They do not establish cloud-service or desktop acceptance.
+Tests use real DSH JSON storage and workspace registration with synthetic identities, covering restart, account/environment isolation, rebinding, duplicates/conflicts, missing directories, concurrent account changes and storage failures. Knowledge tests also use the real RC5 tool registry and MCP transport to check workspace activation, source boundaries, unlink revocation and endpoint isolation. They do not establish cloud-service or desktop acceptance.

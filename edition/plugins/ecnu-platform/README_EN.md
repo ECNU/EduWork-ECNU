@@ -16,7 +16,7 @@ Manual retries reuse the original description, attachment and idempotency key. A
 
 ## Enable
 
-This is an optional institution component. It requires the OIDC Host-only `accountAuthorization` / `accountUserInfo` / `authorizedFetch` methods and desktop `desktopServices.embedded`. The announcement banner also needs the `main.top` layout slot. DSH 0.2.2-rc.3 does not ship that slot; local verification uses an explicit layout adapter, not a published SDK capability.
+This is an optional institution component. It requires the OIDC Host-only `accountAuthorization` / `accountUserInfo` / `authorizedFetch` methods and desktop `desktopServices.embedded`. The announcement banner also needs the `main.top` layout slot. DSH 0.3.0-rc.5 does not ship that slot; local verification uses an explicit layout adapter, not a published SDK capability.
 
 The school edition sets `diagnosticReports` to `true`. Set it to `false` to hide the action. Upgrades preserve this choice. Reporting requires the About extension point, native diagnostic export and same-origin HTTPS services. A school sign-in must have both `diagnostics.read` and `diagnostics.write`. Sign in again to authorize missing permissions. Only the local owner can submit. No agent tool is provided.
 
@@ -51,6 +51,6 @@ Names, plain-text descriptions, relative entries and order come from the directo
 
 ## Development checks
 
-Run `node --test test/*.test.mjs` against pinned DSH 0.2.2-rc.3 dependencies and build with the prepared project compiler using `tsdown`. UI checks use `test/check-browser.mjs`, with `EDUWORK_TEST_RUNTIME`, `EDUWORK_UI_TEST_DEPS` and `EDUWORK_TEST_OUTPUT` selecting dependencies and an isolated output directory. Tests use synthetic data.
+Run `node --test test/*.test.mjs` against pinned DSH 0.3.0-rc.5 dependencies and build with the prepared project compiler using `tsdown`. UI checks use `test/check-browser.mjs`, with `EDUWORK_TEST_RUNTIME`, `EDUWORK_UI_TEST_DEPS` and `EDUWORK_TEST_OUTPUT` selecting dependencies and an isolated output directory. Tests use synthetic data.
 
 Actual environments still require acceptance of school reauthorization, ticket consumption, PDF/audio uploads, previews and downloads, session expiry and logout. Source completion, synthetic checks, live acceptance and desktop release are distinct states.

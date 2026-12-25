@@ -28,7 +28,12 @@ const { writeBundledSkillsManifest } = await load('scripts/write-bundled-skills-
 const { packageLinuxAppImage } = await load('scripts/package-linux-appimage')
 const { parse } = await import(pathToFileURL(join(coreRoot, 'dsh-host/vendor/jsonc-parser/parser.js')))
 assertPinnedNodeVersion()
-const { version, distributionConfig } = await readJSON(join(editionRoot, 'core.lock.json'))
+const { version: base, distributionConfig } = await readJSON(join(editionRoot, 'core.lock.json'))
+const version = process.argv[5] ?? base
+const { desktopVersion } = await load('scripts/desktop-build-plan')
+const { channel } = desktopVersion(version)
+assert.equal(version.split('-')[0], base)
+if (version !== base) assert.match(version, /-dev\.\d{8}\.[1-9]\d*$/)
 const sourceIdentity = await desktopSourceIdentity({ coreRoot, editionRoot })
 const cacheRoot = join(dirname(root), 'linux-cache')
 setCacheRoot(cacheRoot)
@@ -60,9 +65,9 @@ async function acceptSchool(workspace) {
   const desktop = await readJSON(join(candidate, 'app/eduwork.desktop.json'))
   assert.equal(desktop.configurationOwnership, 'publisher')
   assert.equal(desktop.updates.provider, 'disabled')
-  assert.equal(desktop.updates.defaultPolicy, 'stable')
+  assert.equal(desktop.updates.defaultPolicy, channel)
   const packaged = await readJSON(workspace.resolvePath('desktop/package.json'))
-  const { configuration, descriptor, results } = await linuxFeeds({ core: coreRoot, product })
+  const { configuration, descriptor, results } = await linuxFeeds({ core: coreRoot, product, selectedChannel: channel })
   const expected = workspace.resolvePath('expected-product')
   const resources = join(expected, 'resources/desktop')
   await mkdir(resources, { recursive: true })
@@ -112,7 +117,7 @@ async function acceptSchool(workspace) {
   const cache = join(userRoot, 'data/content-updates')
   const scopes = (await readdir(cache)).filter(name => /^[a-f0-9]{64}$/.test(name))
   const journals = await Promise.all(scopes.map(name => readJSON(join(cache, name, 'state.json'))))
-  for (const item of results.filter(r => r.channel === 'stable')) {
+  for (const item of results.filter(r => r.channel === channel)) {
     assert.ok(journals.some(j => j.active[item.component] === item.revision + '-' + item.sha256),
       'First boot did not activate the signed ' + item.component + ' revision')
   }

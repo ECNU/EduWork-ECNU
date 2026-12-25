@@ -39,7 +39,7 @@ jobs:
           path: institution
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - name: Resolve reviewed original core
         id: source
         working-directory: institution
@@ -118,7 +118,7 @@ jobs:
           path: institution
       - uses: actions/setup-node@v4
         with:
-          node-version: '24.22.1'
+          node-version: '24.22.3'
       - uses: actions/checkout@v4
         with:
           repository: ECNU/EduWork

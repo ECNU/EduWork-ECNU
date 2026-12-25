@@ -1,18 +1,30 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { resolve, join } from 'node:path'
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-const require = createRequire(import.meta.url), { chromium } = require('playwright-core')
+import { fileURLToPath, pathToFileURL } from 'node:url'
+const tools=process.env.EDUWORK_UI_TEST_TOOLS
+if (!tools) throw Error('Select the isolated React 19 UI test dependencies')
+const require=createRequire(join(resolve(tools),'package.json'))
+const {chromium}=require('playwright-core'), {build}=require('esbuild')
 if (!process.env.DSH_OIDC_PACKAGE_ROOT) throw Error('Select a built public OIDC package')
-if (!process.env.EDUWORK_TEST_RUNTIME) throw Error('Select the pinned RC3 Runtime for real DSH UI primitives')
-const runtimeRequire=createRequire(join(process.env.EDUWORK_TEST_RUNTIME,'package.json'))
-const {build}=runtimeRequire('esbuild')
+if (!process.env.EDUWORK_TEST_RUNTIME) throw Error('Select the pinned RC5 Runtime for real DSH UI primitives')
+const react=await build({
+  stdin:{contents:`import * as React from 'react'
+    import * as DOM from 'react-dom'
+    import {createRoot} from 'react-dom/client'
+    import * as JSX from 'react/jsx-runtime'
+    window.React=React
+    window.ReactDOM={...DOM,createRoot}
+    window.require=name=>({'react':React,'react-dom':DOM,'react/jsx-runtime':JSX})[name]`,
+    resolveDir:resolve(tools),loader:'js'},
+  bundle:true,write:false,platform:'browser',
+})
 // The fixture uses the real published components, including Modal focus management.
 // Production resolves this module from the desktop's preloaded module table.
-const primitiveEntry=[...['Button','Modal','Toast','Tooltip'].map(name=>`export {${name}} from '@deepseek-ai/dsh-client-ui-primitives/src/${name}.tsx'`),"export {ICON_SYMBOLS,IconLikeFillRegular,IconLikeOutlineRegular,IconDislikeFillRegular,IconDislikeOutlineRegular,IconWarningOutlineRegular} from '@deepseek-ai/dsh-client-ui-primitives/src/icons/index.tsx'"].join('\n')
-const primitives=await build({stdin:{contents:primitiveEntry,resolveDir:process.env.EDUWORK_TEST_RUNTIME,loader:'js'},outfile:'primitives.js',bundle:true,write:false,format:'iife',globalName:'DSHPrimitives',platform:'browser',jsx:'automatic',external:['react','react/*','react-dom','react-dom/*'],nodePaths:process.env.EDUWORK_UI_TEST_DEPS?[process.env.EDUWORK_UI_TEST_DEPS]:[]})
+const primitiveEntry=[...['Button','Modal','Toast','Tooltip'].map(name=>`export {${name}} from './node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/${name}.tsx'`),"export {ICON_SYMBOLS,IconLikeFillRegular,IconLikeOutlineRegular,IconDislikeFillRegular,IconDislikeOutlineRegular,IconWarningOutlineRegular} from './node_modules/@deepseek-ai/dsh-client-ui-primitives/src/client/icons/index.tsx'"].join('\n')
+const primitives=await build({stdin:{contents:primitiveEntry,resolveDir:process.env.EDUWORK_TEST_RUNTIME,loader:'js'},outfile:'primitives.js',bundle:true,write:false,format:'iife',globalName:'DSHPrimitives',platform:'browser',jsx:'automatic',external:['react','react/*','react-dom','react-dom/*'],nodePaths:[join(resolve(tools),'node_modules')]})
 const themeRoot=join(process.env.EDUWORK_TEST_RUNTIME,'node_modules/@deepseek-ai/dsh-web-frontend/dist/assets')
 const themeStyles=join(process.env.EDUWORK_TEST_RUNTIME,'node_modules/@deepseek-ai/dsh-client-ui-theme/src/styles')
 const theme=(await Promise.all([...((await readdir(themeRoot)).filter(name=>name.endsWith('.css')).map(name=>join(themeRoot,name))), ...['base.css','corner-shape.css','design-platform.css','focus.css','scrollbar.css'].map(name=>join(themeStyles,name))].map(path=>readFile(path,'utf8')))).join('\n')
@@ -20,19 +32,18 @@ const assets = new Map([
   ['/primitives.js',primitives.outputFiles.find(file=>file.path.endsWith('.js')).contents],
   ['/primitives.css',primitives.outputFiles.find(file=>file.path.endsWith('.css')).contents],
   ['/theme.css',theme],
-  ['/react.js', await readFile(join(dirname(require.resolve('react/package.json')), 'umd/react.development.js'))],
-  ['/react-dom.js', await readFile(join(dirname(require.resolve('react-dom/package.json')), 'umd/react-dom.development.js'))],
+  ['/react.js',react.outputFiles[0].contents],
   ['/public.js', await readFile(join(process.env.DSH_OIDC_PACKAGE_ROOT, 'lib/client.js'))],
   ['/feedback.js', await readFile(new URL('../lib/client.js', import.meta.url))], ['/fixture.js', await readFile(new URL('./browser-fixture.js', import.meta.url))],
 ])
 const server = createServer((req, res) => {
   const asset = assets.get(new URL(req.url, 'http://127.0.0.1').pathname)
   if (asset) { res.writeHead(200, { 'content-type': req.url.endsWith('.css')?'text/css':'text/javascript' }); res.end(asset); return }
-  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end('<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/primitives.css"></head><body style="font-family:system-ui"><div id="root"></div><script src="/react.js"></script><script src="/react-dom.js"></script><script>window.require=name=>name==="react"?React:name==="react-dom"?ReactDOM:name==="react/jsx-runtime"?{Fragment:React.Fragment,jsx:(t,p,k)=>React.createElement(t,{...p,key:k}),jsxs:(t,p,k)=>React.createElement(t,{...p,key:k})}:undefined</script><script src="/primitives.js"></script><script src="/fixture.js"></script><script src="/public.js"></script><script src="/feedback.js"></script><script>mountFixture()</script></body></html>')
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end('<html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/primitives.css"></head><body style="font-family:system-ui"><div id="root"></div><script src="/react.js"></script><script src="/primitives.js"></script><script src="/fixture.js"></script><script src="/public.js"></script><script src="/feedback.js"></script><script>mountFixture()</script></body></html>')
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const browser = await chromium.launch({ channel: 'msedge', headless: true }), context = await browser.newContext({ locale: 'zh-CN', viewport: { width: 960, height: 800 } }), page = await context.newPage()
-const errors = [], checks = [], output = new URL('../browser-evidence/', import.meta.url); await mkdir(output, { recursive: true })
+const errors = [], checks = [], output = process.env.EDUWORK_TEST_OUTPUT ? pathToFileURL(process.env.EDUWORK_TEST_OUTPUT + '/') : new URL('../browser-evidence/', import.meta.url); await mkdir(output, { recursive: true })
 page.on('pageerror', error => errors.push(error.message)); page.setDefaultTimeout(10000)
 const school = page.getByRole('region', { name: '学校模型历史回答' }), personal = page.getByRole('region', { name: '个人模型回答' }), dialog = page.getByRole('dialog')
 try {
@@ -48,7 +59,7 @@ try {
   assert.equal(await action.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)')
   await page.screenshot({ path: fileURLToPath(new URL('feedback-actions-dark.png', output)), animations: 'disabled' })
   await page.evaluate(() => document.body.removeAttribute('data-ds-dark-theme'))
-  checks.push('unselected feedback actions are transparent with 16px icons and 28px targets; hover/dark styles use RC3 tokens')
+  checks.push('unselected feedback actions are transparent with 16px icons and 28px targets; hover/dark styles use RC5 tokens')
   await page.evaluate(() => window.fixture.selectPersonal())
   await school.getByRole('button', { name: '点赞', exact: true }).click(); await dialog.waitFor()
   assert.equal((await page.evaluate(() => window.fixture.state())).posts.length, 0)

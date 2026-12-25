@@ -43,7 +43,7 @@ Host 必须提供既有 OIDC 的 modelAuthorization 与 accountIdentity。后者
 
 账号标识、学校 profile 和环境基址共同形成存储分区，不持久化令牌。正常令牌续期保留绑定；重新登录、换号与退出使旧页面的选择凭据失效。新账号不能读取旧账号映射，重启保留已提交的绑定。浏览 RPC 只供本机所有者使用。
 
-会话浏览能力同时需要同一学校 profile 的 `ecnuAiconsole` 只读服务；它与 Agent 查询共用 reader，不另建鉴权或 HTTP 客户端。缺少服务或读取权限时显示明确状态。使用 DSH 0.2.2-rc.3 的侧栏、主面板、按钮与图标组件。
+会话浏览能力同时需要同一学校 profile 的 `ecnuAiconsole` 只读服务；它与 Agent 查询共用 reader，不另建鉴权或 HTTP 客户端。缺少服务或读取权限时显示明确状态。使用 DSH 0.3.0-rc.5 的侧栏、主面板、按钮与图标组件。
 
 项目适配器通过同一 OIDC 服务访问固定 Notebook MCP 端点，仅开放列举资料库、详情、来源列表、知识检索与来源正文五种读取。`workerBaseURL` 默认由模型服务的同一来源派生为 `/api/worker/v1`，可由可信发行配置显式指定；不得跨来源。界面不能提供 URL 或任意工具名称。MCP 的 POST 使用现有 Host 服务鉴权，重试只限可重放的只读请求。项目读取支持取消并设有总超时。
 
@@ -75,4 +75,4 @@ Host 必须提供既有 OIDC 的 modelAuthorization 与 accountIdentity。后者
 node --import ./edition/test/runtime-resolver.mjs --test edition/plugins/ecnu-cloud/test/*.test.mjs
 ```
 
-测试使用真实 DSH JSON 存储和工作区注册表、合成账号，覆盖重启、账号和环境隔离、换绑、重复／冲突、目录失效、并发账号切换及存储失败。工作区知识测试还使用真实 RC3 工具注册与 MCP 传输，覆盖工具按工作区激活、来源边界、解绑撤权和服务地址隔离。不代表云端服务或正式桌面已经完成联调。
+测试使用真实 DSH JSON 存储和工作区注册表、合成账号，覆盖重启、账号和环境隔离、换绑、重复／冲突、目录失效、并发账号切换及存储失败。工作区知识测试还使用真实 RC5 工具注册与 MCP 传输，覆盖工具按工作区激活、来源边界、解绑撤权和服务地址隔离。不代表云端服务或正式桌面已经完成联调。

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 
 test('DSH RC.3 registry and real OIDC host: only read tools, safe transport, logout and disposal', { skip: !process.env.EDUWORK_TEST_RUNTIME }, async t => {
   const { Context, Service } = await import('@deepseek-ai/cordis')
+  const NativeRegistry = await import('@deepseek-ai/dsh-tool-registry-native')
   const { ToolsService } = await import('@deepseek-ai/dsh-tools')
   const { default: LlmRuntime } = await import('@deepseek-ai/dsh-llm')
   const { default: Oidc } = await import('@eduwork/dsh-oidc')
@@ -36,11 +37,11 @@ test('DSH RC.3 registry and real OIDC host: only read tools, safe transport, log
   }
   const ctx = new Context(), fibers = []
   t.after(async () => { for (const fiber of fibers.reverse()) await fiber.dispose() })
-  for (const plugin of [LlmRuntime, Credentials, DesktopServices, SystemPrompt, ToolsService]) fibers.push(await ctx.plugin(plugin))
+  for (const plugin of [LlmRuntime, Credentials, DesktopServices, SystemPrompt, ToolsService, NativeRegistry]) fibers.push(await ctx.plugin(plugin))
   fibers.push(await ctx.plugin(Oidc, { backend: 'desktop', profile: f.rawProfile }))
   const plugin = await ctx.plugin(Aiconsole, { oidcProfileId: 'desktop-test', baseURL: `${f.origin}/v1`, allowInsecureDevelopment: true })
   fibers.push(plugin)
-  const names = ctx.tools.definitions().map(tool => tool.name)
+  const names = ctx.tools.getAll().map(tool => tool.name)
   assert.equal(names.length, 12)
   for (const name of ['ecnu_account_stop_request', 'ecnu_account_get_invitation', 'ecnu_account_create_key']) assert.equal(ctx.tools.get(name), undefined)
   await assert.rejects(ctx.ecnuAiconsole.read('account_get_profile'), { code: 'sign_in_required' })
@@ -68,5 +69,5 @@ test('DSH RC.3 registry and real OIDC host: only read tools, safe transport, log
   await ctx.oidcAccounts.logout('desktop-test')
   await assert.rejects(ctx.ecnuAiconsole.read('account_get_profile'), { code: 'sign_in_required' })
   await plugin.dispose()
-  assert.equal(ctx.tools.definitions().length, 0)
+  assert.equal(ctx.tools.getAll().length, 0)
 })

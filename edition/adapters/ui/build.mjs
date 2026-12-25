@@ -53,17 +53,28 @@ export async function buildAdapters({ runtime, output, check = false }) {
     const css = result.outputFiles.filter(f => f.path.endsWith('.css')).map(f => f.text).join('\n')
     const js = result.outputFiles.find(f => f.path.endsWith('.js')).text
     const license = await readFile(join(home, 'LICENSE-DSH'), 'utf8')
-    const dependencyLicense = kind === 'workspace' ? await readFile(join(home, 'LICENSE-CLSX'), 'utf8') : ''
+    const dependencyLicense = kind === 'workspace'
+      ? (await Promise.all(['LICENSE-CLSX', '../../plugins/ecnu-ui-workspace/LICENSE-FUZZYSORT'].map(file => readFile(join(home, file), 'utf8')))).join('\n')
+      : ''
     const wrapped = `/*! Derived from ${upstream}@${lock.version}.\n${license.trim()}\n${dependencyLicense.trim()}\n*/\nwindow.__ModuleLoader__.load({id:${JSON.stringify(owned)},factory:require=>{var module={exports:{}};var exports=module.exports;\n` +
       `if(typeof document!=="undefined"){const style=document.createElement("style");style.setAttribute("data-plugin",${JSON.stringify(owned)});style.textContent=${JSON.stringify(css)};document.head.append(style)}\n` + js + '\nreturn module.exports;}});\n'
     const target = join(resolve(output), 'ecnu-ui-' + kind, 'lib/client.js')
     artifacts.push({ target, wrapped, owned })
     reports.push({ name: owned, upstream, version: manifest.version, compiler: version, inputs, sha256: hash(wrapped) })
   }
+  // The Host must not resolve JSZip through another plugin's private dependency tree.
+  // Keep the browser-safe CommonJS build and its bundled pako license together.
+  const packagesRoot = join(home, 'node_modules')
+  const jszip = await readFile(join(packagesRoot, 'jszip/dist/jszip.min.js'), 'utf8')
+  const license = (await readFile(join(packagesRoot, 'jszip/LICENSE.markdown'), 'utf8')).split('GPL version 3')[0].trim()
+  const pako = await readFile(join(packagesRoot, 'pako/LICENSE'), 'utf8')
+  for (const [file, text] of [['lib/jszip.cjs', jszip], ['LICENSE-JSZIP', license + '\n\npako\n' + pako]]) {
+    artifacts.push({ target: join(resolve(output), 'ecnu-platform', file), wrapped: text.replaceAll('\r\n', '\n'), owned: file })
+  }
   // Qualify the whole pair before touching either committed artifact.
   for (const { target, wrapped, owned } of artifacts) {
     if (check) {
-      if ((await readFile(target, 'utf8')) !== wrapped) throw Error('School UI bundle is stale: ' + owned)
+      if ((await readFile(target, 'utf8')) !== wrapped) throw Error('School adapter output is stale: ' + owned)
     } else {
       await mkdir(dirname(target), { recursive: true }); await writeFile(target, wrapped)
     }

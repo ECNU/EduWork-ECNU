@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { mkdir, readFile, writeFile, copyFile, lstat, cp, access } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { feedURL, setupFile, installerPolicy, uninstaller, installerTool, installerFrame, nsisInputs } from './installed-id.mjs'
+import { feedURL, setupFile, installerPolicy, uninstaller, installerTool, installerFrame, nsisInputs, usesBrowserLauncher } from './installed-id.mjs'
 import { coreModule, coreRoot, editionRoot } from './core.mjs'
 import { run, runNode, writeJSON, sha256File } from './util.mjs'
 import { fileIdentity } from './operations.mjs'
@@ -42,6 +42,12 @@ export async function projectLayout(portable, candidate, receipt) {
   assert.equal(app.configurationOwnership,'publisher')
   assert.equal(app.sourceAlpha,undefined)
   assert.equal(release.automaticUpdates,true)
+  if (usesBrowserLauncher(version)) {
+    assert.equal(release.nodeRuntime,'electron')
+    const {assertWindowsRuntimeLayout}=await coreModule('scripts/lib/node-runtime-contract.mjs')
+    await assertWindowsRuntimeLayout({desktop:portable,resources:join(portable,'resources'),
+      appRoot:join(portable,'resources/app'),desktopConfig:app,mode:'electron'})
+  }
   const omitted=new Set([...legacy,...layoutFiles].map(path=>resolve(portable,path)))
   await cp(portable,candidate,{recursive:true,force:false,errorOnExist:true,
     filter:async file=>{

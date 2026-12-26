@@ -1,4 +1,4 @@
-import { outerTargets, nsisInputs, installerTool } from './installed-id.mjs'
+import { outerTargets, nsisInputs, installerTool, usesBrowserLauncher } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { createHash, X509Certificate, verify, constants } from 'node:crypto'
 
@@ -10,10 +10,13 @@ export function signingTargets(version) {
   return [...innerTargets(version),...nsisInputs(version)]
 }
 export function innerTargets(version) {
-  return requiresCoverage(version) ? [...ownedWindowsFiles,...supplement] : ownedWindowsFiles
+  const owned = ownedWindowsFiles(version)
+  return requiresCoverage(version) ? [...owned,...supplement] : owned
 }
 export const signingWorkflow = '.github/workflows/windows-signing.yml'
-export const ownedWindowsFiles = Object.freeze(['ChatECNU-Work.exe', 'EduWork.exe', 'EduWork-Electron.exe', 'resources/update/EduWork-Updater.exe'])
+const commonFiles = Object.freeze(['ChatECNU-Work.exe', 'EduWork.exe', 'EduWork-Electron.exe', 'resources/update/EduWork-Updater.exe'])
+const withBrowser = Object.freeze([...commonFiles, 'resources/runtime/EduWork-Browser.exe'])
+export const ownedWindowsFiles = version => usesBrowserLauncher(version) ? withBrowser : commonFiles
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 export const requestHash = request => sha256(JSON.stringify(request))
 const hash = /^[a-f0-9]{64}$/, commit = /^[a-f0-9]{40}$/, run = /^[1-9][0-9]*$/
@@ -74,7 +77,7 @@ export function validateRequest(request, expected = {}) {
     keys(entry,['id','path','inputBytes','inputSHA256','bytes','sha256','digest','pkcs7','pkcs7SHA256'])
     safePath(entry.path); assert(paths.includes(entry.path)); assert(!seen.has(entry.path),'Duplicate signing target');seen.add(entry.path)
     if (entry.path===installerTool) assert.equal(entry.inputSHA256,nsisSign.toolSHA256,'Unexpected 7za input')
-    if (request.stage === 'inner' && !ownedWindowsFiles.includes(entry.path) && !nsisInputs(request.context.version).includes(entry.path)) {
+    if (request.stage === 'inner' && !ownedWindowsFiles(request.context.version).includes(entry.path) && !nsisInputs(request.context.version).includes(entry.path)) {
       const locked = nativeInputs.get(entry.path)
       assert.equal(locked?.status, 'NotSigned')
       assert.equal(entry.inputSHA256, locked.sha256, 'Unreviewed native binary')

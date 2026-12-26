@@ -116,7 +116,7 @@ function entry(path,nonce=''){
   return {id:sha256(path).slice(0,32),path,inputBytes:100,inputSHA256:sha256('original'+path+nonce),bytes:100,sha256:sha256('unsigned'+path+nonce),digest:digest.toString('base64'),pkcs7:pkcs7.toString('base64'),pkcs7SHA256:sha256(pkcs7)}
 }
 function request(stage='inner'){
-  return {schemaVersion:1,kind:'eduwork-windows-signing-request',stage,policy:structuredClone(policy),context:{repository:'ECNU/EduWork-ECNU',editionCommit:'a'.repeat(40),coreCommit:'a'.repeat(40),toolsCommit:toolsLock.commit,version:'0.4.11',product:'EduWork-ECNU',distribution:'eduwork-chatecnu',sourceRun:'1',requestRun:stage==='inner'?'2':'3',parentRun:stage==='inner'?null:'2',sourceArtifact:artifact('windows-unsigned'),policySHA256:sha256(JSON.stringify(policy))},entries:(stage==='inner'?ownedWindowsFiles:['EduWork-ECNU-Setup.exe']).map(p=>entry(p))}
+  return {schemaVersion:1,kind:'eduwork-windows-signing-request',stage,policy:structuredClone(policy),context:{repository:'ECNU/EduWork-ECNU',editionCommit:'a'.repeat(40),coreCommit:'a'.repeat(40),toolsCommit:toolsLock.commit,version:'0.4.11',product:'EduWork-ECNU',distribution:'eduwork-chatecnu',sourceRun:'1',requestRun:stage==='inner'?'2':'3',parentRun:stage==='inner'?null:'2',sourceArtifact:artifact('windows-unsigned'),policySHA256:sha256(JSON.stringify(policy))},entries:(stage==='inner'?ownedWindowsFiles('0.4.11'):['EduWork-ECNU-Setup.exe']).map(p=>entry(p))}
 }
 function response(req){return {schemaVersion:1,kind:'eduwork-windows-signing-response',requestSHA256:requestHash(req),stage:req.stage,sourceRun:req.context.sourceRun,requestRun:req.context.requestRun,entries:req.entries.map(e=>({id:e.id,signature:sign('sha256',validateDigestBinding(e,policy).attributes,privateKey).toString('base64')}))}}
 test('one call per batch, fresh output on resume, verified signatures only', async t => {
@@ -248,7 +248,7 @@ test('artifact extraction refuses traversal, Windows aliases and case collisions
 test('digest preparation binds SignTool-emitted bytes while local regeneration preserves the approved payload',async t=>{
   const root=await mkdtemp(join(tmpdir(),'eduwork-signing-padding-'));t.after(()=>rm(root,{recursive:true,force:true}))
   const req=request(),input=join(root,'input')
-  for(const path of ownedWindowsFiles){await mkdir(join(input,path,'..'),{recursive:true});await writeFile(join(input,path),'original PE fixture')}
+  for(const path of ownedWindowsFiles(req.context.version)){await mkdir(join(input,path,'..'),{recursive:true});await writeFile(join(input,path),'original PE fixture')}
   const buildURL=new URL('../release/windows-signing/util.mjs',import.meta.url).href
   const operationsURL=new URL('../release/windows-signing/operations.mjs',import.meta.url).href
   const envelopes=Object.fromEntries(req.entries.map(e=>[e.path.split('/').at(-1),e]))
@@ -279,7 +279,7 @@ test('digest preparation binds SignTool-emitted bytes while local regeneration p
 })
 
 test('full manifest comparison rejects injected, missing and changed third-party files',()=>{
-  const files=[...ownedWindowsFiles,'resources/node.exe'].map(path=>({path,bytes:1,sha256:sha256(path)}))
+  const files=[...ownedWindowsFiles('0.0.0'),'resources/node.exe'].map(path=>({path,bytes:1,sha256:sha256(path)}))
   const before={files},after=structuredClone(before)
   after.files[0].sha256=sha256('signed');compareManifests(before,after)
   for(const mutate of [m=>m.files.push({path:'extra',bytes:1,sha256:sha256('x')}),m=>m.files.pop(),m=>m.files.at(-1).sha256=sha256('tampered'),m=>m.files[1]=m.files[0]]) {
@@ -463,7 +463,8 @@ test('native coverage preserves vendor binaries, binds reviewed input hashes and
   const substituted = [{ ...source[0], path: retired }, ...source.slice(1)]
   assert.throws(() => checkInventory(substituted, 'source', policy), /Unreviewed native path/)
   assert(supplement.some(p => p.endsWith('.pyd')))
-  assert(!supplement.includes('resources/runtime/node.exe'))
+  assert(!nativeInputs.has('resources/runtime/node.exe'))
+  assert(!nativeInputs.has('resources/runtime/EduWork-Browser.exe'))
   checkInventory(source,'source',policy)
   const files = supplement.map(path=>({path,sha256:sha256('signed'+path)}))
   const delivered = source.map(row=>row.status==='Valid'?row:{
@@ -473,7 +474,7 @@ test('native coverage preserves vendor binaries, binds reviewed input hashes and
   assert.throws(()=>checkInventory(source.slice(1),'source',policy))
   assert.throws(()=>checkInventory(source.concat(source[0]),'source',policy))
   assert.throws(()=>checkInventory(source,'delivered',policy,files))
-  for(const path of [supplement[0],'resources/runtime/node.exe']){
+  for(const path of [supplement[0],source.find(row=>row.status==='Valid').path]){
     const changed=delivered.map(row=>row.path===path?{...row,sha256:sha256('changed')}:row)
     assert.throws(()=>checkInventory(changed,'delivered',policy,files))
   }
@@ -495,6 +496,13 @@ test('native signatures cross dispatch boundaries only as a single complete appr
   assert.throws(()=>validateRequest(withFrame))
   withFrame.entries.push(entry('window-frame.dll'))
   validateRequest(withFrame)
+  const latest=structuredClone(withFrame)
+  latest.context.version='0.5.0-dev.20261226.1'
+  assert.throws(()=>validateRequest(latest))
+  latest.entries.push(entry('resources/runtime/EduWork-Browser.exe'))
+  validateRequest(latest)
+  latest.context.version='0.5.0-dev.20261225.1'
+  assert.throws(()=>validateRequest(latest))
   withFrame.context.version=req.context.version
   assert.throws(()=>validateRequest(withFrame))
   const changed=structuredClone(req)

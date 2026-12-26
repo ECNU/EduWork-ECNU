@@ -1,6 +1,13 @@
 export const uninstaller='Uninstall EduWork-Electron.exe'
 export const installerTool='7za.exe'
 export const installerFrame='window-frame.dll'
+// The first school 0.5 preview still shipped standalone Node.
+export function usesBrowserLauncher(version) {
+  if (!hasWindowsInstaller(version)) return false
+  const [, major, minor, patch, year, month, day] = versionPattern.exec(version)
+  if (+major > 0 || +minor > 5 || (+minor === 5 && +patch > 0)) return true
+  return +minor === 5 && (!year || year + month + day >= '20261226')
+}
 export function nsisInputs(version) {
   if (!hasWindowsInstaller(version)) return []
   const [,major,minor]=versionPattern.exec(version)

@@ -18,7 +18,7 @@ assert.equal(receipt.editionCommit,process.env.GITHUB_SHA)
 // inventories the delivered archive and enforces this same lock.
 const portable=join(workspace,'desktop/electron-candidate')
 const inventory=join(workspace,'native-inventory.json')
-await signingTool('inventory',{root:portable,exclude:ownedWindowsFiles,output:inventory},join(workspace,'inventory'))
+await signingTool('inventory',{root:portable,exclude:ownedWindowsFiles(receipt.version),output:inventory},join(workspace,'inventory'))
 const rows=JSON.parse(await readFile(inventory,'utf8'))
 await writeJSON(join(workspace,'evidence-public/native-inventory.json'),{
   version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,

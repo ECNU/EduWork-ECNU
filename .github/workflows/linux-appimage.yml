@@ -14,7 +14,7 @@ on:
       version:
         description: School version to qualify (must match the pinned base)
         type: string
-        default: '0.5.0-dev.20261225.1'
+        default: '0.5.0-dev.20261226.1'
       candidate:
         description: Successful main qualification run ID (append only)
         type: string
@@ -66,7 +66,7 @@ jobs:
           fi
       - name: Assemble AppImage and verify isolated first boot
         env:
-          SCHOOL_VERSION: ${{ inputs.version || '0.5.0-dev.20261225.1' }}
+          SCHOOL_VERSION: ${{ inputs.version || '0.5.0-dev.20261226.1' }}
         run: |
           runner=()
           if [[ -f "$RUNNER_TEMP/ecnu.apparmor" ]]; then runner=(aa-exec -p ecnu-linux-acceptance --); fi

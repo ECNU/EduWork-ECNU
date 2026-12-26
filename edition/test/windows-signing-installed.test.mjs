@@ -48,7 +48,7 @@ test('a fresh installed browser smoke completes both first-run gates before laun
   const output=await fixture(t),app=join(output,'app')
   const params={output,app,core:process.env.EDUWORK_CORE_ROOT}
   const file=join(app,'resources/app/eduwork.desktop.json')
-  await writeJSON(file,{product:'../product',node:'../runtime/node.exe',distribution,dataLayout:'installed',configurationOwnership:'publisher'})
+  await writeJSON(file,{product:'../product',node:'../../EduWork-Electron.exe',nodeBin:'../runtime/bin',browser:'../runtime/EduWork-Browser.exe',distribution,dataLayout:'installed',configurationOwnership:'publisher'})
   const root=await prepareInstalledProfile(params)
   assert.equal(root,join(output,'data/data/eduwork-chatecnu-electron'))
   await writeFile(join(root,'browser/fixture'),'isolated',{flag:'wx'})
@@ -56,6 +56,28 @@ test('a fresh installed browser smoke completes both first-run gates before laun
   assert.equal(await readFile(join(root,'browser/fixture'),'utf8'),'isolated')
   await writeFile(file,JSON.stringify({distribution,dataLayout:'portable'}))
   await assert.rejects(prepareInstalledProfile(params),/installed/)
+})
+
+test('Electron Node and the signed browser launcher survive installed projection',
+  {skip:!process.env.EDUWORK_CORE_ROOT},async t=>{
+  const root=await fixture(t),app=join(root,'portable'),target=join(root,'installed')
+  const version='0.5.0-dev.20261226.1',meta={version,distribution}
+  const base={distribution,productName:'EduWork@ECNU',productVersion:version,configurationOwnership:'publisher',
+    portableMigration:true,updateChannel:'publisher-bootstrap',node:'../../EduWork-Electron.exe',
+    nodeBin:'../runtime/bin',browser:'../runtime/EduWork-Browser.exe'}
+  await writeJSON(join(app,'resources/app/eduwork.desktop.json'),base)
+  await writeJSON(join(app,'release.json'),{...meta,automaticUpdates:true,nodeRuntime:'electron'})
+  await mkdir(join(app,'resources/runtime/bin'),{recursive:true})
+  const files=['EduWork-Electron.exe','resources/runtime/bin/node.cmd','resources/runtime/EduWork-Browser.exe']
+  for (const path of files.slice(0,2)) await writeFile(join(app,path),path)
+  await assert.rejects(projectLayout(app,target,meta),/EduWork-Browser/)
+  await writeFile(join(app,files[2]),'launcher')
+  await projectLayout(app,target,meta)
+  const config=JSON.parse(await readFile(join(target,'resources/app/eduwork.desktop.json'),'utf8'))
+  for (const key of ['node','nodeBin','browser']) assert.equal(config[key],base[key])
+  for (const path of files) assert.deepEqual(await fileIdentity(join(target,path)),await fileIdentity(join(app,path)))
+  await writeFile(join(app,'resources/runtime/node.exe'),'unexpected')
+  await assert.rejects(projectLayout(app,join(root,'blocked'),meta),/standalone/)
 })
 
 for (const [version,policy,metadata] of [

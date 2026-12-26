@@ -36,7 +36,7 @@ export function validateSigningReceipt(receipt, policy) {
   }
   assert.match(signing.originalManifestSHA256,/^[a-f0-9]{64}$/)
   assert.equal(signing.preservedFiles,'passed');assert(Array.isArray(signing.thirdPartyPE))
-  for(const file of signing.thirdPartyPE){assert(['Valid','NotSigned'].includes(file.status));assert(!ownedWindowsFiles.includes(file.path));assert.match(file.sha256,/^[a-f0-9]{64}$/)}
+  for(const file of signing.thirdPartyPE){assert(['Valid','NotSigned'].includes(file.status));assert(!ownedWindowsFiles(receipt.version).includes(file.path));assert.match(file.sha256,/^[a-f0-9]{64}$/)}
   if (requiresCoverage(receipt.version)) {
     checkInventory(signing.thirdPartyPE,'source',policy)
     checkInventory(signing.finalNativePE,'delivered',policy,signing.files)

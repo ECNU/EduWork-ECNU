@@ -9,7 +9,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { sha256, safePath, requestHash, validatePolicy, validateRequest, validateResponse, validateDigestBinding, validateSigningRun, ownedWindowsFiles } from '../release/windows-signing/protocol.mjs'
-import { candidateWorkflow, unpackSafe, usesSchoolSigning } from '../release/windows-signing/io.mjs'
+import { candidateWorkflow, unpackSafe, usesSchoolSigning, windowsSigningSource } from '../release/windows-signing/io.mjs'
 import { validateSigningReceipt, verifySigningChain } from '../release/windows-signing/receipt.mjs'
 import { compareManifests, validateSignedFiles, validateOriginalReceipt } from '../release/windows-signing/files.mjs'
 import { coreModule, toolsLock } from '../release/windows-signing/core.mjs'
@@ -206,6 +206,63 @@ test('signing source allowlist accepts school runs and rejects the public produc
   const expected={repository:'ECNU/EduWork-ECNU',editionCommit:run.head_sha,runId:'2'}
   validateSigningRun(run,expected)
   for(const changed of [{head_sha:'b'.repeat(40)},{path:'.github/workflows/development-windows.yml'},{event:'pull_request'},{id:3},{conclusion:'failure'},{status:'in_progress'}]) assert.throws(()=>validateSigningRun({...run,...changed},expected))
+})
+
+function pendingCandidate() {
+  const expected={repository:'ECNU/EduWork-ECNU',runId:'25',commit:'c'.repeat(40)}
+  const source={id:25,repository:{full_name:expected.repository},event:'workflow_dispatch',
+    path:candidateWorkflow(expected.repository),head_branch:'main',head_sha:expected.commit,
+    run_attempt:1,status:'in_progress',conclusion:null}
+  const job={run_id:25,head_sha:expected.commit,run_attempt:1,status:'completed',conclusion:'success'}
+  const steps=['Check independent school configuration and Skills feeds','Retain validation reports',
+    'Retain candidate files for acceptance before publication'].map(name=>({name,conclusion:'success'}))
+  const windows={...job,name:'Build (windows)',steps}
+  const jobs=[{...job,name:'policy'},windows,{...job,name:'Build (macos)',status:'queued',conclusion:null}]
+  const state={source,windows,jobs,total_count:jobs.length,seen:[]}
+  let reads=0
+  const github={
+    async request(path) {
+      if(path==='/actions/runs/25') return reads++ ? state.current??source : source
+      assert.equal(path,'/actions/runs/25/attempts/1/jobs?per_page=100')
+      return state
+    },
+    async artifact(run,name) {
+      assert.equal(run,expected.runId)
+      assert.notEqual(name,state.missing)
+      state.seen.push(name)
+      return name
+    }
+  }
+  state.check=()=>windowsSigningSource(github,expected)
+  return state
+}
+
+test('Windows signing can begin with Mac pending, without changing the completed-run path',async()=>{
+  for(const status of ['in_progress','queued','completed']) {
+    const s=pendingCandidate()
+    s.source.status=status
+    if(status==='completed') s.source.conclusion='success'
+    assert.equal(await s.check(),'windows-unsigned')
+    assert.deepEqual(s.seen,status==='completed'?['windows-unsigned']:['windows-validation','windows-unsigned'])
+  }
+})
+
+test('early signing rejects incomplete checks, stale provenance, cancelled runs and missing inputs',async()=>{
+  for(const mutate of [
+    s=>s.source.head_branch='other', s=>s.source.event='pull_request', s=>s.source.head_sha='a'.repeat(40),
+    s=>s.source.id=26, s=>s.source.path='other.yml', s=>s.source.repository.full_name='ECNU/EduWork',
+    s=>s.source.status='waiting', s=>Object.assign(s.source,{status:'completed',conclusion:'failure'}),
+    s=>s.windows.run_attempt++, s=>s.windows.run_id++, s=>s.windows.head_sha='b'.repeat(40),
+    s=>s.windows.status='in_progress', s=>s.windows.conclusion='skipped', s=>s.jobs[0].conclusion='failure',
+    s=>s.windows.steps[0].conclusion='skipped', s=>s.windows.steps.pop(), s=>s.total_count++,
+    s=>s.jobs[2]=s.windows, s=>s.jobs[1]=s.jobs[2], s=>s.missing='windows-validation',
+    s=>s.missing='windows-unsigned', s=>s.current={...s.source,run_attempt:2},
+    s=>s.current={...s.source,status:'completed',conclusion:'cancelled'}
+  ]) {
+    const s=pendingCandidate()
+    mutate(s)
+    await assert.rejects(s.check(),undefined,String(mutate))
+  }
 })
 
 test('hosted and local signing commands reject the public repository before files, network or hardware access',async()=>{

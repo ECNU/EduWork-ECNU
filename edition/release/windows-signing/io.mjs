@@ -14,6 +14,51 @@ export function candidateWorkflow(repository) {
   assert(usesSchoolSigning(repository),'Windows signing is only enabled for EduWork-ECNU')
   return '.github/workflows/development-windows.yml'
 }
+
+// Only signing may start before the Mac matrix completes. Publication still
+// validates the complete workflow and the original Windows artifact identity.
+export async function windowsSigningSource(github, { repository, runId, commit }) {
+  const workflow = candidateWorkflow(repository)
+  assert.match(runId, /^[1-9][0-9]*$/)
+  const path = `/actions/runs/${runId}`
+  const source = await github.request(path)
+  assert.equal(String(source.id), runId)
+  assert.equal(source.repository.full_name.toLowerCase(), repository.toLowerCase())
+  assert.equal(source.path, workflow)
+  assert.equal(source.event, 'workflow_dispatch')
+  assert.equal(source.head_sha, commit)
+  if (source.status === 'completed') {
+    assert.equal(source.conclusion, 'success')
+  } else {
+    assert.equal(source.head_branch, 'main')
+    assert(['in_progress', 'queued'].includes(source.status) && source.conclusion === null)
+    assert(Number.isSafeInteger(source.run_attempt) && source.run_attempt > 0)
+    const { jobs, total_count } = await github.request(`${path}/attempts/${source.run_attempt}/jobs?per_page=100`)
+    assert.equal(jobs.length, total_count, 'Incomplete candidate job list')
+    for (const name of ['policy', 'Build (windows)']) {
+      const matches = jobs.filter(job => job.name === name)
+      assert.equal(matches.length, 1, `Expected exactly one ${name} job`)
+      const [job] = matches
+      assert.equal(job.run_id, source.id)
+      assert.equal(job.run_attempt, source.run_attempt)
+      assert.equal(job.head_sha, commit)
+      assert.equal(job.status, 'completed', name)
+      assert.equal(job.conclusion, 'success', name)
+      if (name === 'Build (windows)') {
+        for (const step of ['Check independent school configuration and Skills feeds',
+          'Retain validation reports', 'Retain candidate files for acceptance before publication']) {
+          assert(job.steps.some(s => s.name === step && s.conclusion === 'success'), step)
+        }
+      }
+    }
+    await github.artifact(runId, 'windows-validation')
+    const current = await github.request(path)
+    assert.equal(current.run_attempt, source.run_attempt, 'Candidate rerun during verification')
+    assert(['in_progress', 'queued'].includes(current.status) && current.conclusion === null ||
+      current.status === 'completed' && current.conclusion === 'success', 'Candidate stopped')
+  }
+  return github.artifact(runId, 'windows-unsigned')
+}
 export async function localSigningPolicy(editionRoot) {
   const bytes = await readFile(join(editionRoot, policyPath)).catch(error => { if(error.code !== 'ENOENT') throw error; return null })
   if (!bytes) return null

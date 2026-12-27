@@ -5,7 +5,7 @@ import { buildInstalled, exerciseInstaller, projectLayout, signedFeed } from './
 import assert from 'node:assert/strict'
 import { mkdir, readFile, cp, rm, writeFile, rename, copyFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { signingGitHub, localSigningPolicy, candidateWorkflow, unpackSafe } from './io.mjs'
+import { signingGitHub, localSigningPolicy, candidateWorkflow, unpackSafe, windowsSigningSource } from './io.mjs'
 import { validateRequest, requestHash, sha256, ownedWindowsFiles } from './protocol.mjs'
 import { createSigningRequest, ingestSigningResponse, verifyOwnedFiles, signingTool, fileIdentity } from './operations.mjs'
 import { coreRoot, editionRoot, toolsLock, coreModule, verifyInputs, verifyCheckout } from './core.mjs'
@@ -16,7 +16,8 @@ import { writeJSON, sha256File, runNode } from './util.mjs'
 import { checkInventory, requiresCoverage } from './native-inputs.mjs'
 import { loadResponse } from './response-parts.mjs'
 
-const env=process.env,sourceWorkflow=candidateWorkflow(env.GITHUB_REPOSITORY)
+const env=process.env
+candidateWorkflow(env.GITHUB_REPOSITORY)
 assert.equal(env.GITHUB_ACTIONS,'true');assert.equal(process.platform,'win32')
 assert(['inner-request','outer-request','finalize'].includes(env.SIGNING_STAGE))
 for(const key of ['SOURCE_RUN_ID','GITHUB_RUN_ID']) assert.match(env[key],/^[1-9][0-9]*$/)
@@ -30,11 +31,7 @@ assert(policy,'Source-pinned signing policy required')
 assert.deepEqual(await github.sourceJSON('edition/windows-signing.json',env.GITHUB_SHA),policy)
 assert.deepEqual(await github.sourceJSON('edition/release/windows-signing/tools.lock.json',env.GITHUB_SHA),toolsLock)
 assert.deepEqual(await github.sourceJSON('core.lock.json',env.GITHUB_SHA),lock)
-const source=await github.request(`/actions/runs/${env.SOURCE_RUN_ID}`)
-assert.equal(source.repository.full_name.toLowerCase(),env.GITHUB_REPOSITORY.toLowerCase())
-assert.equal(source.path,sourceWorkflow);assert.equal(source.event,'workflow_dispatch')
-assert.equal(source.head_sha,env.GITHUB_SHA);assert.equal(source.status,'completed');assert.equal(source.conclusion,'success')
-const sourceArtifact=await github.artifact(env.SOURCE_RUN_ID,'windows-unsigned')
+const sourceArtifact=await windowsSigningSource(github,{repository:env.GITHUB_REPOSITORY,runId:env.SOURCE_RUN_ID,commit:env.GITHUB_SHA})
 const common={repository:env.GITHUB_REPOSITORY,editionCommit:env.GITHUB_SHA,coreCommit:lock.commit,toolsCommit:toolsLock.commit,sourceRun:env.SOURCE_RUN_ID,sourceArtifact,policySHA256:sha256(JSON.stringify(policy))}
 let state,request
 try {

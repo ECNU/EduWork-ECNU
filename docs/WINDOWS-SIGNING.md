@@ -24,7 +24,7 @@
 
 ## 操作顺序
 
-1. 合并审核过的源码、证书策略和已确认发布说明；运行 **Build ECNU desktop release candidates**，`platform=both`、`publish=false`。记录成功运行 ID 和精确提交。
+1. 合并审核过的源码、证书策略和已确认发布说明。在 main 运行 **Build ECNU desktop release candidates**，选择 `platform=both`、`publish=false`。记录运行 ID 和精确提交。同一轮次的 `policy` 和 `Build (windows)` 成功后，核对 Windows 原包与验收报告，即可在 Mac 构建和验收期间开始 Windows 签名。发布预检、草稿和公开发布仍要求整轮成功，包含 macOS 15 双架构验收。若重新构建导致 Windows 原包标识变化，请重新核验并签名。
 2. 在相同提交运行 **Sign ECNU Windows candidates**，`stage=inner-request`，填写原构建的 `source_run_id`。托管机从经 GitHub artifact SHA256 验证的原包生成 自有程序、核准的未签名原生依赖和本次适用的安装组件的 `/dg` 请求，不接触私钥。
 3. 下载 `windows-signing-request`，核对仓库、版本、提交、原构建、请求运行及请求 SHA256。维护者在接有 USB Key 的本机运行下面的脚本，重新校验实际 PE 内容与 CMS 摘要后执行 `/ds`。脚本默认只下载 `windows-signing-files` 中的签名目标，不下载整个程序目录。
 4. 同一提交运行 `stage=outer-request`，`source_run_id` 不变，`parent_run_id` 为内层请求运行，`response_json` 填本机输出的公开签名 JSON。超过 32 项时按编号依次运行 `response-part` 回传各分片，核对成功后提交 `{"kind":"eduwork-windows-signature-parts","runs":["第一组运行 ID","第二组运行 ID"]}`，按实际组数列全，运行 ID 使用字符串。托管机执行 `/di`、SHA-256 时间戳及完整验签，再重算 manifest/全量 ZIP，用独立锁定的工具构建 Setup 并生成第二轮请求。

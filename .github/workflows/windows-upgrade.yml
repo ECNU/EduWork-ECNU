@@ -62,7 +62,7 @@ jobs:
           - scenario: installed
             from: 0.5.0-dev.20261226.1
           - scenario: migrate
-            from: 0.5.0-dev.20261227.1
+            from: 0.5.0-dev.20261228.1
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

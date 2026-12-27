@@ -45,6 +45,8 @@ test('text-only max uses specialist HTTP through the mounted adapter; native plu
     await once(server, 'listening')
     const baseURL = `http://127.0.0.1:${server.address().port}/v1`
     const { Context } = await import('@deepseek-ai/cordis')
+    const { PiAiAdapter } = await import('@deepseek-ai/dsh-llm-pi-ai')
+    const { profilesFrom } = await import('@eduwork/dsh-oidc/provider')
     const { EnterpriseModelTransforms } = await import('@eduwork/dsh-oidc/transforms')
     const { TransformingEnterpriseAdapter } = await import(pathToFileURL(join(
       dirname(require.resolve('@eduwork/dsh-oidc/transforms')), 'transform-adapter.js')))
@@ -98,6 +100,15 @@ test('text-only max uses specialist HTTP through the mounted adapter; native plu
     for await (const _event of adapter.stream(native)) { /* native route bypasses the specialist */ }
     assert.equal(httpCalls.length, 1)
     assert.deepEqual(forwarded.at(-1), native)
+    // The native route still needs a valid Pi image budget after it bypasses
+    // the specialist. A missing limit fails before the first HTTP request.
+    const profiles = profilesFrom({ providers: { chatecnu: {
+      baseURL, allowInsecureDevelopment: true, apiKeyEnv: 'SYNTHETIC_TEST_KEY',
+      models: [{ id: native.model, input: ['text', 'image'] }],
+    } } })
+    const pi = new PiAiAdapter({ profiles: () => profiles, auth: {} })
+    const target = pi.imageRequestTarget(native.provider, native.model, { width: 1, height: 1, bytes: 68 })
+    assert.ok(Number.isSafeInteger(target.maxImageBytes) && target.maxImageBytes > 0)
     const batch = prefix => ({ ...source, messages: [{ role: 'user', content: Array.from({ length: 4 }, (_, index) => ({
       type: 'image', attachment: { attachmentId: `synthetic-${prefix}-${index}`, name: 'page.png', mediaType: 'image/png' },
     })) }] })

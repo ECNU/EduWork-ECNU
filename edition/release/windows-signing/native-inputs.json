@@ -1030,12 +1030,6 @@
     "source": "ECNU/EduWork-ECNU v0.4.15 (a714488734f85ac1479e3bbe6385f842a996fd0f)"
   },
   {
-    "path": "resources/runtime/node.exe",
-    "sha256": "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6",
-    "status": "Valid",
-    "source": "node-v24.22.3-win-x64.zip"
-  },
-  {
     "path": "vk_swiftshader.dll",
     "sha256": "01ef2e3b45972efb24395e4ef6865f7d231cea8bc68238a2af7045f4ead32495",
     "status": "NotSigned",

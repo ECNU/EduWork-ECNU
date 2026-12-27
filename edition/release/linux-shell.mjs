@@ -10,7 +10,7 @@ const adapter = 'dsh-electron/src/product.mjs'
 const anchor = "  if(settings.configurationOwnership==='publisher')await access(paths.config)"
 
 export function withLinuxExamples(source) {
-  assert.equal(digest(source), '73a3088dc06a6e5b698060b627a47b691a414ac0d9522a18cf775587daa2c47c',
+  assert.equal(digest(source), '198224c6f604c17532e2a940bfb6ea0abc6613ff448e939b7330d6abecbfb638',
     'Review the pinned publisher bootstrap before adapting it')
   assert.equal(source.split(anchor).length, 2)
   // Only after bootstrap creates the publisher-owned config. The public

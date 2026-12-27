@@ -57,7 +57,7 @@ try {
     const manifestBytes=await readFile(join(payload,'RELEASE-MANIFEST.json')),manifest=JSON.parse(manifestBytes)
     assert.equal(manifest.version,receipt.version)
     const thirdParty=join(output,'third-party-pe.json')
-    await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles,output:thirdParty},join(output,'inventory'))
+    await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles(receipt.version),output:thirdParty},join(output,'inventory'))
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
     if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
     if(hasWindowsInstaller(receipt.version)) {
@@ -133,7 +133,7 @@ try {
       const signing={schemaVersion:1,kind:'eduwork-windows-detached-signing',toolsCommit:toolsLock.commit,policySHA256:common.policySHA256,sourceRun:env.SOURCE_RUN_ID,sourceArtifact,inner:state.inner,outer:state.outer,finalRun:env.GITHUB_RUN_ID,files:[...innerFiles,...outerFiles],originalManifestSHA256:state.originalManifestSHA256,preservedFiles:'passed',thirdPartyPE:state.thirdPartyPE}
       if (requiresCoverage(receipt.version)) {
         const inventory=join(output,'final-native.json')
-        await signingTool('inventory',{root:delivered,exclude:ownedWindowsFiles,output:inventory},join(output,'final-pe'))
+        await signingTool('inventory',{root:delivered,exclude:ownedWindowsFiles(receipt.version),output:inventory},join(output,'final-pe'))
         signing.finalNativePE=JSON.parse(await readFile(inventory,'utf8'))
         checkInventory(signing.finalNativePE,'delivered',policy,signing.files)
       }

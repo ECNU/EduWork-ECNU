@@ -62,7 +62,7 @@ export async function prepare({root, scenario, from, record}) {
   const version = process.env.TARGET_VERSION || (await readdir(join(editionRoot, 'edition/release/macos-signing/inputs')))
     .map(name => name.replace(/\.json$/, '')).filter(hasWindowsInstaller)
     .sort(compareVersions).at(-1)
-  assert.equal(version, '0.5.0-dev.20261225.1', 'Only a signed candidate for this exact preview is eligible')
+  assert.equal(version, '0.5.0-dev.20261226.1', 'Only a signed candidate for this exact preview is eligible')
   assert(hasWindowsInstaller(version))
   if (scenario === 'migrate') assert.equal(from, version)
   else assert(compareVersions(version, from) > 0)

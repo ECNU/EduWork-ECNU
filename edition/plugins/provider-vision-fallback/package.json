@@ -15,11 +15,11 @@
     "test": "node --test"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "4.0.2",
-    "@deepseek-ai/dsh-attachment": "0.1.2-rc.1",
-    "@deepseek-ai/dsh-credentials": "0.1.2-rc.1",
-    "@deepseek-ai/dsh-home-paths": "0.1.2-rc.1",
-    "@eduwork/dsh-oidc": "0.3.0-dev.1"
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/dsh-attachment": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-home-paths": "0.3.0-rc.5",
+    "@eduwork/dsh-oidc": "^0.3.8"
   },
   "license": "MulanPSL-2.0 AND MIT"
 }

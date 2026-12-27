@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-27T14:01:10.062Z",
-  "fileSetSHA256": "8fe6cee1e27fd89498ac60c58cc9db943c9412a53ced085af7f13baf8aa1c881",
+  "createdAt": "2026-12-27T15:37:40.164Z",
+  "fileSetSHA256": "a07dd23466326a3e6dd52b4721a18ccc601e34bdc3d7fff206d1114a5a292c0a",
   "files": [
     {
       "path": ".gitattributes",
@@ -69,7 +69,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "dc71b08939829f5b913f69b5c6f3f4ad881045c37d6f450b7e70b03ffa8712cb"
+      "sha256": "c01fbe51df6367d5b3b7acc70080ee667998343888a4f292c4bc983ae2ef3b8e"
     },
     {
       "path": "docs/BUILD.md",
@@ -300,6 +300,10 @@
       "sha256": "9f9674cc36737b5da4299d6953fff1888510719cd8184dc8b1bf381e8aec2f64"
     },
     {
+      "path": "docs/releases/0.5.0-dev.20261228.1.md",
+      "sha256": "50471667e0c86c5428dceea6628ddea94963609ee56c8151c75c0b0d33ceea78"
+    },
+    {
       "path": "docs/REMOTE_ACCESS_EN.md",
       "sha256": "186dac39bef1f8fd2e76bf41a342d85f291ebcb4439308c64f04252742b3097a"
     },
@@ -493,7 +497,7 @@
     },
     {
       "path": "edition/distribution.json",
-      "sha256": "2f5050e720c67636911e0858bd22c7b2f08142f566348d0b1cbfdf4f4be477b7"
+      "sha256": "351726ecddf4b05936be5a95ba959e1cdca78c20b8967eb44bdbab8aaf74735a"
     },
     {
       "path": "edition/macos-signing.json",
@@ -2069,7 +2073,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "79e2c9138382fa74c9fb4049f8cb410bd3f467aef7d08e2b240763743c3150ec"
+      "sha256": "6912c8a4197aee1dd51a4137333ce09377207bd406651e265b8ffa8f5ddb0a90"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",

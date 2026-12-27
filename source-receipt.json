@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-27T10:25:53.439Z",
-  "fileSetSHA256": "642f6ac4fe3bccea7cecbab5b3b34b71405ff2002d12af9c4cb7001f4e44d01a",
+  "createdAt": "2026-12-27T10:56:14.827Z",
+  "fileSetSHA256": "9a9e02ca95d1eba64a092c2f970a4cb102992f20c6cb9d8ba6ce789cb0d1bb00",
   "files": [
     {
       "path": ".gitattributes",
@@ -294,6 +294,10 @@
     {
       "path": "docs/releases/0.5.0-dev.20261226.1.md",
       "sha256": "b2638ba110b59c203b5f83eab80127a2b0b03ca1dd55ce0cfd95c526efd136c2"
+    },
+    {
+      "path": "docs/releases/0.5.0-dev.20261227.1.md",
+      "sha256": "9f9674cc36737b5da4299d6953fff1888510719cd8184dc8b1bf381e8aec2f64"
     },
     {
       "path": "docs/REMOTE_ACCESS_EN.md",
@@ -633,11 +637,11 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/README_EN.md",
-      "sha256": "481b833a968e2f243ef0618b0cd27643fff63ee2a12000ca02383497596cfe55"
+      "sha256": "ba4d1801c2fc4d16c7c216850bb019c3502f9fc38edea077ac5691da23b22b40"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/README.md",
-      "sha256": "8303d746b548537f9499e143ddb594ab7d002dce74ea3e2f1fa24761f5d140d1"
+      "sha256": "2d11219043feeb1937a87d9062d22624bb5a7d7fc679492abdb13f6afa8676b2"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/src/client.ts",
@@ -669,15 +673,15 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/check-browser.mjs",
-      "sha256": "3d28a199d1081a3c1c56f8da1f95183d599edc940c6bc0ab551506524699e20d"
+      "sha256": "6cb917ee0ea0e7f86c17381cf3f5cd809124f847326e9852257392cdd495eb5b"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/check-points-browser.mjs",
-      "sha256": "ab48a8a8c482244ed428037bb9fe3a5f9688414edc988059cc92dab7d7db8eb8"
+      "sha256": "d3069d198ee54eb01fbf3c934c9d6469b500bdd5b106ee0c34c0bf6c1035baff"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/check-quota-footer.mjs",
-      "sha256": "60f6f8353522f3cfd697a141811e46ba0bacbbbc1749e9bca586c7c490e4e3b5"
+      "sha256": "590aa38cc0d4ccdbc8cba2f3ef324019da0cb6baef0d156860d9af982cb75978"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/helpers/oidc-http-fixture.mjs",
@@ -701,7 +705,7 @@
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/primitives-fixture.mjs",
-      "sha256": "2039e06ed78fd33f2ed36d9b36ff448794d6a85d7d2ffde7fe80e7ca6f313e8f"
+      "sha256": "420ccef149c808117493884c09a6f9bfc127c1ecee447204ea935b4a3da58aae"
     },
     {
       "path": "edition/plugins/ecnu-account-resources/test/summary.test.mjs",

@@ -8,7 +8,7 @@ on:
         type: choice
         options: [inner-request, response-part, outer-request, finalize]
       source_run_id:
-        description: 'Successful ECNU original candidate run at this exact commit'
+        description: 'ECNU candidate run at this commit with successful policy and Windows jobs'
         required: true
         type: string
       parent_run_id:

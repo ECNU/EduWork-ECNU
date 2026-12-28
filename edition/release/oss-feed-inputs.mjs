@@ -59,7 +59,7 @@ export async function prepareFeedInputs({core,deltaDirectory,archiveDirectory,fu
    await save('update-windows-amd64.json',manifest)
   }
  }else{
-  assert.equal(receipt.platform,'macos');assert.ok(full.softwareAutoUpdate??full.sparkleEnabled)
+  assert.ok(['macos','macos-x64'].includes(receipt.platform));assert.ok(full.softwareAutoUpdate??full.sparkleEnabled)
   await save('macos-signing-receipt.json',macSigningReceipt(full,receipt))
   // The public signing command expects each patch beside the unchanged ZIP.
   for(const file of [full.asset,...receipt.files]){

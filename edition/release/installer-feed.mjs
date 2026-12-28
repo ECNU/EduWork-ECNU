@@ -9,6 +9,23 @@ import { validateSigningReceipt } from './windows-signing/receipt.mjs'
 import { localSigningPolicy } from './windows-signing/io.mjs'
 import { fileIdentity } from './windows-signing/operations.mjs'
 
+// Call with the versions read back from both live feeds and the reviewed
+// public target. Copy the same verified metadata bytes to the chosen keys.
+export function installedPromotion(version,{stable,development},compareVersions) {
+  const policy=installerPolicy(version)
+  assert(policy && installerPolicy(stable)?.releaseChannel==='stable' && installerPolicy(development))
+  const destinations=[]
+  if(policy.releaseChannel==='stable'){
+    assert(compareVersions(version,stable)>=0,'Stable downgrade')
+    destinations.push('latest.yml')
+  }else{
+    assert(compareVersions(version,stable)>0,'Preview is behind stable')
+    assert(compareVersions(version,development)>=0,'Preview downgrade')
+  }
+  if(compareVersions(version,development)>=0)destinations.push('dev.yml')
+  return destinations
+}
+
 export function pilotPlan(manifest,version,assets,baseURL,directInstall) {
   const policy=installerPolicy(version)
   assert(policy)

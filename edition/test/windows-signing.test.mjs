@@ -214,7 +214,11 @@ function pendingCandidate() {
     path:candidateWorkflow(expected.repository),head_branch:'main',head_sha:expected.commit,
     run_attempt:1,status:'in_progress',conclusion:null}
   const job={run_id:25,head_sha:expected.commit,run_attempt:1,status:'completed',conclusion:'success'}
-  const steps=['Check independent school configuration and Skills feeds','Retain validation reports',
+  const steps=['Build and validate the exact desktop archive',
+    'Qualify the per-user Windows installer before requesting signatures',
+    'Verify the assembled school calendar','Check independent school configuration and Skills feeds',
+    'Accept school browser settings and page state in the packaged desktop',
+    'Validate institution plugins with the assembled Runtime','Retain validation reports',
     'Retain candidate files for acceptance before publication'].map(name=>({name,conclusion:'success'}))
   const windows={...job,name:'Build (windows)',steps}
   const jobs=[{...job,name:'policy'},windows,{...job,name:'Build (macos)',status:'queued',conclusion:null}]
@@ -237,14 +241,25 @@ function pendingCandidate() {
   return state
 }
 
+test('required Windows checks match the actual candidate workflow',async()=>{
+  const workflow=await readFile(new URL('../../.github/workflows/development-windows.yml',import.meta.url),'utf8')
+  const stepNames=workflow.split(/\r?\n/).map(row=>row.trim().replace(/^- name: /,''))
+  for(const {name} of pendingCandidate().windows.steps) {
+    assert.equal(stepNames.filter(step=>step===name).length,1,name)
+  }
+})
+
 test('Windows signing can begin with Mac pending, without changing the completed-run path',async()=>{
   for(const status of ['in_progress','queued','completed']) {
     const s=pendingCandidate()
     s.source.status=status
     if(status==='completed') s.source.conclusion='success'
     assert.equal(await s.check(),'windows-unsigned')
-    assert.deepEqual(s.seen,status==='completed'?['windows-unsigned']:['windows-validation','windows-unsigned'])
+    assert.deepEqual(s.seen,status==='completed'?['windows-unsigned']:['windows-validation','windows-nsis-input','windows-unsigned'])
   }
+  const finishing=pendingCandidate()
+  finishing.current={...finishing.source,status:'completed',conclusion:'success'}
+  assert.equal(await finishing.check(),'windows-unsigned')
 })
 
 test('early signing rejects incomplete checks, stale provenance, cancelled runs and missing inputs',async()=>{
@@ -254,7 +269,9 @@ test('early signing rejects incomplete checks, stale provenance, cancelled runs 
     s=>s.source.status='waiting', s=>Object.assign(s.source,{status:'completed',conclusion:'failure'}),
     s=>s.windows.run_attempt++, s=>s.windows.run_id++, s=>s.windows.head_sha='b'.repeat(40),
     s=>s.windows.status='in_progress', s=>s.windows.conclusion='skipped', s=>s.jobs[0].conclusion='failure',
-    s=>s.windows.steps[0].conclusion='skipped', s=>s.windows.steps.pop(), s=>s.total_count++,
+    ...pendingCandidate().windows.steps.map((_,i)=>s=>s.windows.steps[i].conclusion='skipped'),
+    s=>s.windows.steps.push(s.windows.steps[0]), s=>s.windows.steps.pop(), s=>s.total_count++,
+    s=>s.missing='windows-nsis-input', s=>s.current={...s.source,head_sha:'d'.repeat(40)},
     s=>s.jobs[2]=s.windows, s=>s.jobs[1]=s.jobs[2], s=>s.missing='windows-validation',
     s=>s.missing='windows-unsigned', s=>s.current={...s.source,run_attempt:2},
     s=>s.current={...s.source,status:'completed',conclusion:'cancelled'}

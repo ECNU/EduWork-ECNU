@@ -2,7 +2,11 @@ name: Prepare OSS delta delivery
 on:
   pull_request:
     paths:
-      - 'edition/release/**'
+      # On PRs the target is the last published release, not the new candidate.
+      - 'edition/release/oss-*.mjs'
+      - 'edition/release/website-pointers.mjs'
+      - 'edition/release/windows-signing/installed-id.mjs'
+      - 'edition/desktop/mac-updates.json'
       - 'edition/test/oss-deltas.test.mjs'
       - 'edition/test/website-pointers.test.mjs'
       - '.github/workflows/oss-deltas.yml'

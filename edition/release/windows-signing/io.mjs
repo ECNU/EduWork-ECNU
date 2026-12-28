@@ -29,35 +29,44 @@ export async function windowsSigningSource(github, { repository, runId, commit }
   assert.equal(source.head_sha, commit)
   if (source.status === 'completed') {
     assert.equal(source.conclusion, 'success')
-  } else {
-    assert.equal(source.head_branch, 'main')
-    assert(['in_progress', 'queued'].includes(source.status) && source.conclusion === null)
-    assert(Number.isSafeInteger(source.run_attempt) && source.run_attempt > 0)
-    const { jobs, total_count } = await github.request(`${path}/attempts/${source.run_attempt}/jobs?per_page=100`)
-    assert.equal(jobs.length, total_count, 'Incomplete candidate job list')
-    for (const name of ['policy', 'Build (windows)']) {
-      const matches = jobs.filter(job => job.name === name)
-      assert.equal(matches.length, 1, `Expected exactly one ${name} job`)
-      const [job] = matches
-      assert.equal(job.run_id, source.id)
-      assert.equal(job.run_attempt, source.run_attempt)
-      assert.equal(job.head_sha, commit)
-      assert.equal(job.status, 'completed', name)
-      assert.equal(job.conclusion, 'success', name)
-      if (name === 'Build (windows)') {
-        for (const step of ['Check independent school configuration and Skills feeds',
-          'Retain validation reports', 'Retain candidate files for acceptance before publication']) {
-          assert(job.steps.some(s => s.name === step && s.conclusion === 'success'), step)
-        }
+    return github.artifact(runId, 'windows-unsigned')
+  }
+  assert.equal(source.head_branch, 'main')
+  assert(['in_progress', 'queued'].includes(source.status) && source.conclusion === null)
+  assert(Number.isSafeInteger(source.run_attempt) && source.run_attempt > 0)
+  const { jobs, total_count } = await github.request(`${path}/attempts/${source.run_attempt}/jobs?per_page=100`)
+  assert.equal(jobs.length, total_count, 'Incomplete candidate job list')
+  for (const name of ['policy', 'Build (windows)']) {
+    const matches = jobs.filter(job => job.name === name)
+    assert.equal(matches.length, 1, `Expected exactly one ${name} job`)
+    const [job] = matches
+    assert.equal(job.run_id, source.id)
+    assert.equal(job.run_attempt, source.run_attempt)
+    assert.equal(job.head_sha, commit)
+    assert.equal(job.status, 'completed', name)
+    assert.equal(job.conclusion, 'success', name)
+    if (name === 'Build (windows)') {
+      for (const step of ['Build and validate the exact desktop archive',
+        'Qualify the per-user Windows installer before requesting signatures',
+        'Verify the assembled school calendar',
+        'Check independent school configuration and Skills feeds',
+        'Accept school browser settings and page state in the packaged desktop',
+        'Validate institution plugins with the assembled Runtime',
+        'Retain validation reports', 'Retain candidate files for acceptance before publication']) {
+        assert.deepEqual(job.steps.filter(s => s.name === step).map(s => s.conclusion), ['success'], step)
       }
     }
-    await github.artifact(runId, 'windows-validation')
-    const current = await github.request(path)
-    assert.equal(current.run_attempt, source.run_attempt, 'Candidate rerun during verification')
-    assert(['in_progress', 'queued'].includes(current.status) && current.conclusion === null ||
-      current.status === 'completed' && current.conclusion === 'success', 'Candidate stopped')
   }
-  return github.artifact(runId, 'windows-unsigned')
+  await github.artifact(runId, 'windows-validation')
+  await github.artifact(runId, 'windows-nsis-input')
+  const artifact = await github.artifact(runId, 'windows-unsigned')
+  const current = await github.request(path)
+  assert.equal(current.id, source.id)
+  assert.equal(current.head_sha, commit)
+  assert.equal(current.run_attempt, source.run_attempt, 'Candidate rerun during verification')
+  assert(['in_progress', 'queued'].includes(current.status) && current.conclusion === null ||
+    current.status === 'completed' && current.conclusion === 'success', 'Candidate stopped')
+  return artifact
 }
 export async function localSigningPolicy(editionRoot) {
   const bytes = await readFile(join(editionRoot, policyPath)).catch(error => { if(error.code !== 'ENOENT') throw error; return null })

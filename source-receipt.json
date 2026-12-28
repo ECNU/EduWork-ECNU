@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-28T01:37:32.955Z",
-  "fileSetSHA256": "a9b30131c2eb3676fe11bfe4d148d473b080b529f62bd1bc28913752ba90306d",
+  "createdAt": "2026-12-28T03:31:54.956Z",
+  "fileSetSHA256": "cd11320ca84b907c35ef7273515c91aa5c17905619a1a70f540ae40b8d3f4f79",
   "files": [
     {
       "path": ".gitattributes",
@@ -29,7 +29,7 @@
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
-      "sha256": "a6a4bbdfd50da7c29aefd1410b2b93e48682ffa91d0de960f3ebee5e86901d1a"
+      "sha256": "0258f98f02846f9cdc1a99937675755f78715a611a70e29c5f343fcbf9693264"
     },
     {
       "path": ".github/workflows/publish-desktop-candidate.yml",
@@ -41,7 +41,7 @@
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
-      "sha256": "77d11d6094b1fb2a282309f448140bdab9b980046bebd410ae60b5584ac46386"
+      "sha256": "c47680370fa8d70ef0b7c4b9339c3a9077d11625a1386dbead9e0840e889b234"
     },
     {
       "path": ".github/workflows/validate-macos-signing.yml",
@@ -129,7 +129,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "8328921560196646c9744b9bd5ee69dc17368456fba18ab1920d10c5a81b1edf"
+      "sha256": "89a9f5e732e7452e284c562bb60ded9f960d966c63e7c5fe7301895f360ea0e6"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -2009,7 +2009,7 @@
     },
     {
       "path": "edition/release/windows-signing/io.mjs",
-      "sha256": "842307a76e9f09f39ef88de3cafe195e00d094c2dcc5205d86161468585c140e"
+      "sha256": "e5e72a86b1d52886b260486bd331b5b90b173a1481612544795b6a7c473cd92d"
     },
     {
       "path": "edition/release/windows-signing/local-batch.mjs",
@@ -2277,7 +2277,7 @@
     },
     {
       "path": "edition/test/windows-signing.test.mjs",
-      "sha256": "19b25206371a7ecbbcbdd69ae82a86b458f4d567fc81cbefc7959cb8c1e7b44f"
+      "sha256": "b778a43322ed09a5c6a0f21057668d95fa3f294de61fd8a02e47f0b7385b49e5"
     },
     {
       "path": "edition/windows-signing.json",

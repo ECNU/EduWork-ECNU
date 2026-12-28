@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-28T23:11:33.084Z",
-  "fileSetSHA256": "a1fe4a1783fb58b9fa623f33c460e377db15b18e18e0d34395ca342335be5a01",
+  "createdAt": "2026-12-28T23:17:48.434Z",
+  "fileSetSHA256": "8e27ba80397a1ee8bd7034ed496d6d51b4b2d6eaabb618efcd7377a011680ab5",
   "files": [
     {
       "path": ".gitattributes",
@@ -302,6 +302,10 @@
     {
       "path": "docs/releases/0.5.0-dev.20261228.1.md",
       "sha256": "50471667e0c86c5428dceea6628ddea94963609ee56c8151c75c0b0d33ceea78"
+    },
+    {
+      "path": "docs/releases/0.5.0.md",
+      "sha256": "c4afe1894496f37a73ba27bfcca49e973305fdf322bb532123f20ab67449fef3"
     },
     {
       "path": "docs/REMOTE_ACCESS_EN.md",

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-28T03:31:54.956Z",
-  "fileSetSHA256": "cd11320ca84b907c35ef7273515c91aa5c17905619a1a70f540ae40b8d3f4f79",
+  "createdAt": "2026-12-28T23:17:48.434Z",
+  "fileSetSHA256": "8e27ba80397a1ee8bd7034ed496d6d51b4b2d6eaabb618efcd7377a011680ab5",
   "files": [
     {
       "path": ".gitattributes",
@@ -29,7 +29,7 @@
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
-      "sha256": "0258f98f02846f9cdc1a99937675755f78715a611a70e29c5f343fcbf9693264"
+      "sha256": "06429142341194750e5e3022430bbf4b6144cdec2a424da2f5609eba9963eb0b"
     },
     {
       "path": ".github/workflows/publish-desktop-candidate.yml",
@@ -69,7 +69,7 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "c01fbe51df6367d5b3b7acc70080ee667998343888a4f292c4bc983ae2ef3b8e"
+      "sha256": "0e4d4b95d838f0a84d6c1370462891e15f653a425f02c15e59828a13f1ce384e"
     },
     {
       "path": "docs/BUILD.md",
@@ -129,7 +129,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "89a9f5e732e7452e284c562bb60ded9f960d966c63e7c5fe7301895f360ea0e6"
+      "sha256": "4cd1723deaa6f9ec95cf83d934fc4622ec361c0d6c61f24860e282314585e1e3"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -302,6 +302,10 @@
     {
       "path": "docs/releases/0.5.0-dev.20261228.1.md",
       "sha256": "50471667e0c86c5428dceea6628ddea94963609ee56c8151c75c0b0d33ceea78"
+    },
+    {
+      "path": "docs/releases/0.5.0.md",
+      "sha256": "c4afe1894496f37a73ba27bfcca49e973305fdf322bb532123f20ab67449fef3"
     },
     {
       "path": "docs/REMOTE_ACCESS_EN.md",
@@ -1817,7 +1821,7 @@
     },
     {
       "path": "edition/release/installer-feed.mjs",
-      "sha256": "117b4478bdd32359896992a3009d370ac4b24e8d3eb78f9ecff5ff854ba63a89"
+      "sha256": "757a2353f684c535af4d793f94105c554bd92bf8f2953828a26318c5bdad4fc1"
     },
     {
       "path": "edition/release/linux-append.mjs",
@@ -1953,11 +1957,11 @@
     },
     {
       "path": "edition/release/oss-deltas.mjs",
-      "sha256": "ae368f2486a722891a0d9f361e298dc19ed5cc2b8567f42245f7aaa1df3ad1a4"
+      "sha256": "e520b1cb6b4d2ec75c42b6b45d5c39aadbb76ad4e0cdb36b01c95dd8698669a0"
     },
     {
       "path": "edition/release/oss-feed-inputs.mjs",
-      "sha256": "7bb0fda926983c15dfec319d2c573171cceab118e38b8e13ad107a3c88d830e1"
+      "sha256": "abbe69201e184bb5ee42d1c4b375036f5ee4b7f14038ed679d58b15ff5e09f56"
     },
     {
       "path": "edition/release/prepare-skills-snapshot.mjs",
@@ -2077,7 +2081,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "6912c8a4197aee1dd51a4137333ce09377207bd406651e265b8ffa8f5ddb0a90"
+      "sha256": "4c8a9d11f52972782893a3509b5bf35355c923693b9fd8b1805a4e4af72a09ce"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",
@@ -2233,7 +2237,7 @@
     },
     {
       "path": "edition/test/oss-deltas.test.mjs",
-      "sha256": "f511f611038cb3c59e53a2f752dd08aa521adea9b457fa264b096eca28f145c2"
+      "sha256": "cec7c792276b34a464e95b9c32f67d8339ea8d602a805ca8504d22daf29f3c1d"
     },
     {
       "path": "edition/test/remote-configuration.test.mjs",

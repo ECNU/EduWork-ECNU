@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-29T00:57:22.670Z",
-  "fileSetSHA256": "d1eb9a4069fdf2b0a0fa97a01f23378904c5248046c87528b04e5088a0c064c6",
+  "createdAt": "2026-12-29T07:00:53.716Z",
+  "fileSetSHA256": "b7df41cbe5d9c7386b1a9cd47b63f03f0c1c7743cc68e7b29ceff17acc98060a",
   "files": [
     {
       "path": ".gitattributes",
@@ -1853,7 +1853,7 @@
     },
     {
       "path": "edition/release/macos-signing/formal-drafts.json",
-      "sha256": "fa2704d7318de866a531b2ff97b438c00e50b12ec76e8cda83443e5d5f7290d4"
+      "sha256": "5a317ed198ce4b90d9ea639bb0913c25ddda962929cdb9f29636f20abfea3621"
     },
     {
       "path": "edition/release/macos-signing/github.mjs",

@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-29T00:57:22.670Z",
-  "fileSetSHA256": "d1eb9a4069fdf2b0a0fa97a01f23378904c5248046c87528b04e5088a0c064c6",
+  "createdAt": "2026-12-29T08:04:10.786Z",
+  "fileSetSHA256": "9e2348b0130d8c53266fde5bfe321f490b8d39d6fc30c080133597b30d56cde4",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "fbd3986ff573cf33c683deb6b84a97f4c9715d843a2709bcfd4aae797ebc71d9"
+      "sha256": "e31bdc9f7b6d60ab9da5e3b1978ff3562425aff23a747743637fb43a7c423a3d"
     },
     {
       "path": ".github/workflows/linux-appimage.yml",
@@ -41,7 +41,7 @@
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
-      "sha256": "c47680370fa8d70ef0b7c4b9339c3a9077d11625a1386dbead9e0840e889b234"
+      "sha256": "b9d495025b37d54ad8c685121348b155e2df97981124fb33880278ff2d8ab226"
     },
     {
       "path": ".github/workflows/validate-macos-signing.yml",
@@ -73,7 +73,7 @@
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "d0f6bc7d17ae74531cf26806280e02973da1cc9810a5441b380af9fc8f91223c"
+      "sha256": "820d6d6c4ff3a7db70686815f0d4759d063ab23b32a9727adca69a698d916d6a"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -1829,7 +1829,7 @@
     },
     {
       "path": "edition/release/linux-candidate.mjs",
-      "sha256": "9cbe471694784bff928c1a3b830e00c664d8aa42f05f55973286630f2904165a"
+      "sha256": "ee10d36685fcc4eaf9f6d462c018f840798f6e6e19f8547465ce168948a14b1f"
     },
     {
       "path": "edition/release/linux-feeds.mjs",
@@ -1837,7 +1837,7 @@
     },
     {
       "path": "edition/release/linux-shell.mjs",
-      "sha256": "e38fac6c8db423b94406460bec1514f8aec2958c2a75dff63439291137ed1dc8"
+      "sha256": "e28b79c8e7932bb21eff63ee287a657d42a0d5ce574640dc6169f807eb05091d"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -1968,8 +1968,20 @@
       "sha256": "32d011f373e275fe72b350a1d8cb65727d709f72cf287cfb4d42802e1620c4c8"
     },
     {
+      "path": "edition/release/school-desktop.mjs",
+      "sha256": "7586d160e4a15b791935aca6a9a6b2890ab503cc5dd1977d0383f2814c2c9c04"
+    },
+    {
+      "path": "edition/release/school-shell.mjs",
+      "sha256": "c179f0b234b5e1eb9fbc8b80c500e7279683ee185a5153a92333ed8f490794ed"
+    },
+    {
       "path": "edition/release/skills-files.mjs",
       "sha256": "dd758f5146bba55f2195ba8caa78a3254aed82cd1a97d0cc99ae2b778053a3b1"
+    },
+    {
+      "path": "edition/release/upgrade-content.mjs",
+      "sha256": "90c13d779087c0a868a7058477bd431005e632641b61d5db216a6847bdaa32df"
     },
     {
       "path": "edition/release/verify-content-feeds.mjs",
@@ -2262,6 +2274,10 @@
     {
       "path": "edition/test/ui-adapter.test.mjs",
       "sha256": "974672d609447991208c1124334d84fbd0cafb21581f795b193f4f6c08037151"
+    },
+    {
+      "path": "edition/test/upgrade-content.test.mjs",
+      "sha256": "c992d970a6282a366ad26d4103b6e0cdb2b936e3b8debbcde38360f438711bf7"
     },
     {
       "path": "edition/test/website-pointers.test.mjs",

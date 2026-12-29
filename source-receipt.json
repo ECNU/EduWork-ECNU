@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-28T23:17:48.434Z",
-  "fileSetSHA256": "8e27ba80397a1ee8bd7034ed496d6d51b4b2d6eaabb618efcd7377a011680ab5",
+  "createdAt": "2026-12-29T00:57:22.670Z",
+  "fileSetSHA256": "d1eb9a4069fdf2b0a0fa97a01f23378904c5248046c87528b04e5088a0c064c6",
   "files": [
     {
       "path": ".gitattributes",
@@ -1833,7 +1833,7 @@
     },
     {
       "path": "edition/release/linux-feeds.mjs",
-      "sha256": "1bc4a43b054d34eaa6eaa55614a381205f75fc428176e26ff3245d4bffa53eb0"
+      "sha256": "69c86a12647984f176fb1e52cdcb79f5996cbc0070542687eab4ee85203c52f0"
     },
     {
       "path": "edition/release/linux-shell.mjs",
@@ -2209,7 +2209,7 @@
     },
     {
       "path": "edition/test/linux.test.mjs",
-      "sha256": "524da33676e93d200fca45f07c7c6482615de8feb832f2bea8fd5ccad41b7f22"
+      "sha256": "ee326645ffa9dce57a01ed345f270def366afb828f0242f89ee5044a05e531bf"
     },
     {
       "path": "edition/test/macos-architecture.test.mjs",

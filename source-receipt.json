@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-29T08:46:26.417Z",
-  "fileSetSHA256": "3add440e3d59e50af1f6f07544704ae9e0afb43d3776422ff45beba10bc56122",
+  "createdAt": "2026-12-29T13:31:02.488Z",
+  "fileSetSHA256": "1022ab8075106ce3bfa132e7246867d61ba3434588267a3ba5fbbf3959b0c14b",
   "files": [
     {
       "path": ".gitattributes",
@@ -965,7 +965,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/lib/client.js",
-      "sha256": "0773bd784b1ccde22786fe33014a41cdad79c3d07e88e26ef6ce62c8a3737424"
+      "sha256": "01c191e257eeba6ae5d2d9997b31e2cc2c622492de3e23a3824fc8b6e1fed0fd"
     },
     {
       "path": "edition/plugins/ecnu-feedback/lib/context.js",
@@ -1013,7 +1013,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/src/styles.ts",
-      "sha256": "771d78bfbc9fd60a5338d1cc44286ffe0dee234c2212b4aaca8ef38319bf4c4f"
+      "sha256": "ea4232baaa779e6d312fa3c3932dcab2da6667a9a576f3e25f06f396c11081f5"
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/browser-fixture.js",
@@ -1021,7 +1021,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/check-browser.mjs",
-      "sha256": "642e5b16897c9023d72e98f246c1e43971f50bd7eb7dfec86277b19388bd54d8"
+      "sha256": "35d4615d8416aebfe83657a324d0efd079fe87267aeef610270bf73e94e51120"
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/feedback.test.mjs",

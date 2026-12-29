@@ -4,25 +4,31 @@ OSS 的增量准备独立于 GitHub 桌面发布。GitHub 仍提供原始安装�
 
 ## 准备差分
 
-运行 **Prepare OSS delta delivery**，指定已发布版本。Windows 和 macOS 各取同一学校发行最近三个较旧版本作为基线，包含正式版与开发版；目标版本仍决定 stable/development 渠道。`latest` 按版本顺序选择最新已发布版本，不能用于发布一个尚未存在的版本。
+每次源码检查都用本地样本测试差分生成和官网清单，覆盖公版锁更新。修改差分脚本、官网清单、安装包命名、Mac 更新配置或对应测试与工作流时，PR 还会下载已发布的原包验证差分。仅更新发布说明、签名输入或 Linux 附件时跳过原包下载。新版本发布后，仍须按版本号分别生成并验证 Windows 和 macOS 差分。
+
+运行 **Prepare OSS delta delivery**，指定已经签名、验收并公开的学校版本。`latest` 按版本顺序选择最新已发布版本，正式投送时请填写确切版本号。学校差分在签名后生成，独立于桌面候选构建。
+
+正式版只取前一个正式版的同架构 ZIP。例如 0.5.0 只和 0.4.16 比较，旧开发预览版和跨版本用户使用完整包。开发预览版仅检查目标版本并提供完整包，跳过历史下载和补丁生成。Windows 安装版另走 blockmap。
 
 该只读工作流下载带 GitHub SHA-256 的原包，调用 `core.lock.json` 锁定公版的差分实现：
 
 - Windows 使用文件级增量，保持原始发布清单与文件内容。
-- macOS 在原生 Mac 上使用锁定的 Sparkle BinaryDelta；生成后实际应用差分，并将还原目录与目标应用逐文件比较。
-- 差分超过完整 ZIP 一半时省略，保留全量更新。更早版本或没有匹配基线的客户端仍获取完整包。
+- macOS 在对应架构的 Mac 上核对目标应用签名和架构。ARM 和 Intel 分开使用锁定的 Sparkle BinaryDelta，生成后应用差分，将还原目录与目标应用逐文件比较。每份差分的提取、生成、还原和比较共用 30 分钟。
+- 补丁生成或还原失败、超时、大小超过整包一半时清理临时文件，通过 `skippedBases` 记录原因，保留整包。没有差分时 `nativeReconstruction` 为空。原包或基线摘要错误、目标签名错误、安装包缺失和输出文件验证失败均阻断投送。
 
-输出 `oss-deltas-windows` / `oss-deltas-macos` artifact，包含差分、校验和及 `delta-receipt.json`。发布人员应核对 Actions 来源提交、目标版本及 artifact 摘要，再接入 OSS 部署。工作流不持有 OSS 凭据或 Mac 签名私钥，也不上传 GitHub 附件。
+工作流分别保留 `oss-deltas-windows`、`oss-deltas-macos`（ARM）和 `oss-deltas-macos-x64`（Intel）。每份都包含 `plan.json` 和 `delta-receipt.json`，有补丁时附上补丁和校验和。核对 Actions 来源提交、目标版本、通道、架构和附件摘要后再进入 OSS 部署。工作流不持有 OSS 凭据或 Mac 签名私钥，也不上传 GitHub 附件。
 
 本地可使用相同入口；Mac 差分必须在 macOS 执行。缓存中的原包每次按 GitHub 大小和 SHA-256 复核，已有内容不匹配会停止；输出目录必须是新目录。
 
 ```sh
 node edition/release/oss-deltas.mjs --core ../EduWork \
-  --version 0.4.6-dev.20261017.1 --platform windows \
+  --version 0.5.0 --platform windows \
   --cache /path/to/verified-archives --output /path/to/new-oss-deltas
 ```
 
 ## 接入 OSS 发布步骤
+
+安装版需先回读 `latest.yml` 和 `dev.yml`，核对它们与上一轮已批准的发布记录一致。使用 `installer-feed.mjs` 的 `installedPromotion` 和锁定公版的 `compareVersions` 确定写入目标。稳定渠道只接收正式版。若新正式版比当前预览版本高，将通过核验的同一份 `latest.yml` 内容也写入 `dev.yml`，保留用户原渠道。已有更高的获批预览时保留该入口。先验证安装器和 blockmap，再按原摘要检查清单未变、留存可恢复的副本并更新。最后回读两路并验证旧安装版的实际选版。
 
 1. 保留原 CI ZIP、安装包和构建回执，验证原包与 GitHub 摘要一致。
 2. 完成上述差分准备，检查差分回执中的 `target.archive` 与本次完整包一致。不能因目标是开发版而跳过此步骤。

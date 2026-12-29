@@ -2,7 +2,12 @@ name: Prepare OSS delta delivery
 on:
   pull_request:
     paths:
-      - 'edition/release/**'
+      # On PRs the target is the last published release, not the new candidate.
+      - 'edition/release/oss-*.mjs'
+      - 'edition/release/website-pointers.mjs'
+      - 'edition/release/installer-feed.mjs'
+      - 'edition/release/windows-signing/installed-id.mjs'
+      - 'edition/desktop/mac-updates.json'
       - 'edition/test/oss-deltas.test.mjs'
       - 'edition/test/website-pointers.test.mjs'
       - '.github/workflows/oss-deltas.yml'
@@ -25,6 +30,8 @@ jobs:
             platform: windows
           - runner: macos-15
             platform: macos
+          - runner: macos-15-intel
+            platform: macos-x64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4

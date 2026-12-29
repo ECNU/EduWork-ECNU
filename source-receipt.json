@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-27T23:44:24.576Z",
-  "fileSetSHA256": "b0bb4292eabca6c99b04f175025574a675bba9e3d58e574842dd923ebc68d44a",
+  "createdAt": "2026-12-29T20:46:29.080Z",
+  "fileSetSHA256": "10c7cb6f4cd6d1c99c4bb7f8021fdb9b5263c11162c06fa97c9ff9f15e9150e9",
   "files": [
     {
       "path": ".gitattributes",
@@ -13,7 +13,7 @@
     },
     {
       "path": ".github/workflows/development-windows.yml",
-      "sha256": "fbd3986ff573cf33c683deb6b84a97f4c9715d843a2709bcfd4aae797ebc71d9"
+      "sha256": "e31bdc9f7b6d60ab9da5e3b1978ff3562425aff23a747743637fb43a7c423a3d"
     },
     {
       "path": ".github/workflows/linux-appimage.yml",
@@ -25,11 +25,11 @@
     },
     {
       "path": ".github/workflows/macos-signing-release.yml",
-      "sha256": "640dcf9759bc9db36df13365548b69263d7afc110726ba15114083f6902862b3"
+      "sha256": "c091b930a0e5f86b1e3fceab9b392603561573f964412f8af55fc6590eddbfbd"
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
-      "sha256": "a6a4bbdfd50da7c29aefd1410b2b93e48682ffa91d0de960f3ebee5e86901d1a"
+      "sha256": "06429142341194750e5e3022430bbf4b6144cdec2a424da2f5609eba9963eb0b"
     },
     {
       "path": ".github/workflows/publish-desktop-candidate.yml",
@@ -37,11 +37,11 @@
     },
     {
       "path": ".github/workflows/publish-macos-signing.yml",
-      "sha256": "c7ddff7bd7fc64a3168fd6be459393b5463be20e244a6577efe89e77d243a850"
+      "sha256": "841454c079442b997ba9f80290f861ac84b03ae44dea49097c35da208b0d61e1"
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
-      "sha256": "77d11d6094b1fb2a282309f448140bdab9b980046bebd410ae60b5584ac46386"
+      "sha256": "b9d495025b37d54ad8c685121348b155e2df97981124fb33880278ff2d8ab226"
     },
     {
       "path": ".github/workflows/validate-macos-signing.yml",
@@ -53,11 +53,11 @@
     },
     {
       "path": ".github/workflows/windows-signing.yml",
-      "sha256": "7c6fcdf2e3304a78717896adfe83b6d743ccaf82be648eb0584e2b1a96220c42"
+      "sha256": "68327804e33d89071171cb9dfc2893f347c779db64c4c620fc41720aecb0fe85"
     },
     {
       "path": ".github/workflows/windows-upgrade.yml",
-      "sha256": "8dffe64298ad580c02c40fbb28597a47ead1cd6e4c717db185ee612ad74adfad"
+      "sha256": "21e56c67f80a6e07fe0c9a5a44fc2184cad8cc700a490ef184da838ddcc68a9b"
     },
     {
       "path": ".gitignore",
@@ -73,11 +73,11 @@
     },
     {
       "path": "core.lock.json",
-      "sha256": "c01fbe51df6367d5b3b7acc70080ee667998343888a4f292c4bc983ae2ef3b8e"
+      "sha256": "0e4d4b95d838f0a84d6c1370462891e15f653a425f02c15e59828a13f1ce384e"
     },
     {
       "path": "docs/BUILD.md",
-      "sha256": "d0f6bc7d17ae74531cf26806280e02973da1cc9810a5441b380af9fc8f91223c"
+      "sha256": "820d6d6c4ff3a7db70686815f0d4759d063ab23b32a9727adca69a698d916d6a"
     },
     {
       "path": "docs/DECISION_EN.md",
@@ -133,7 +133,7 @@
     },
     {
       "path": "docs/OSS_UPDATES.md",
-      "sha256": "8328921560196646c9744b9bd5ee69dc17368456fba18ab1920d10c5a81b1edf"
+      "sha256": "4cd1723deaa6f9ec95cf83d934fc4622ec361c0d6c61f24860e282314585e1e3"
     },
     {
       "path": "docs/releases/0.3.5.md",
@@ -308,6 +308,10 @@
       "sha256": "50471667e0c86c5428dceea6628ddea94963609ee56c8151c75c0b0d33ceea78"
     },
     {
+      "path": "docs/releases/0.5.0.md",
+      "sha256": "c4afe1894496f37a73ba27bfcca49e973305fdf322bb532123f20ab67449fef3"
+    },
+    {
       "path": "docs/REMOTE_ACCESS_EN.md",
       "sha256": "186dac39bef1f8fd2e76bf41a342d85f291ebcb4439308c64f04252742b3097a"
     },
@@ -321,7 +325,7 @@
     },
     {
       "path": "docs/WINDOWS-SIGNING.md",
-      "sha256": "b658e1ae3eda793bea532877420429762e4b79bd045fdb6f08e44417b7d56f12"
+      "sha256": "17fbbedcbfebfa0e4d2510c12770682dbe525c831364985d0aa85f7ddfc88551"
     },
     {
       "path": "edition/adapters/browser/build.mjs",
@@ -965,7 +969,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/lib/client.js",
-      "sha256": "0773bd784b1ccde22786fe33014a41cdad79c3d07e88e26ef6ce62c8a3737424"
+      "sha256": "01c191e257eeba6ae5d2d9997b31e2cc2c622492de3e23a3824fc8b6e1fed0fd"
     },
     {
       "path": "edition/plugins/ecnu-feedback/lib/context.js",
@@ -1013,7 +1017,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/src/styles.ts",
-      "sha256": "771d78bfbc9fd60a5338d1cc44286ffe0dee234c2212b4aaca8ef38319bf4c4f"
+      "sha256": "ea4232baaa779e6d312fa3c3932dcab2da6667a9a576f3e25f06f396c11081f5"
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/browser-fixture.js",
@@ -1021,7 +1025,7 @@
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/check-browser.mjs",
-      "sha256": "642e5b16897c9023d72e98f246c1e43971f50bd7eb7dfec86277b19388bd54d8"
+      "sha256": "35d4615d8416aebfe83657a324d0efd079fe87267aeef610270bf73e94e51120"
     },
     {
       "path": "edition/plugins/ecnu-feedback/test/feedback.test.mjs",
@@ -1821,23 +1825,23 @@
     },
     {
       "path": "edition/release/installer-feed.mjs",
-      "sha256": "117b4478bdd32359896992a3009d370ac4b24e8d3eb78f9ecff5ff854ba63a89"
+      "sha256": "757a2353f684c535af4d793f94105c554bd92bf8f2953828a26318c5bdad4fc1"
     },
     {
       "path": "edition/release/linux-append.mjs",
-      "sha256": "c81a554ccac1967171bda114884a8b0385e5a72c42cff51fe30964a9b790d72c"
+      "sha256": "d8d421aadf9775166e39e698b144785f84a878ea49e29316dc6352467e2c4aa6"
     },
     {
       "path": "edition/release/linux-candidate.mjs",
-      "sha256": "9cbe471694784bff928c1a3b830e00c664d8aa42f05f55973286630f2904165a"
+      "sha256": "ee10d36685fcc4eaf9f6d462c018f840798f6e6e19f8547465ce168948a14b1f"
     },
     {
       "path": "edition/release/linux-feeds.mjs",
-      "sha256": "1bc4a43b054d34eaa6eaa55614a381205f75fc428176e26ff3245d4bffa53eb0"
+      "sha256": "69c86a12647984f176fb1e52cdcb79f5996cbc0070542687eab4ee85203c52f0"
     },
     {
       "path": "edition/release/linux-shell.mjs",
-      "sha256": "e38fac6c8db423b94406460bec1514f8aec2958c2a75dff63439291137ed1dc8"
+      "sha256": "e28b79c8e7932bb21eff63ee287a657d42a0d5ce574640dc6169f807eb05091d"
     },
     {
       "path": "edition/release/macos-signing/accept-signed.mjs",
@@ -1853,7 +1857,7 @@
     },
     {
       "path": "edition/release/macos-signing/formal-drafts.json",
-      "sha256": "fa2704d7318de866a531b2ff97b438c00e50b12ec76e8cda83443e5d5f7290d4"
+      "sha256": "467a61151d8bbd3ad2e29ef39f7c5f1a6a853c2e18de0968282b756846037886"
     },
     {
       "path": "edition/release/macos-signing/github.mjs",
@@ -1928,6 +1932,10 @@
       "sha256": "bf2433a532268dc0647742e3abb41440facb81264c462f9945d509705683545c"
     },
     {
+      "path": "edition/release/macos-signing/inputs/0.5.0.json",
+      "sha256": "b3e16abacfaa767177b0bbbe6fa8143e9f95096902ccb9dc66183288c81013cc"
+    },
+    {
       "path": "edition/release/macos-signing/minimum-evidence.mjs",
       "sha256": "461c5a7db2fc5cf0f1f3d0056cf8f658994cce399fbc02a0100102ca733c016d"
     },
@@ -1957,19 +1965,31 @@
     },
     {
       "path": "edition/release/oss-deltas.mjs",
-      "sha256": "ae368f2486a722891a0d9f361e298dc19ed5cc2b8567f42245f7aaa1df3ad1a4"
+      "sha256": "e520b1cb6b4d2ec75c42b6b45d5c39aadbb76ad4e0cdb36b01c95dd8698669a0"
     },
     {
       "path": "edition/release/oss-feed-inputs.mjs",
-      "sha256": "7bb0fda926983c15dfec319d2c573171cceab118e38b8e13ad107a3c88d830e1"
+      "sha256": "abbe69201e184bb5ee42d1c4b375036f5ee4b7f14038ed679d58b15ff5e09f56"
     },
     {
       "path": "edition/release/prepare-skills-snapshot.mjs",
       "sha256": "32d011f373e275fe72b350a1d8cb65727d709f72cf287cfb4d42802e1620c4c8"
     },
     {
+      "path": "edition/release/school-desktop.mjs",
+      "sha256": "9254858757196cf64de3f93c24e445278d83f9525837e77118c0d17bdc72af72"
+    },
+    {
+      "path": "edition/release/school-shell.mjs",
+      "sha256": "c179f0b234b5e1eb9fbc8b80c500e7279683ee185a5153a92333ed8f490794ed"
+    },
+    {
       "path": "edition/release/skills-files.mjs",
       "sha256": "dd758f5146bba55f2195ba8caa78a3254aed82cd1a97d0cc99ae2b778053a3b1"
+    },
+    {
+      "path": "edition/release/upgrade-content.mjs",
+      "sha256": "d54b8e515fc1ca36e48e0a5f0080f582e342b7e16f4f7d89833c6a808f26fbfb"
     },
     {
       "path": "edition/release/verify-content-feeds.mjs",
@@ -1993,7 +2013,7 @@
     },
     {
       "path": "edition/release/windows-signing/hosted.mjs",
-      "sha256": "0ff7a85da9fbf29d6db21325ad6c7cfa24e25f8a96781efbc19466bbde9c12b6"
+      "sha256": "ce9019cf5f5042e327a2fafb7ee8883140f546d0d23cc4b06c5fae4b8d6da9e5"
     },
     {
       "path": "edition/release/windows-signing/installed-candidate.mjs",
@@ -2013,7 +2033,7 @@
     },
     {
       "path": "edition/release/windows-signing/io.mjs",
-      "sha256": "1d72fbc419089d5e9be04ac5f24d43e3faa24f2263d52f372f85403664cf55db"
+      "sha256": "e5e72a86b1d52886b260486bd331b5b90b173a1481612544795b6a7c473cd92d"
     },
     {
       "path": "edition/release/windows-signing/local-batch.mjs",
@@ -2073,7 +2093,7 @@
     },
     {
       "path": "edition/release/windows-signing/sign-request.mjs",
-      "sha256": "5ae339cf1998cccaa15da4eb3f3c2f86d56c996a8bd0539abbd6694c41f4bd11"
+      "sha256": "b1e54dcbf278c3ae88eed9345339e01e1dbedf17d1ffe606384f17951b83e786"
     },
     {
       "path": "edition/release/windows-signing/tool.ps1",
@@ -2081,7 +2101,7 @@
     },
     {
       "path": "edition/release/windows-signing/tools.lock.json",
-      "sha256": "6912c8a4197aee1dd51a4137333ce09377207bd406651e265b8ffa8f5ddb0a90"
+      "sha256": "4c8a9d11f52972782893a3509b5bf35355c923693b9fd8b1805a4e4af72a09ce"
     },
     {
       "path": "edition/release/windows-signing/util.mjs",
@@ -2209,7 +2229,7 @@
     },
     {
       "path": "edition/test/linux.test.mjs",
-      "sha256": "524da33676e93d200fca45f07c7c6482615de8feb832f2bea8fd5ccad41b7f22"
+      "sha256": "ee326645ffa9dce57a01ed345f270def366afb828f0242f89ee5044a05e531bf"
     },
     {
       "path": "edition/test/macos-architecture.test.mjs",
@@ -2237,7 +2257,7 @@
     },
     {
       "path": "edition/test/oss-deltas.test.mjs",
-      "sha256": "f511f611038cb3c59e53a2f752dd08aa521adea9b457fa264b096eca28f145c2"
+      "sha256": "cec7c792276b34a464e95b9c32f67d8339ea8d602a805ca8504d22daf29f3c1d"
     },
     {
       "path": "edition/test/remote-configuration.test.mjs",
@@ -2264,6 +2284,10 @@
       "sha256": "974672d609447991208c1124334d84fbd0cafb21581f795b193f4f6c08037151"
     },
     {
+      "path": "edition/test/upgrade-content.test.mjs",
+      "sha256": "1b934d23a5f015e730e18529fa303215b867634236080757f9a3183f4059d50e"
+    },
+    {
       "path": "edition/test/website-pointers.test.mjs",
       "sha256": "b9502742d5c28ebecc4163fcbb782e6c51439f3601c246e038068cf538f1a96e"
     },
@@ -2281,7 +2305,7 @@
     },
     {
       "path": "edition/test/windows-signing.test.mjs",
-      "sha256": "ca66be564384015744b7de52127f7103c0d5b38211b97cb8b6dc959c6fbf8e4b"
+      "sha256": "b778a43322ed09a5c6a0f21057668d95fa3f294de61fd8a02e47f0b7385b49e5"
     },
     {
       "path": "edition/test/windows-upgrade/index.mjs",
@@ -2289,7 +2313,7 @@
     },
     {
       "path": "edition/test/windows-upgrade/inputs.mjs",
-      "sha256": "e79b3a374a99f017ba5dee4187f6023128084a020e768ffba81ffc0d38ae1e9e"
+      "sha256": "b87fbcc24b64ea2f8a6a11f8393388c437bf0dc79229d932bef7f1115d57fd8a"
     },
     {
       "path": "edition/test/windows-upgrade/installed.mjs",

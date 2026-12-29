@@ -34,22 +34,30 @@ export async function linuxSource(core, product) {
   return { parsed, expected }
 }
 
-// The first signed 0.4.16 snapshot is shared by all three platforms. rc.5
-// merges Office into one provider. Only its three bundled guides changed.
-// Validate the approved *whole* snapshot and each differing local guide.
-// A new delivery must match the assembly, including the file set.
+// rc.5 merges Office into one provider. The second snapshot only extends
+// the client range of the same 17 Skills, leaving all 37 files unchanged.
+// Pin both the complete signed snapshot and each differing local guide.
 const officeGuides = new Map([
   ['artifact-documents/SKILL.md', '95d3bcb516b2e825c28f09b47f4bd5c5b213c94483bbf5676e4b933dd90b3239'],
   ['artifact-presentations/SKILL.md', '801dcd01f3d7852c4f63f4074cd460612519253c233f8f856c5eee5e044cbbbd'],
   ['artifact-spreadsheets/SKILL.md', 'c7c75f83dd6852c32e771630535276d98e8e524ecc868ee0d1bbfeabc2513e0d'],
 ])
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
+export function reviewedOfficeSnapshot(identity, manifest) {
+  if (identity.dshVersion !== '0.3.0-rc.5') return false
+  const preview = identity.version.startsWith('0.5.0-dev.')
+  if (manifest.revision === 1) {
+    return preview && manifest.bundle.sha256 === 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9'
+  }
+  return (identity.version === '0.5.0' || preview) && manifest.revision === 2 &&
+    manifest.bundle.sha256 === '3b4eda46394235a17e3e24a4d3570cf8668307d7304a167781e1fe38fbebbc56'
+}
+
 export function checkLinuxSkills(files, snapshot, identity, manifest) {
   const delivered = new Map(snapshot.files.map(row => [row.path, Buffer.from(row.data, 'base64')]))
   assert.equal(delivered.size, snapshot.files.length)
   assert.equal(delivered.size, files.size)
-  const previous = identity.dshVersion === '0.3.0-rc.5' && identity.version.startsWith('0.5.0-dev.')
-    && manifest.revision === 1 && manifest.bundle.sha256 === 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9'
+  const previous = reviewedOfficeSnapshot(identity, manifest)
   for (const [path, bytes] of files) {
     const actual = delivered.get(path)
     assert.ok(actual?.length, 'Missing Skill: ' + path)

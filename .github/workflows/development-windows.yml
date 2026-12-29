@@ -208,7 +208,7 @@ jobs:
           if [[ "${{ matrix.script }}" == windows && "$DEVELOPMENT_BUILD" == false && "$DUAL_WINDOWS" == true ]]; then
             args+=(--portable-migration)
           fi
-          node core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
+          node --import ./institution/edition/release/school-desktop.mjs core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
       - name: Qualify the per-user Windows installer before requesting signatures
         if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.dual_windows == 'true'
         shell: bash

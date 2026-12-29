@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { cp, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { linuxDescriptor, linuxSource, checkLinuxSkills } from '../release/linux-feeds.mjs'
+import { linuxDescriptor, linuxSource, checkLinuxSkills, reviewedOfficeSnapshot } from '../release/linux-feeds.mjs'
 import { validateRun, validateRelease } from '../release/linux-append.mjs'
 import { withLinuxExamples } from '../release/linux-shell.mjs'
 
@@ -21,6 +21,20 @@ test('signed Linux Skills still require the same file set and reject unreviewed 
   assert.throws(check)
   snapshot.files.length = 0
   assert.throws(check)
+})
+
+test('0.5.0 recognizes only the reviewed, range-adjusted Office snapshot on rc.5', () => {
+  const app = { dshVersion: '0.3.0-rc.5', version: '0.5.0' }
+  const next = { revision: 2, bundle: { sha256: '3b4eda46394235a17e3e24a4d3570cf8668307d7304a167781e1fe38fbebbc56' } }
+  const first = { revision: 1, bundle: { sha256: 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9' } }
+  const preview = { ...app, version: '0.5.0-dev.20261228.1' }
+  assert.ok(reviewedOfficeSnapshot(app, next))
+  assert.ok(reviewedOfficeSnapshot(preview, first) && reviewedOfficeSnapshot(preview, next))
+  assert.ok(!reviewedOfficeSnapshot(app, first))
+  assert.ok(!reviewedOfficeSnapshot(app, { ...next, revision: 3 }))
+  assert.ok(!reviewedOfficeSnapshot(app, { ...next, bundle: first.bundle }))
+  assert.ok(!reviewedOfficeSnapshot({ ...app, version: '0.5.1' }, next))
+  assert.ok(!reviewedOfficeSnapshot({ ...app, dshVersion: '0.3.0' }, next))
 })
 
 test('school Linux seeds examples only after publisher initialization, leaving other layouts alone', async () => {

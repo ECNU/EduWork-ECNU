@@ -51,8 +51,26 @@ try {
   assert.equal(await personal.getByRole('button').count(), 0)
   assert.equal((await page.evaluate(() => window.fixture.state())).reads, 0)
   const action = school.getByRole('button', { name: '点赞', exact: true })
-  const dimensions = await action.evaluate(node => ({ background: getComputedStyle(node).backgroundColor, width: node.getBoundingClientRect().width, height: node.getBoundingClientRect().height, icon: node.querySelector('svg').getBoundingClientRect().width }))
-  assert.deepEqual(dimensions, { background: 'rgba(0, 0, 0, 0)', width: 28, height: 28, icon: 16 })
+  const assertActionSizes = async (delta = 0) => {
+    const dimensions = await school.locator('.ecnu-feedback-action').evaluateAll(buttons =>
+      buttons.map(button => {
+        const box = button.getBoundingClientRect(), icon = button.querySelector('svg').getBoundingClientRect()
+        return [box.width, box.height, icon.width, icon.height]
+      }))
+    const expected = [28 + delta, 28 + delta, 16 + delta, 16 + delta]
+    assert.deepEqual(dimensions, [expected, expected])
+  }
+  assert.equal(await action.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)')
+  await assertActionSizes()
+  // The desktop can inject the shared Button rules after the school plugin.
+  await page.addStyleTag({ content: primitives.outputFiles.find(file => file.path.endsWith('.css')).text })
+  await assertActionSizes()
+  for (const delta of [-2, 2, 4]) {
+    await school.evaluate((node, value) => node.style.setProperty('--dsh-content-font-delta', value + 'px'), delta)
+    await assertActionSizes(delta)
+  }
+  await school.evaluate(node => node.style.removeProperty('--dsh-content-font-delta'))
+  checks.push('both action icons match the chat row across CSS order and font sizes')
   await page.screenshot({ path: fileURLToPath(new URL('feedback-actions-light.png', output)), animations: 'disabled' })
   await action.hover(); assert.notEqual(await action.evaluate(node => getComputedStyle(node).backgroundColor), 'rgba(0, 0, 0, 0)')
   await page.mouse.move(0, 0); await page.evaluate(() => document.body.setAttribute('data-ds-dark-theme', ''))
@@ -75,6 +93,7 @@ try {
   await page.screenshot({ path: fileURLToPath(new URL('feedback-preview.png', output)), animations: 'disabled' })
   await dialog.getByRole('button', { name: '提交反馈' }).click(); await dialog.waitFor({ state: 'hidden' })
   await school.getByRole('button', { name: '撤回点踩' }).waitFor()
+  await assertActionSizes()
   const first = (await page.evaluate(() => window.fixture.state())).posts[0]
   assert.equal(first.session, 'local-session'); assert.equal(first.message, 'school-message'); assert.equal(first.action.favorite, -1); assert.equal(first.action.confirmed, true)
   assert.deepEqual(first.action.reason, ['回答不准确']); assert.equal(first.action.desc, '这部分需要核对。')
@@ -82,6 +101,8 @@ try {
   await school.getByRole('button', { name: '点赞', exact: true }).focus()
   await school.getByRole('button', { name: '撤回点踩' }).waitFor()
   await school.getByRole('button', { name: '点赞', exact: true }).click(); await dialog.getByRole('button', { name: '提交反馈' }).click()
+  await school.getByRole('button', { name: '撤回点赞' }).waitFor()
+  await assertActionSizes()
   await school.getByRole('button', { name: '撤回点赞' }).click()
   await school.getByRole('button', { name: '点赞', exact: true }).waitFor()
   assert.deepEqual((await page.evaluate(() => window.fixture.state())).posts.map(value => value.action.favorite), [-1, 1, 0])

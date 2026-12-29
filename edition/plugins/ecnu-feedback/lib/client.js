@@ -5022,8 +5022,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		//#endregion
 		//#region src/styles.ts
 		const styles = `
-.ecnu-feedback-action { width: 28px; height: 28px; padding: 0; color: var(--dsw-alias-label-secondary); }
-.ecnu-feedback-action[aria-pressed="true"] { color: var(--dsw-alias-label-primary); }
+/* Match the host's message actions even when compact Button styles load last. */
+button.ecnu-feedback-action {
+  width: calc(28px + var(--dsh-content-font-delta, 0px));
+  height: calc(28px + var(--dsh-content-font-delta, 0px));
+  padding: 6px;
+  color: var(--dsw-alias-label-tertiary);
+}
+button.ecnu-feedback-action > svg {
+  flex: none;
+  width: calc(16px + var(--dsh-content-font-delta, 0px));
+  height: calc(16px + var(--dsh-content-font-delta, 0px));
+}
+@media (hover: hover) {
+  button.ecnu-feedback-action:hover { color: var(--dsw-alias-label-secondary); }
+}
+button.ecnu-feedback-action[aria-pressed="true"] { color: var(--dsw-alias-label-primary); }
 .ecnu-feedback-action[aria-disabled="true"] { cursor: default; opacity: .4; }
 .ecnu-feedback-dialog.ecnu-feedback-dialog { width: min(488px, 100%); max-height: 100%; }
 .ecnu-feedback-content { min-height: 0; overflow: auto; }

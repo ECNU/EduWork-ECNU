@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -135,15 +135,23 @@ test('all shell inputs contain exactly one school adapter before the Host is pre
   }
 })
 test('Windows and Mac keep the CLI and wrap only its shell stage', async t => {
-  const dir = await temp(t)
-  await mkdir(join(dir, 'lib'))
+  const sandbox = await temp(t)
+  const coreRoot = join(sandbox, 'core')
+  const alias = join(sandbox, 'linked-core')
+  const dir = join(coreRoot, 'scripts')
+  await mkdir(join(dir, 'lib'), { recursive: true })
+  await symlink(coreRoot, alias, process.platform === 'win32' ? 'junction' : 'dir')
   await writeFile(join(dir, 'lib/stage-runner.mjs'), 'export const stage = definition => ({definition})')
   await writeFile(join(dir, 'lib/pinned-source-stages.mjs'), "export const pinnedSourceStages = () => [{name:'audit'},{name:'shell'}]")
   for (const platform of ['windows', 'macos']) {
     const cli = join(dir, 'ci-eduwork-' + platform + '-release.mjs')
     await writeFile(cli, `import { pinnedSourceStages } from './lib/pinned-source-stages.mjs'
-      const stages = pinnedSourceStages({coreRoot: import.meta.dirname + '/..'})
+      const stages = pinnedSourceStages({coreRoot: process.argv[2]})
       if (stages[0].name !== 'audit' || !stages[1].definition.clean.includes('school-shell-source')) throw Error('Missing school shell')`)
-    execFileSync(process.execPath, ['--import', new URL('../release/school-desktop.mjs', import.meta.url).href, cli])
+    const preload = new URL('../release/school-desktop.mjs', import.meta.url).href
+    const run = (file, root) => execFileSync(process.execPath, ['--import', preload, file, root], { stdio: 'pipe' })
+    run(cli, coreRoot)
+    run(join(alias, 'scripts', 'ci-eduwork-' + platform + '-release.mjs'), alias)
+    assert.throws(() => run(cli, sandbox), /AssertionError/)
   }
 })

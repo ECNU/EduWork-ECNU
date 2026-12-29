@@ -6,7 +6,7 @@ import { cp, mkdir, readFile, readdir, symlink } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { linuxFeeds, linuxSource } from './linux-feeds.mjs'
-import { buildLinuxShell } from './linux-shell.mjs'
+import { schoolStages } from './school-shell.mjs'
 
 const editionRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const [core, work, mode] = process.argv.slice(2)
@@ -125,11 +125,7 @@ async function acceptSchool(workspace) {
   await cp(join(output, 'result.json'), workspace.resolvePath('evidence-public/linux-appimage-acceptance.json'))
   await writeJSON(workspace.resolvePath('evidence-public/school.json'), { version, sourceIdentity, results, firstRun: true })
 }
-const sourceStages = directory => pinnedSourceStages({ coreRoot: directory, editionRoot, version })
-const sources = sourceStages(coreRoot).map(s => s.name !== 'shell' ? s : stage({ ...s.definition,
-  clean: ['shell', 'linux-shell-source'],
-  run: workspace => buildLinuxShell(workspace, coreRoot, scratch =>
-    sourceStages(scratch).find(entry => entry.name === 'shell').run(workspace)) }))
+const sources = schoolStages(pinnedSourceStages, stage, { coreRoot, editionRoot, version })
 const stages = [...sources, ...linux.filter(s =>
   mode === 'qualify' || ['desktop', 'native-inputs'].includes(s.name)).map(s => {
   if (s.name === 'desktop') return stage({ ...s.definition, run: packageSchool })

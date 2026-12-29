@@ -20,6 +20,12 @@ macOS 的学校 Developer ID 凭据可先通过独立的[签名与公证验收](
 
 桌面构建使用 `core.lock.json` 锁定的公版，以及公版 `config/desktop-build.json` 指定的 DSH 与编译依赖锁。学校 `edition/desktop-build.json` 声明平台签名配置目录和机构验证脚本，工作流不复制公版构建实现。
 
+### 学校桌面版升级时的内容同步
+
+Windows 和 macOS 通过 `--import ./institution/edition/release/school-desktop.mjs` 启动公版发行命令，Linux 在学校构建入口直接选择同一个 `schoolStages`。只有 shell 阶段使用独立临时目录。编译前核对原始入口摘要，编译后用 shell 收据核对实际入口。更新公版锁时需复审启动顺序与内容协议。
+
+识别到软件版本升高后，启动流程用当前订阅渠道并行检查学校配置和技能，网络请求共用 4 秒预算。已下载待生效的内容优先，沿用原有的验签、本地修改合并、启动确认和回退流程。网络异常时继续加载可用的本地内容。首次安装、历史数据导入和自定义来源沿用各自的启动逻辑。修改适配时运行 `node --test edition/test/upgrade-content.test.mjs`，并用上一正式版数据验证安装版、便携版和两个渠道的升级。
+
 构建与发布使用 Node.js 24.22.1，与公版随包运行时一致。旧的 Windows 单平台 PowerShell 发布工作流已退役；请使用下面的三平台候选及独立发布流程。
 
 运行 **Build ECNU desktop release candidates**，设置与公版基线匹配的版本、`platform=both`、`publish=false`，并提供已确认的发布说明；仅开发测试时改用下文的 `development=true`。版本决定更新渠道：`X.Y.Z` 为 stable；Alpha、Beta、RC 和日期 dev 版本为预发布。两者默认开启软件更新，由用户在设置中选择是否开启及接收渠道；关闭软件更新不影响签名配置更新。学校签名配置首次启动验证始终启用。常规升级只更新核心锁与装配配置，不新增工作流模式。

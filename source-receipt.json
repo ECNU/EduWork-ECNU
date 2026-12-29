@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-29T13:44:05.753Z",
-  "fileSetSHA256": "b0e6255bd7585f69806504862a2ef315f7e14ddc54d974eee94afa9fb3d0f14e",
+  "createdAt": "2026-12-29T20:35:08.702Z",
+  "fileSetSHA256": "13089a3d469fcce56c81112942f9419617d1062ceb241328e5d54f651bcfea35",
   "files": [
     {
       "path": ".gitattributes",
@@ -25,7 +25,7 @@
     },
     {
       "path": ".github/workflows/macos-signing-release.yml",
-      "sha256": "640dcf9759bc9db36df13365548b69263d7afc110726ba15114083f6902862b3"
+      "sha256": "c091b930a0e5f86b1e3fceab9b392603561573f964412f8af55fc6590eddbfbd"
     },
     {
       "path": ".github/workflows/oss-deltas.yml",
@@ -37,7 +37,7 @@
     },
     {
       "path": ".github/workflows/publish-macos-signing.yml",
-      "sha256": "c7ddff7bd7fc64a3168fd6be459393b5463be20e244a6577efe89e77d243a850"
+      "sha256": "841454c079442b997ba9f80290f861ac84b03ae44dea49097c35da208b0d61e1"
     },
     {
       "path": ".github/workflows/validate-local-web.yml",
@@ -1926,6 +1926,10 @@
     {
       "path": "edition/release/macos-signing/inputs/0.5.0-dev.20261228.1.json",
       "sha256": "bf2433a532268dc0647742e3abb41440facb81264c462f9945d509705683545c"
+    },
+    {
+      "path": "edition/release/macos-signing/inputs/0.5.0.json",
+      "sha256": "b3e16abacfaa767177b0bbbe6fa8143e9f95096902ccb9dc66183288c81013cc"
     },
     {
       "path": "edition/release/macos-signing/minimum-evidence.mjs",

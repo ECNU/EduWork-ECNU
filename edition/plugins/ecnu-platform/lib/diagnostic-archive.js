@@ -24,6 +24,50 @@ function events(text) {
   return output.slice(-250)
 }
 
+// Reconstruct a bounded typed summary. Never pass through a crash file,
+// free text, PID, app paths, console, raw logs or an entire input object.
+function crashFacts(data) {
+  if (data?.schemaVersion !== 1) return
+  const validTime = time => typeof time === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(time) &&
+    Number.isFinite(Date.parse(time)) && new Date(time).toISOString() === time
+  const release = value => typeof value === 'string' && /^\d{1,4}(?:\.\d{1,8}){1,3}(?:-(?:dev|rc|beta|alpha)(?:\.\d{1,8}){1,3})?$/.test(value)
+  const numbers = (row, keys) => Object.fromEntries(keys.filter(k => Number.isSafeInteger(row[k]) && row[k] >= 0).map(k => [k, row[k]]))
+  const select = (rows, n, fn) => Array.isArray(rows) ? rows.slice(0, n).filter(row => row && typeof row === 'object').map(fn).filter(Boolean) : []
+  function exit(row) {
+    if (Number.isInteger(row.code) && row.code >= -2147483648 && row.code <= 4294967295) return { code: row.code }
+    if (row.code === null && typeof row.signal === 'string' && /^SIG(?:ABRT|KILL|TERM|INT|SEGV|BUS|ILL|TRAP|FPE|HUP|QUIT|BREAK|SYS|PIPE|XCPU|XFSZ)$/.test(row.signal)) return { signal: row.signal }
+  }
+  const markers = values => Array.isArray(values) ? values.slice(0, 7).filter(v =>
+    ['heap-out-of-memory','fatal-error','allocation-failed','uncaught-exception','native-assertion','stack-overflow','disk-full'].includes(v)) : []
+  return {
+    reports: select(data.reports, 10, row => {
+      if (!validTime(row.time) || !['host','main','renderer','web-boot'].includes(row.source) || !['startup','running'].includes(row.phase)) return
+      const result = { time: row.time, source: row.source, phase: row.phase, ...exit(row) }
+      for (const key of ['version','electron','shellNode']) if (release(row[key])) result[key] = row[key]
+      result.indicators = markers(row.indicators)
+      return result
+    }),
+    hostExits: select(data.hostExits, 20, row => {
+      const status = exit(row)
+      if (!status || !validTime(row.time)) return
+      const result = { time: row.time, ...status, ...numbers(row, ['durationMs','freeBytes','totalBytes']) }
+      if (release(row.version)) result.version = row.version
+      result.stderrIndicators = markers(row.stderrIndicators)
+      if (typeof row.electronNode === 'boolean') result.electronNode = row.electronNode
+      if (typeof row.sample?.node === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(row.sample.node)) {
+        result.sample = { node: row.sample.node, ...numbers(row.sample, ['at','rss','heapUsed','heapTotal','heapLimit','external','arrayBuffers']) }
+      }
+      return result
+    }),
+    legacyHostExits: select(data.legacyHostExits, 20, row => {
+      const status = exit(row)
+      if (status && release(row.version)) status.version = row.version
+      if (status && validTime(row.startedAt)) status.startedAt = row.startedAt
+      return status
+    }),
+  }
+}
+
 export async function schoolArchive(bytes, clientVersion) {
   const source = await JSZip.loadAsync(bytes, { checkCRC32: true })
   const text = async name => new TextDecoder('utf-8', { fatal: true }).decode(await source.file(name).async('uint8array'))
@@ -36,6 +80,12 @@ export async function schoolArchive(bytes, clientVersion) {
     if (typeof value === 'string' && (version.test(value) || /^(win32|darwin|linux|arm64|x64|ia32)$/.test(value))) system[key] = value
   }
   const report = { version: clientVersion, system, configurationValid: summary.configuration?.valid === true }
+  if (source.file('metadata/crashes.json')) {
+    try {
+      const raw = await text('metadata/crashes.json')
+      if (raw.length <= 65536) report.crashes = crashFacts(JSON.parse(raw))
+    } catch { /* Optional diagnostic information may be absent or damaged. */ }
+  }
   const components = JSON.parse(await text('components.json'))
   report.components = components.filter(row => /^@(?:deepseek-ai|eduwork|chatecnu-work)\/[a-z0-9-]{1,80}$/.test(row.name)
     && typeof row.version === 'string' && version.test(row.version)).map(({ name, version }) => ({ name, version }))

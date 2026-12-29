@@ -101,7 +101,7 @@ function ReportButton({ submit }: { submit: Submit }) {
                   boxSizing: 'border-box', background: 'transparent', border: '1px solid var(--dsw-alias-border-l2, #8886)', color: 'inherit', fontFamily: 'inherit', fontSize: 14 }}
                 value={description} disabled={busy} readOnly={pending} onChange={e => setDescription(e.target.value)} />
             </label>
-            <div style={note}>包含版本、运行状态和错误码。不会附上对话、文档或完整日志。</div>
+            <div style={note}>包含版本、运行状态和错误码。如有异常退出记录，还会附上故障时间、退出原因线索和内存使用摘要。不会附上对话、文档或完整日志。</div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13 }}>
               <input type="checkbox" disabled={busy} checked={consent} onChange={e => setConsent(e.target.checked)} style={{ margin: 0, flexShrink: 0 }}/>
               同意将问题描述和诊断摘要发送给学校

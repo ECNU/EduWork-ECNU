@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-29T08:04:10.786Z",
-  "fileSetSHA256": "9e2348b0130d8c53266fde5bfe321f490b8d39d6fc30c080133597b30d56cde4",
+  "createdAt": "2026-12-29T08:07:22.636Z",
+  "fileSetSHA256": "d7f9366377cd06296b06612960fe9165d65c984440c764858ea25a1a3653fea0",
   "files": [
     {
       "path": ".gitattributes",
@@ -1981,7 +1981,7 @@
     },
     {
       "path": "edition/release/upgrade-content.mjs",
-      "sha256": "90c13d779087c0a868a7058477bd431005e632641b61d5db216a6847bdaa32df"
+      "sha256": "d54b8e515fc1ca36e48e0a5f0080f582e342b7e16f4f7d89833c6a808f26fbfb"
     },
     {
       "path": "edition/release/verify-content-feeds.mjs",
@@ -2277,7 +2277,7 @@
     },
     {
       "path": "edition/test/upgrade-content.test.mjs",
-      "sha256": "c992d970a6282a366ad26d4103b6e0cdb2b936e3b8debbcde38360f438711bf7"
+      "sha256": "ed5d63ef28b5a039bb4f3018fe7067aa86063c471adf5dc4781f48efeea5df9a"
     },
     {
       "path": "edition/test/website-pointers.test.mjs",

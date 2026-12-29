@@ -45,6 +45,7 @@ async function fixture(t, previous = '0.4.16') {
       for (const f of [m.configurationFeed, m.skillsFeed]) {
         f.state.trial = f.state.pending
         f.view.state = 'current'
+        if (f.preparedMessage) f.view.message = f.preparedMessage
       }
       return 'prepared'
     } }
@@ -82,11 +83,18 @@ test('keep a staged update and respect disabled or unavailable Skills', async t 
   for (const state of ['blocked', 'pending', 'disabled', 'enrolling']) {
     const { manager: m, publisher, run } = await fixture(t)
     if (state === 'blocked') m.skillsBlocked = true
-    if (state === 'pending') m.skillsFeed.state.pending = 'existing'
+    if (state === 'pending') {
+      m.skillsFeed.state.pending = 'existing'
+      m.skillsFeed.preparedMessage = '缓存内容不可用，已恢复软件内置内容'
+    }
     if (state === 'disabled') m.skillsFeed.snapshot = () => ({ enabled: false })
     if (state === 'enrolling') publisher.adoptingSkills = true
     assert.equal(await run(), 'prepared')
     assert.deepEqual(m.skillsFeed.calls, [])
+    if (state === 'pending') {
+      assert.equal(m.skillsFeed.state.trial, 'existing')
+      assert.equal(m.skillsFeed.view.message, '')
+    }
     assert.equal(m.configurationFeed.state.trial, 'signed')
   }
 })
@@ -100,6 +108,15 @@ test('one network or compatibility failure does not discard the other feed', asy
     assert.equal(m.skillsFeed.state.trial, 'signed')
   }
 })
+test('replace superseded cache warnings but retain a conflict notice', async t => {
+  const { manager: m, run } = await fixture(t)
+  m.configurationFeed.preparedMessage = '已保留本地配置修改'
+  m.skillsFeed.preparedMessage = '缓存内容不可用，已恢复软件内置内容'
+  await run()
+  assert.equal(m.configurationFeed.view.message, '已保留本地配置修改')
+  assert.equal(m.skillsFeed.view.message, '')
+})
+
 test('cancellation prevents subsequent downloads and activation', async t => {
   const { manager: m, context, options, run } = await fixture(t)
   options.cancelled = () => m.skillsFeed.calls.length > 0

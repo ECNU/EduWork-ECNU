@@ -29,7 +29,11 @@ export async function prepareSchoolContent(manager, publisher, options, context)
   const signal = AbortSignal.timeout(4000)
   const checks = new Map()
   await Promise.all(feeds.map(async feed => {
-    if (!feed.snapshot().enabled || feed.state.pending || options.cancelled()) return
+    if (!feed.snapshot().enabled || options.cancelled()) return
+    if (feed.state.pending) {
+      checks.set(feed, { state: 'ready' })
+      return
+    }
     let result = await feed.check({ signal })
     if (result.state === 'available' && !signal.aborted && !options.cancelled())
       result = await feed.download({ signal })
@@ -40,10 +44,14 @@ export async function prepareSchoolContent(manager, publisher, options, context)
   // A download staged and applied within this same start needs no restart.
   // Keep any newer message (e.g. preserved local edits) from prepare().
   for (const [feed, result] of checks) {
-    if (feed.view.state !== 'current' || feed.view.message !== result.message) continue
-    if (result.state === 'ready' && feed.state.trial) feed.view.message = ''
-    else if (['error', 'requires_software', 'available'].includes(result.state) && !feed.state.trial)
+    if (feed.view.state !== 'current') continue
+    const staleCache = feed.view.message === '缓存内容不可用，已恢复软件内置内容'
+    if (result.state === 'ready' && feed.state.trial) {
+      if (staleCache || feed.view.message === result.message) feed.view.message = ''
+    } else if (['error', 'requires_software', 'available'].includes(result.state) && !feed.state.trial) {
       feed.view.state = result.state
+      if (staleCache && result.message) feed.view.message = result.message
+    }
   }
   return content
 }

@@ -155,6 +155,8 @@ export async function run({work, oldZip, setup, version, from, core, record}) {
   const desktop = await read(join(installed, desktopFile))
   assert.equal(desktop.productVersion, version)
   assert.equal(desktop.dataLayout, 'installed')
+  assert.equal((await read(join(installed, 'resources/product/assembly.json'))).runtimeLayout, 'asar-dsh')
+  await assert.rejects(readFile(join(installed, 'resources/product/d/package.json')), {code:'ENOENT'})
   assert.equal(desktop.distribution, distribution)
   await data.unchanged()
   await data.imported(receipt)

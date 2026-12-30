@@ -5668,7 +5668,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 								}),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 									style: note,
-									children: "包含版本、运行状态和错误码。不会附上对话、文档或完整日志。"
+									children: "包含版本、运行状态和错误码。如有异常退出记录，还会附上故障时间、退出原因线索和内存使用摘要。不会附上对话、文档或完整日志。"
 								}),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("label", {
 									style: {

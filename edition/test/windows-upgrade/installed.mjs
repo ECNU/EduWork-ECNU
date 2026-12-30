@@ -67,6 +67,13 @@ async function checkLayout(version) {
   assert.equal(settings.updates.url, feedURL)
   assert.equal(settings.updates.defaultPolicy, installerPolicy(version).releaseChannel)
   assert.equal((await json(join(app, 'release.json'))).version, version)
+  if (version === '0.5.1') {
+    const root = join(app, 'resources/product')
+    assert.equal((await json(join(root, 'assembly.json'))).runtimeLayout, 'asar-dsh')
+    assert((await lstat(join(root, 'app.asar'))).isFile())
+    assert((await lstat(join(root, 'app.asar.unpacked/dsh'))).isDirectory())
+    await assert.rejects(lstat(join(root, 'd')), {code:'ENOENT'})
+  }
   const yaml = await readFile(join(app, 'resources/app-update.yml'), 'utf8')
   assert(yaml.split(/\r?\n/).includes('url: ' + JSON.stringify(feedURL)))
   for (const file of [join(dirname(state), distribution + '.portable-migration.json'),
@@ -121,7 +128,7 @@ export async function acceptLaunch(log, version, previous, updated) {
   throw Error('Timed out waiting for the installed desktop')
 }
 
-export async function run({oldSetup, setup, version, from, record}) {
+export async function run({oldSetup, setup, intermediate, version, from, record}) {
   const {app, state} = roots()
   assert.equal(basename(oldSetup), setupFile(from))
   assert.equal(basename(setup), setupFile(version))
@@ -149,7 +156,7 @@ export async function run({oldSetup, setup, version, from, record}) {
     $entry = Find-InstalledLink $menu $true
     Invoke-Item -LiteralPath $entry
   `)
-  const old = await acceptLaunch(log, from, null, false)
+  let previous = await acceptLaunch(log, from, null, false)
   await checkShortcuts()
   const baseline = await readFile(config)
   const home = join(profile, 'dsh'), workspace = join(state, 'workspaces/qa')
@@ -161,7 +168,7 @@ export async function run({oldSetup, setup, version, from, record}) {
   const history = await seedHistory(app, home, workspace, 'session-installed-upgrade')
   const before = await readFile(history)
   assert(before.length > 0)
-  async function preserved() {
+  async function preserved(version) {
     await checkLayout(version)
     await checkShortcuts()
     assert((await readFile(history)).subarray(0, before.length).equals(before), 'Session history lost or rewritten')
@@ -171,21 +178,25 @@ export async function run({oldSetup, setup, version, from, record}) {
   // Reproduce quitAndInstall(false, true) at the NSIS boundary. No /S, /D,
   // migration switch, feed redirection, or live release download. Wait for
   // Setup itself only, since its relaunched desktop must remain alive.
-  record('installed-update', {from, version, desktopShortcut: 'user-created'})
-  await windows(`
-    $p = Start-Process -WindowStyle Hidden -FilePath $env:QA_SETUP -ArgumentList '--updated','--force-run' -PassThru
-    if (!$p.WaitForExit(600000) -or $p.ExitCode -ne 0) { throw 'NSIS update failed' }
-  `, {QA_SETUP: setup})
-  const current = await acceptLaunch(log, version, old, true)
-  await preserved()
-  record('installed-restart', {version, autoLaunch: true})
-  await windows(links + `
-    $entry = Find-InstalledLink $desktop $false
-    Invoke-Item -LiteralPath $entry
-  `)
-  await acceptLaunch(log, version, current, false)
-  await preserved()
-  return {from, version, route: 'installed-nsis', autoLaunch: true, desktopRestart: true,
+  const steps = intermediate ? [['0.5.0', intermediate], [version, setup]] : [[version, setup]]
+  for (const [version, setup] of steps) {
+    assert.equal(basename(setup), setupFile(version))
+    record('installed-update', {from, version, desktopShortcut: 'user-created'})
+    await windows(`
+      $p = Start-Process -WindowStyle Hidden -FilePath $env:QA_SETUP -ArgumentList '--updated','--force-run' -PassThru
+      if (!$p.WaitForExit(600000) -or $p.ExitCode -ne 0) { throw 'NSIS update failed' }
+    `, {QA_SETUP: setup})
+    const current = await acceptLaunch(log, version, previous, true)
+    await preserved(version)
+    record('installed-restart', {version, autoLaunch: true})
+    await windows(links + `
+      $entry = Find-InstalledLink $desktop $false
+      Invoke-Item -LiteralPath $entry
+    `)
+    previous = await acceptLaunch(log, version, current, false)
+    await preserved(version)
+  }
+  return {from, version, route: intermediate ? 'installed-chain' : 'installed-nsis', hops: steps.map(s=>s[0]), autoLaunch: true, desktopRestart: true,
     startMenu: true, desktopShortcut: 'user-created', history: true, attachment: true, workspace: true,
     configurationPreserved: true, migration: false}
 }

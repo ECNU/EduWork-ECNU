@@ -19,8 +19,9 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), { stat
 const defaults = { origin: base, profileID: 'school', diagnosticReports: true }
 const owner = accountID => ({ profileID: 'school', accountID, scopes })
 const schema = descriptors.find(row => row.method === 'platformDiagnostics')
-async function sample() {
+async function sample(crashes) {
   const zip = new JSZip()
+  if (crashes !== undefined) zip.file('metadata/crashes.json', crashes)
   zip.file('summary.json', JSON.stringify({ product: 'EduWork', version: '0.4.16', shell: 'electron',
     system: { platform: 'win32', arch: 'x64', node: '24.0.0', release: 'sensitive' },
     configuration: { valid: true, secret: 'sensitive' }, privacy: { includesProjectFiles: false, includesCredentialStore: false },
@@ -129,6 +130,50 @@ test('filtered ZIP, exact bytes and SHA, POST grant, one-time ticket and checkin
   assert.equal((await f.open()).state, 'ready')
   assert.equal(f.exports, 1)
 })
+async function submittedSummary(t, crashes) {
+  const f = fixture(t)
+  f.collect = () => sample(crashes)
+  await f.open()
+  assert.deepEqual(await f.run(), { state: 'checking', reportID: 'case_1' })
+  const zip = await JSZip.loadAsync(f.calls.find(call => call.url === upload).init.body, { checkCRC32: true })
+  assert.deepEqual(Object.keys(zip.files).sort(), ['host-previous.log', 'host.log', 'summary.log'])
+  const summary = await zip.file('summary.log').async('text')
+  assert.doesNotMatch(summary, /sensitive|private|token|pid|stack|document\.pdf/i)
+  return JSON.parse(summary)
+}
+
+test('school report reconstructs typed crash and memory evidence without copying raw diagnostics', async t => {
+  const time = '2026-12-01T10:11:12.000Z'
+  const sample = { at: Date.parse(time) - 1000, node: '24.1.0', rss: 120, heapUsed: 45 }
+  const result = await submittedSummary(t, JSON.stringify({
+    schemaVersion: 1, path: 'private', reports: [
+      { source: 'host', phase: 'running', time, version: '0.5.0', code: 5, shellPid: 88, stack: 'private',
+        indicators: ['fatal-error', 'sensitive'], electron: '1.2-private.1' },
+      { source: 'private', phase: 'running', time }, { source: 'main', phase: 'startup', time: '2026-02-31T00:00:00.000Z' },
+    ],
+    hostExits: [
+      { time, pid: 51, durationMs: 124, code: null, signal: 'SIGTERM', freeBytes: -3, totalBytes: 'private',
+        stderrIndicators: ['heap-out-of-memory', 'private'], sample: { ...sample, heapTotal: 'private', external: 2.5, token: 'sensitive' } },
+      { time, code: 4294967296 }, { time, code: null, signal: 'SIGPRIVATE' },
+    ],
+    legacyHostExits: [{ startedAt: time, code: -1073741819, version: '0.4.16', message: 'document.pdf' }],
+  }))
+  assert.deepEqual(result.crashes, {
+    reports: [{ time, source: 'host', phase: 'running', version: '0.5.0', code: 5, indicators: ['fatal-error'] }],
+    hostExits: [{ time, signal: 'SIGTERM', durationMs: 124, stderrIndicators: ['heap-out-of-memory'], sample }],
+    legacyHostExits: [{ startedAt: time, code: -1073741819, version: '0.4.16' }],
+  })
+})
+
+test('old, malformed, unknown and oversized crash sections do not block submission', async t => {
+  for (const data of [undefined, '{', '{"schemaVersion":2}', ' '.repeat(65536) + '{"schemaVersion":1}']) {
+    assert.equal((await submittedSummary(t, data)).crashes, undefined)
+  }
+  const rows = Array(40).fill({ time: '2026-12-01T10:11:12.000Z', source: 'renderer', phase: 'startup', code: 0 })
+  const { crashes } = await submittedSummary(t, JSON.stringify({ schemaVersion: 1, reports: rows, hostExits: rows, legacyHostExits: rows }))
+  assert.deepEqual([crashes.reports.length, crashes.hostExits.length, crashes.legacyHostExits.length], [10, 20, 20])
+})
+
 test('lost create replays identical JSON, lost upload checks original report then reuses original bytes', async t => {
   const f = fixture(t)
   let count = 0

@@ -62,7 +62,7 @@ export async function prepare({root, scenario, from, record}) {
   const version = process.env.TARGET_VERSION || (await readdir(join(editionRoot, 'edition/release/macos-signing/inputs')))
     .map(name => name.replace(/\.json$/, '')).filter(hasWindowsInstaller)
     .sort(compareVersions).at(-1)
-  assert.equal(version, '0.5.0', 'Only a signed candidate for this exact stable version is eligible')
+  assert.equal(version, '0.5.1', 'Only a signed candidate for this exact stable version is eligible')
   assert(hasWindowsInstaller(version))
   if (scenario === 'migrate') assert.equal(from, version)
   else assert(compareVersions(version, from) > 0)
@@ -94,20 +94,29 @@ export async function prepare({root, scenario, from, record}) {
     record('verified-same-version', {zip: receipt.asset.name, version, candidateFiles: files.length})
     return {core: coreRoot(), version, from, setup, oldZip}
   }
-  const old = await readReviewedRelease(from)
-  const published = await github.request('/releases/' + old.releaseId)
-  assert.equal(published.draft, false)
-  assert.equal(published.tag_name, 'v' + from)
-  const installed = scenario === 'installed'
-  const name = installed ? setupFile(from) : 'EduWork-ECNU-' + from + '-windows-x64-electron.zip'
-  const asset = checkedAsset(old, name)
-  const live = checkedAsset(published, name)
-  assert.equal(live.id, asset.id)
-  assert.equal(live.digest, asset.digest)
-  const original = join(root, name)
-  await release.download(asset, original)
-  if (installed) await verifySetup(original, policy)
-  record('verified', {name, digest: asset.digest, candidateFiles: files.length})
-  return {core: coreRoot(), version, from, setup, [installed ? 'oldSetup' : 'oldZip']: original,
+  const installed = scenario === 'installed' || scenario === 'chain'
+  async function baseline(from) {
+    const old = await readReviewedRelease(from)
+    const published = await github.request('/releases/' + old.releaseId)
+    assert.equal(published.draft, false)
+    assert.equal(published.tag_name, 'v' + from)
+    const name = installed ? setupFile(from) : 'EduWork-ECNU-' + from + '-windows-x64-electron.zip'
+    const asset = checkedAsset(old, name)
+    const live = checkedAsset(published, name)
+    assert.equal(live.id, asset.id)
+    assert.equal(live.digest, asset.digest)
+    const original = join(root, name)
+    await release.download(asset, original)
+    if (installed) await verifySetup(original, policy)
+    record('verified', {name, digest: asset.digest, candidateFiles: files.length})
+    return original
+  }
+  const original = await baseline(from)
+  let intermediate
+  if (scenario === 'chain') {
+    assert.equal(from, '0.4.16')
+    intermediate = await baseline('0.5.0')
+  }
+  return {core: coreRoot(), version, from, setup, intermediate, [installed ? 'oldSetup' : 'oldZip']: original,
     portableSetup: join(directory, receipt.setupExecutable.name), zip: join(directory, receipt.asset.name)}
 }

@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { hasWindowsInstaller, outerTargets, setupFile, feedURL } from '../release/windows-signing/installed-id.mjs'
 import { prepareInstalledProfile } from './installed-browser-profile.mjs'
+import { checkInstalledInventory, nativeInputs } from '../release/windows-signing/native-inputs.mjs'
 import { projectLayout, signedFeed } from '../release/windows-signing/installed-candidate.mjs'
 import { validateInstalledFeed } from '../release/windows-signing/installed-validation.mjs'
 import { fileIdentity } from '../release/windows-signing/operations.mjs'
@@ -58,15 +59,36 @@ test('a fresh installed browser smoke completes both first-run gates before laun
   await assert.rejects(prepareInstalledProfile(params),/installed/)
 })
 
+test('installed inventory accepts only the exact remapping of signed runtime files', () => {
+  const policy={thumbprint:'fixture'}, signed=[]
+  const rows=[...nativeInputs.values()].map(({path,status,sha256})=>{
+    if(status==='NotSigned') {
+      sha256='b'.repeat(64)
+      signed.push({path,sha256})
+    }
+    return {path:path.replace('resources/product/d/','resources/product/app.asar.unpacked/dsh/'),
+      status:'Valid',thumbprint:policy.thumbprint,sha256}
+  })
+  checkInstalledInventory(rows,policy,signed)
+  const one=rows.find(row=>row.path.includes('/app.asar.unpacked/dsh/'))
+  assert.ok(one)
+  for(const changes of [{status:'NotSigned'},{sha256:'0'.repeat(64)},
+    {path:one.path.replace('app.asar.unpacked/dsh/','d/')},{path:one.path.replace('dsh/','other/')}]) {
+    assert.throws(()=>checkInstalledInventory(rows.map(row=>row===one?{...row,...changes}:row),policy,signed))
+  }
+  assert.throws(()=>checkInstalledInventory([...rows,one],policy,signed))
+})
+
 test('Electron Node and the signed browser launcher survive installed projection',
   {skip:!process.env.EDUWORK_CORE_ROOT},async t=>{
   const root=await fixture(t),app=join(root,'portable'),target=join(root,'installed')
-  const version='0.5.0-dev.20261226.1',meta={version,distribution}
+  const version='0.5.0-dev.20261226.1',meta={version,distribution,dshVersion:'0.2.2-rc.3'}
   const base={distribution,productName:'EduWork@ECNU',productVersion:version,configurationOwnership:'publisher',
     portableMigration:true,updateChannel:'publisher-bootstrap',node:'../../EduWork-Electron.exe',
     nodeBin:'../runtime/bin',browser:'../runtime/EduWork-Browser.exe'}
   await writeJSON(join(app,'resources/app/eduwork.desktop.json'),base)
   await writeJSON(join(app,'release.json'),{...meta,automaticUpdates:true,nodeRuntime:'electron'})
+  await writeJSON(join(app,'resources/product/assembly.json'),meta)
   await mkdir(join(app,'resources/runtime/bin'),{recursive:true})
   const files=['EduWork-Electron.exe','resources/runtime/bin/node.cmd','resources/runtime/EduWork-Browser.exe']
   for (const path of files.slice(0,2)) await writeFile(join(app,path),path)
@@ -91,6 +113,7 @@ test(policy+' installed projection preserves native and bootstrap files without 
     portableMigration:true,updateChannel:'publisher-bootstrap'}
   await writeJSON(join(app,'resources/app/eduwork.desktop.json'),base)
   await writeJSON(join(app,'release.json'),{...meta,automaticUpdates:true,dshVersion:'0.2.2-rc.3'})
+  await writeJSON(join(app,'resources/product/assembly.json'),{...meta,dshVersion:'0.2.2-rc.3'})
   await writeJSON(join(app,'RELEASE-MANIFEST.json'),{version,files:[]})
   for(const file of ['ChatECNU-Work.exe','EduWork.exe','EduWork-Electron.exe','resources/test.node','resources/app/package.json']){
     await writeFile(join(app,file),'fixture')

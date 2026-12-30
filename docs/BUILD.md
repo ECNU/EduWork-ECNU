@@ -22,9 +22,9 @@ macOS 的学校 Developer ID 凭据可先通过独立的[签名与公证验收](
 
 ### 学校桌面版升级时的内容同步
 
-Windows 和 macOS 通过 `--import ./institution/edition/release/school-desktop.mjs` 启动公版发行命令，Linux 在学校构建入口直接选择同一个 `schoolStages`。只有 shell 阶段使用独立临时目录。编译前核对原始入口摘要，编译后用 shell 收据核对实际入口。更新公版锁时需复审启动顺序与内容协议。
+从 0.5.1 开始，三平台直接使用公版的发行引导。Linux 仅在独立的 shell 副本中保留示例文件初始化，编译前后核对入口与收据。识别到软件版本升高后，配置和技能按订阅渠道并行检查，共用 4 秒网络预算。已下载的内容优先生效。网络异常时沿用本地兼容内容，下一次同渠道启动时补查曾经断网的组件。关闭的组件和自定义来源保留原有设置。设置 `EDUWORK_CORE_ROOT` 后运行 `node --test edition/test/upgrade-content.test.mjs`，并在公版目录运行 `node --test dsh-host/test/publisher-bootstrap.test.mjs`。
 
-识别到软件版本升高后，启动流程用当前订阅渠道并行检查学校配置和技能，网络请求共用 4 秒预算。已下载待生效的内容优先，沿用原有的验签、本地修改合并、启动确认和回退流程。网络异常时继续加载可用的本地内容。首次安装、历史数据导入和自定义来源沿用各自的启动逻辑。修改适配时运行 `node --test edition/test/upgrade-content.test.mjs`，并用上一正式版数据验证安装版、便携版和两个渠道的升级。
+Windows 便携版保留 `resources/product/d`。安装版只在独立副本上调用公版 `finalizeWindowsInstalledLayout`，先封装 `app.asar/dsh` 再生成安装清单。外层请求和最终验收都按公版锁检出 DSH，复用同一版本的构建器。将解包的原生文件映射回便携路径核对签名及摘要，两次派生的安装清单必须完全一致。免签预检同样执行安装、桌面启动与卸载，仅发布候选保留后续签名输入。
 
 构建与发布使用 Node.js 24.22.1，与公版随包运行时一致。旧的 Windows 单平台 PowerShell 发布工作流已退役；请使用下面的三平台候选及独立发布流程。
 

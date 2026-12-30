@@ -205,12 +205,12 @@ jobs:
             args+=(--release-notes-file "$RELEASE_NOTES")
             if [[ "$RELEASE_NOTES_APPROVED" == true ]]; then args+=(--release-notes-approved); fi
           fi
-          if [[ "${{ matrix.script }}" == windows && "$DEVELOPMENT_BUILD" == false && "$DUAL_WINDOWS" == true ]]; then
+          if [[ "${{ matrix.script }}" == windows && "$DUAL_WINDOWS" == true ]]; then
             args+=(--portable-migration)
           fi
-          node --import ./institution/edition/release/school-desktop.mjs core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
+          node core/scripts/ci-eduwork-${{ matrix.script }}-release.mjs "${args[@]}"
       - name: Qualify the per-user Windows installer before requesting signatures
-        if: matrix.script == 'windows' && !inputs.development && needs.policy.outputs.dual_windows == 'true'
+        if: matrix.script == 'windows' && needs.policy.outputs.dual_windows == 'true'
         shell: bash
         env:
           EDUWORK_CORE_ROOT: ${{ github.workspace }}/core

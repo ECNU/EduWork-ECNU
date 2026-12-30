@@ -23,7 +23,7 @@ test('signed Linux Skills still require the same file set and reject unreviewed 
   assert.throws(check)
 })
 
-test('0.5.0 recognizes only the reviewed, range-adjusted Office snapshot on rc.5', () => {
+test('0.5.0 and 0.5.1 recognize only the reviewed, range-adjusted Office snapshot on rc.5', () => {
   const app = { dshVersion: '0.3.0-rc.5', version: '0.5.0' }
   const next = { revision: 2, bundle: { sha256: '3b4eda46394235a17e3e24a4d3570cf8668307d7304a167781e1fe38fbebbc56' } }
   const first = { revision: 1, bundle: { sha256: 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9' } }
@@ -33,7 +33,9 @@ test('0.5.0 recognizes only the reviewed, range-adjusted Office snapshot on rc.5
   assert.ok(!reviewedOfficeSnapshot(app, first))
   assert.ok(!reviewedOfficeSnapshot(app, { ...next, revision: 3 }))
   assert.ok(!reviewedOfficeSnapshot(app, { ...next, bundle: first.bundle }))
-  assert.ok(!reviewedOfficeSnapshot({ ...app, version: '0.5.1' }, next))
+  assert.ok(reviewedOfficeSnapshot({ ...app, version: '0.5.1' }, next))
+  assert.ok(!reviewedOfficeSnapshot({ ...app, version: '0.5.1' }, first))
+  assert.ok(!reviewedOfficeSnapshot({ ...app, version: '0.5.2' }, next))
   assert.ok(!reviewedOfficeSnapshot({ ...app, dshVersion: '0.3.0' }, next))
 })
 

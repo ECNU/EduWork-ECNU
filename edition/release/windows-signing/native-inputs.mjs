@@ -18,6 +18,17 @@ export function requiresCoverage(version) {
   return +major > 0 || +minor > 4 || (+minor === 4 && +patch >= 16)
 }
 
+// Only the DSH tree moves. Refuse a loose duplicate even if its bytes match.
+export function checkInstalledInventory(rows, policy, signed) {
+  const unpacked='resources/product/app.asar.unpacked/dsh/'
+  const mapped=rows.map(row=>{
+    assert(!row.path.startsWith('resources/product/d/'), 'Unexpected loose runtime')
+    return row.path.startsWith(unpacked)
+      ? {...row,path:'resources/product/d/'+row.path.slice(unpacked.length)} : row
+  })
+  checkInventory(mapped,'delivered',policy,signed)
+}
+
 export function checkInventory(rows, phase, policy, signed = []) {
   assert(['source','delivered'].includes(phase))
   assert.equal(rows.length, files.length, 'Native input count changed')

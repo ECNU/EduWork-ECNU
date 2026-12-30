@@ -37,9 +37,21 @@ if (process.platform === 'win32') {
   product = join(app, 'Contents/Resources/product'); executable = join(app, 'Contents/MacOS/Electron')
 }
 const identity = await json(join(product, 'assembly.json'))
+const { productRuntimeRelativePath, productRuntimeLayout, RUNTIME_LAYOUT_ASAR_DSH } =
+  await import(pathToFileURL(join(core, 'dsh-host/runtime-layout.mjs')))
+const packed = productRuntimeLayout(identity) === RUNTIME_LAYOUT_ASAR_DSH
+assert.equal(packed, Boolean(installedApp), 'Only the Windows installed product uses ASAR')
+// Run the probes with the archive-aware loader. The desktop itself must
+// never inherit Node mode, including when launched from this child.
+if (packed && !process.versions.electron) {
+  const { run } = await import(pathToFileURL(join(core, 'scripts/lib/build-util.mjs')))
+  await run(executable, process.argv.slice(1), { env: { ELECTRON_RUN_AS_NODE: '1' } })
+  process.exit(0)
+}
+const runtime = join(product, productRuntimeRelativePath(identity))
 assert.equal(identity.distribution, 'eduwork-chatecnu')
 // The candidate must contain the reviewed overlay before testing its behavior.
-assert.deepEqual(await readFile(join(product, 'd/node_modules/@eduwork/dsh-browser-upstream/lib/sidebar-client.js')),
+assert.deepEqual(await readFile(join(runtime, 'node_modules/@eduwork/dsh-browser-upstream/lib/sidebar-client.js')),
   await readFile(new URL('../adapters/browser/overlay/lib/sidebar-client.js', import.meta.url)))
 const output = join(candidate, 'browser-desktop-acceptance')
 const evidence = join(candidate, 'evidence-public/browser-desktop')
@@ -82,7 +94,7 @@ try {
   // CDP exposes the window before the renderer mounts. Finish startup within
   // the same launch budget before starting the core's timed UI interactions.
   phase = 'workbench-startup'
-  const { chromium } = createRequire(join(product, 'd/package.json'))('playwright-core')
+  const { chromium } = createRequire(join(runtime, 'package.json'))('playwright-core')
   await waitForWorkbench(chromium, cdp, identity.brand.product.name, deadline)
   console.log('School workbench ready for full desktop acceptance')
   phase = 'full-desktop'

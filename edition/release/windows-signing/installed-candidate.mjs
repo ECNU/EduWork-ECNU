@@ -23,8 +23,8 @@ const hosted = () => {
   assert.equal(process.env.GITHUB_EVENT_NAME,'workflow_dispatch')
 }
 
-export async function projectLayout(portable, candidate, receipt) {
-  const {installedUpdateFeed, installedUpdateYAML, desktopAppPackage, writeInstalledManifest} =
+export async function projectLayout(portable, candidate, receipt, upstream) {
+  const {installedUpdateFeed, installedUpdateYAML, desktopAppPackage, finalizeWindowsInstalledLayout} =
     await coreModule('dsh-electron/scripts/assemble-windows.mjs')
   const {version}=receipt
   const app=await json(join(portable,'resources/app/eduwork.desktop.json'))
@@ -68,7 +68,7 @@ export async function projectLayout(portable, candidate, receipt) {
   await writeJSON(join(candidate,'resources/app/eduwork.desktop.json'),app)
   await writeJSON(join(candidate,'resources/app/package.json'),desktopAppPackage({identity:release,version,dataLayout:'installed'}))
   await writeFile(join(candidate,'README.txt'),['EduWork@ECNU '+version,'Run EduWork-Electron.exe. Data: %LOCALAPPDATA%\\EduWork\\'+distribution,''].join('\r\n'),{flag:'wx'})
-  await writeInstalledManifest({output:candidate,version,distribution})
+  await finalizeWindowsInstalledLayout({output:candidate,upstream,version,distribution})
   return candidate
 }
 
@@ -77,7 +77,7 @@ export async function buildInstalled({portable,receipt,work,destination,uninstal
   assert(upstream,'Installer UI requires the core-pinned DSH checkout')
   const {version,coreCommit}=receipt
   await mkdir(work)
-  const candidate=await projectLayout(portable,join(work,'app'),receipt)
+  const candidate=await projectLayout(portable,join(work,'app'),receipt,upstream)
   const installedReceipt=join(work,'installed.json')
   await writeJSON(installedReceipt,{schemaVersion:1,kind:'eduwork-windows-installed-candidate',
     version,coreCommit,distribution,checks:{installedAssembly:'passed'}})

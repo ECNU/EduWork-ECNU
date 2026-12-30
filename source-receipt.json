@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.1",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-30T16:05:50.858Z",
-  "fileSetSHA256": "5134e7e209dc2d62e41da64344b53a3614e635c338f84f9745cc8fed81cf65df",
+  "createdAt": "2026-12-30T17:33:09.873Z",
+  "fileSetSHA256": "ac069ea96d1934c4efcb5cb44ac28f5eaeece6976d6b38c2525ad0ac6a5c908e",
   "files": [
     {
       "path": ".gitattributes",
@@ -14,6 +14,10 @@
     {
       "path": ".github/workflows/development-windows.yml",
       "sha256": "641a6a91bf6ea305d0200ff1a78aa1973fbd5020ba433243b6a6691aee3fb3a9"
+    },
+    {
+      "path": ".github/workflows/inspect-intel-seal.yml",
+      "sha256": "8cfed6f836f898d32cef37d0695af9532d006d788da801a1fa9587cc9727680f"
     },
     {
       "path": ".github/workflows/linux-appimage.yml",
@@ -1938,6 +1942,10 @@
     {
       "path": "edition/release/macos-signing/inputs/0.5.1.json",
       "sha256": "0c9fc6c84c644c62b33c1482cb230fa6255188d58ad9581a826d17f8ff9ae449"
+    },
+    {
+      "path": "edition/release/macos-signing/inspect-intel-seal.mjs",
+      "sha256": "04116deb94c73d6831ddaec8ddf4db69296c28070576f920f077a046823fef85"
     },
     {
       "path": "edition/release/macos-signing/minimum-evidence.mjs",

@@ -1,0 +1,33 @@
+name: Inspect signed Intel application on macOS 15
+on:
+  push:
+    branches: [qa/mac-051-intel-seal]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    if: github.repository == 'ECNU/EduWork-ECNU'
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Verify and extract the two original workflow artifacts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          gh api repos/ECNU/EduWork-ECNU/actions/artifacts/18261505504/zip > signed.zip
+          gh api repos/ECNU/EduWork-ECNU/actions/artifacts/18260317589/zip > evidence.zip
+          echo '6baae42c57e3a7ae40f2125f822c8fc76fba9cfb07166ab9b371262ce98e3fdc  signed.zip' | shasum -a 256 -c -
+          echo '1cee3beffc29e83a6f00aace3f52e9853fb391eddc4c31c7fe7aeb21481b3109  evidence.zip' | shasum -a 256 -c -
+          unzip -q signed.zip -d input
+          unzip -q evidence.zip evidence/signature-inventory.json
+      - name: Compare the ZIP and the read-only disk image
+        run: node edition/release/macos-signing/inspect-intel-seal.mjs

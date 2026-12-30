@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.1",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-30T06:30:11.973Z",
-  "fileSetSHA256": "f20a716f65c0ce5879f8df052c0b8b5c78e8d867ecd3b7a5954c8cf021445637",
+  "createdAt": "2026-12-30T06:56:24.786Z",
+  "fileSetSHA256": "6c04d7ce99054068fbc8206aabb6958d086b837d9a74c3fc00d826d28b47e791",
   "files": [
     {
       "path": ".gitattributes",
@@ -2029,7 +2029,7 @@
     },
     {
       "path": "edition/release/windows-signing/native-inputs.json",
-      "sha256": "b8838b05e4119fde616b1385b51ef65799a6b2736091389572b9c515ef51a149"
+      "sha256": "8dbf77d66224bebc1ed91bf348b58f22055b1443724c72c1f1bd5ebd206b237a"
     },
     {
       "path": "edition/release/windows-signing/native-inputs.mjs",

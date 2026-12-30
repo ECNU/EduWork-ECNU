@@ -470,6 +470,30 @@
     "source": "node-pty@1.2.0-beta.15"
   },
   {
+    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-arm64-msvc/reflink.win32-arm64-msvc.node",
+    "sha256": "b7c3fe5620ead8872593acd949fac7bb4d860ec015e320f7e117260fa3b12d96",
+    "status": "NotSigned",
+    "source": "pnpm@11.28.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/node_modules/@reflink/reflink-win32-x64-msvc/reflink.win32-x64-msvc.node",
+    "sha256": "370cdee825881d1f0c3e87a85df5589ee51f1a7eec3bca3c252255b6521224dc",
+    "status": "NotSigned",
+    "source": "pnpm@11.28.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x64.exe",
+    "sha256": "d1a71f9ac1728082c1b276392725c3e010b98714888579b99152e401abedbf11",
+    "status": "NotSigned",
+    "source": "pnpm@11.28.5"
+  },
+  {
+    "path": "resources/product/d/node_modules/pnpm/dist/vendor/fastlist-0.3.0-x86.exe",
+    "sha256": "017411f3b0b5c0402cc3b2cb87c32c6fc71abd82e5b17ea6108990096c75a65d",
+    "status": "NotSigned",
+    "source": "pnpm@11.28.5"
+  },
+  {
     "path": "resources/product/d/node_modules/sherpa-onnx-win-x64/onnxruntime.dll",
     "sha256": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25",
     "status": "NotSigned",

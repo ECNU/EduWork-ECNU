@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.1",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-30T16:05:50.858Z",
-  "fileSetSHA256": "5134e7e209dc2d62e41da64344b53a3614e635c338f84f9745cc8fed81cf65df",
+  "createdAt": "2026-12-30T18:30:40.360Z",
+  "fileSetSHA256": "3275dbb27deae4bd3c02b0143f2fbb1d9e8dd132ba4382b4648c0b67be810fde",
   "files": [
     {
       "path": ".gitattributes",
@@ -1829,7 +1829,7 @@
     },
     {
       "path": "edition/release/linux-append.mjs",
-      "sha256": "d469c0a9bf1a9d5a8c5b623a04164ec329b02d041b62c8f36902026bc86eb1b1"
+      "sha256": "01ef7dcd3f8c9ec75635091730c0bc486712e56a11a5f13d2f8ddbde6cacced8"
     },
     {
       "path": "edition/release/linux-candidate.mjs",

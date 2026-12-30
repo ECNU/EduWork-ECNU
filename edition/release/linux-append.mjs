@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const repo = 'ECNU/EduWork-ECNU', version = '0.5.0', tag = 'v' + version
-const releaseId = 502966676, commit = 'a4aa9c4c26e1b84afd7b15bdfb1b131391bc2ac9'
+const repo = 'ECNU/EduWork-ECNU', version = '0.5.1', tag = 'v' + version
+const releaseId = 504162524, commit = '613780cb39f6c0144076029f481ad092831dd925'
 const name = 'EduWork-ECNU-' + version + '-linux-x86_64.AppImage'
 const sha = data => createHash('sha256').update(data).digest('hex')
 const json = async path => JSON.parse(await readFile(path, 'utf8'))
@@ -33,11 +33,11 @@ export function validateRelease(release, expected, final = false) {
   assert.equal(release.draft, false)
   assert.equal(release.prerelease, false)
   assert(release.published_at)
-  assert.equal(sha(release.body), 'c4afe1894496f37a73ba27bfcca49e973305fdf322bb532123f20ab67449fef3')
+  assert.equal(sha(release.body), 'ea4fe68dd7a1e870e92495433542fbcdaed4f785130e1c6578dab75588c9df2c')
   const old = release.assets.filter(a => !expected.has(a.name))
   const index = old.map(a => [a.id, a.name, a.size, a.digest]).sort((a, b) => a[0] - b[0])
-  assert.equal(index.length, 26)
-  assert.equal(sha(JSON.stringify(index)), '1a73d0971289ab25b7cc2776afb401667472ab4eedc826a7eec328604c1425f8')
+  assert.equal(index.length, 28)
+  assert.equal(sha(JSON.stringify(index)), 'fecf7eb35d4e84cf459d3588d7a5be447986ebc05a98543ce8668c24f814b9e5')
   for (const [file, metadata] of expected) {
     const matches = release.assets.filter(a => a.name === file)
     if (!final && !matches.length) continue
@@ -53,7 +53,7 @@ async function main() {
   assert.equal(GITHUB_REPOSITORY, repo)
   assert.equal(GITHUB_REF, 'refs/heads/main')
   assert.equal(process.env.SCHOOL_VERSION, version)
-  assert.equal(id, '52533233377')
+  assert.equal(id, '52755736315')
   const run = api('actions/runs/' + id)
   // The product was built on main at the tag. The append workflow runs later.
   validateRun(run, id, commit)
@@ -65,7 +65,7 @@ async function main() {
   const lock = await json('core.lock.json')
   assert.equal(proof.editionCommit, commit)
   assert.equal(proof.sourceIdentity.edition.commit, commit)
-  assert.equal(proof.sourceIdentity.edition.receiptSHA256, '188918b95c451def0aa62e522444b39cb52dcfc5a201a949408a5c6b0932c0c4')
+  assert.equal(proof.sourceIdentity.edition.receiptSHA256, 'd12da00a2fe134637a476df74725ac4819b5d01552f2531ebfcc9d6211356841')
   assert.equal(proof.coreCommit, lock.commit)
   assert.equal(proof.sourceIdentity.core.fileSetSHA256, lock.sourceFileSetSHA256)
   assert.equal(proof.version, version)
@@ -84,8 +84,8 @@ async function main() {
   const hasher = createHash('sha256')
   for await (const chunk of createReadStream(join(dir, name))) hasher.update(chunk)
   const digest = hasher.digest('hex'), size = (await stat(join(dir, name))).size
-  assert.equal(size, 347011576)
-  assert.equal(digest, 'fff4bd0613d6e02eb9d74fdabf88636bdfabed70a8a5b98060c54c6c6b63c0b2')
+  assert.equal(size, 352139768)
+  assert.equal(digest, '26b88d4ca03abe209f448293c9fb4741c359b7b20c6970d56621112fe886d80f')
   assert.deepEqual(proof.asset, { name, bytes: size, sha256: digest })
   assert.deepEqual(proof.acceptance.asset, { name, sha256: digest })
   const checksum = await readFile(join(dir, name + '.sha256'))
@@ -99,7 +99,7 @@ async function main() {
     if (file && !release.assets.some(a => a.name === file))
       gh(['release', 'upload', tag, join(dir, file), '--repo', repo])
   }
-  console.log(JSON.stringify({ releaseId, head, candidate: id, name, digest, size, originalAssets: 26 }))
+  console.log(JSON.stringify({ releaseId, head, candidate: id, name, digest, size, originalAssets: 28 }))
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main()

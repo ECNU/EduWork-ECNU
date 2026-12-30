@@ -13,8 +13,14 @@ import { validateSigningReceipt } from './receipt.mjs'
 import { compareManifests,validateSignedFiles,validateOriginalReceipt } from './files.mjs'
 import { writeJSON, sha256File, runNode } from './util.mjs'
 
-import { checkInventory, requiresCoverage } from './native-inputs.mjs'
+import { checkInventory, checkInstalledInventory, requiresCoverage } from './native-inputs.mjs'
 import { loadResponse } from './response-parts.mjs'
+
+async function checkInstalledNative(root,version,signed) {
+  const inventory=join(output,'installed-native.json')
+  await signingTool('inventory',{root,exclude:ownedWindowsFiles(version),output:inventory},join(output,'installed-pe'))
+  checkInstalledInventory(JSON.parse(await readFile(inventory,'utf8')),policy,signed)
+}
 
 const env=process.env
 candidateWorkflow(env.GITHUB_REPOSITORY)
@@ -104,8 +110,10 @@ try {
       if (hasWindowsInstaller(receipt.version)) {
         // The signed portable payload is the sole input. Keep both outer
         // executables for the request, never the unsigned update metadata.
-        await buildInstalled({portable:payload,receipt,upstream:env.EDUWORK_DSH_UPSTREAM,
+        const {candidate}=await buildInstalled({portable:payload,receipt,upstream:env.EDUWORK_DSH_UPSTREAM,
           uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
+        state.installedManifest=await fileIdentity(join(candidate,'RELEASE-MANIFEST.json'))
+        await checkInstalledNative(candidate,receipt.version,state.innerFiles)
       }
       request=await createSigningRequest({stage:'outer',policy,context:{...previous.context,requestRun:env.GITHUB_RUN_ID,parentRun:env.PARENT_RUN_ID},root:join(stateRoot,'extractor'),work:join(output,'digest')})
       await rm(join(stateRoot,'payload'),{recursive:true});await rm(join(stateRoot,'signed'),{recursive:true})
@@ -145,7 +153,10 @@ try {
         // have initialized files under the unpacked configuration directory.
         const pristine=join(output,'pristine')
         await unpackSafe(signedArchive,pristine)
-        const candidate=await projectLayout(join(pristine,receipt.edition),join(output,'installed-reference'),receipt)
+        const candidate=await projectLayout(join(pristine,receipt.edition),join(output,'installed-reference'),receipt,env.EDUWORK_DSH_UPSTREAM)
+        assert.deepEqual(await fileIdentity(join(candidate,'RELEASE-MANIFEST.json')),state.installedManifest,
+          'Installed layout differs from the outer signing input')
+        await checkInstalledNative(candidate,receipt.version,innerFiles)
         await rm(pristine,{recursive:true})
         const installation=await exerciseInstaller({executable,candidate,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis-acceptance')})
         completed.signedInstaller={...await signedFeed({executable,version:receipt.version,publish}),installation}

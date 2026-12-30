@@ -49,7 +49,7 @@ export function reviewedOfficeSnapshot(identity, manifest) {
   if (manifest.revision === 1) {
     return preview && manifest.bundle.sha256 === 'd7b76a0f83f5996325670991d3ce8488882014a71d2c136b951614acc561d0f9'
   }
-  return (identity.version === '0.5.0' || preview) && manifest.revision === 2 &&
+  return (['0.5.0', '0.5.1'].includes(identity.version) || preview) && manifest.revision === 2 &&
     manifest.bundle.sha256 === '3b4eda46394235a17e3e24a4d3570cf8668307d7304a167781e1fe38fbebbc56'
 }
 

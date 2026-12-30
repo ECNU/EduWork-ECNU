@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.1",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-30T06:56:24.786Z",
-  "fileSetSHA256": "6c04d7ce99054068fbc8206aabb6958d086b837d9a74c3fc00d826d28b47e791",
+  "createdAt": "2026-12-30T08:31:28.361Z",
+  "fileSetSHA256": "8f751d1c3f8d2d13bd89ec7c9e060156e01b6cc50f9104b493a88fa1e670f6a7",
   "files": [
     {
       "path": ".gitattributes",
@@ -1041,7 +1041,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/client.js",
-      "sha256": "8cc1f6bb2e42fa38193ef66af57c562f9697364aa907443dfbffb26cacbd775d"
+      "sha256": "d5249942b470c7aba3967c3483913c4b0eaf343c94d06e3a21f5c053ad3f338a"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/client.js.map",
@@ -1053,7 +1053,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/diagnostic-archive.js",
-      "sha256": "40a57b6be3e6088219268adb7c0c29fc50fec75b05e8882dfd2dd7d7717fe5f0"
+      "sha256": "090d932e206b7e40c8baeb3e428d232a1b7cfa9e1048424c5e1d663537c78c7f"
     },
     {
       "path": "edition/plugins/ecnu-platform/lib/diagnostics.js",
@@ -1097,11 +1097,11 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/README_EN.md",
-      "sha256": "452c4f61813e43be08fa8c9e4cf4217dd5f87ee728e05e6279313efb0e55207b"
+      "sha256": "55698553b15cf39e905ac12a6f27a2fc1930f0d830f1e0e8144992c11d87058c"
     },
     {
       "path": "edition/plugins/ecnu-platform/README.md",
-      "sha256": "d867aaca68d6ef1f6e8ea8ca4c45c3066e1ebb4f5171413a609f720cb5d0e381"
+      "sha256": "de24a1d75720b95f0c392608c3a5d2a5b17bb92b4857bc3ccf3b19e193d899f2"
     },
     {
       "path": "edition/plugins/ecnu-platform/src/client.tsx",
@@ -1109,7 +1109,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/src/diagnostic-action.tsx",
-      "sha256": "d0d99a1f78b263a11d912b65354aad659b772a1947dc18cafd6b00bc3344714d"
+      "sha256": "96e5e9a0305a8685af7776b166d1fc463eb5f7cb693d984a6087a4feacd1cd81"
     },
     {
       "path": "edition/plugins/ecnu-platform/src/styles.ts",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "edition/plugins/ecnu-platform/test/diagnostics.test.mjs",
-      "sha256": "2128040e3f669e23d32fa0b9309dc5f7da36a8f5b9af8757e2bc32bc09d26333"
+      "sha256": "9037e99df77eec1c983525c707033d630724c0f2ba7b7fd0252b533ee48ab7d8"
     },
     {
       "path": "edition/plugins/ecnu-platform/test/host.test.mjs",

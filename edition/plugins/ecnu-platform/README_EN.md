@@ -12,6 +12,8 @@ The school desktop edition shows Report to school under Settings → About → D
 
 The summary includes versions, operating states, selected error codes and HTTP status codes derived from the local diagnostic archive. It excludes original log lines, configuration contents, conversations and documents. Keep passwords and sensitive information out of the description. A report ID confirms submission. Attachment checks are separate.
 
+When available, the report also includes recent failure times, sources, startup or runtime phases, exit codes or signals, selected error indicators and memory usage samples. Samples can predate the failure. Start times from older logs only indicate when the app started. Process IDs, raw crash reports and memory dumps are excluded. Older clients can still submit reports without this summary.
+
 Manual retries reuse the original description, attachment and idempotency key. At most one pending report per account and ten in total are held in process memory for up to 24 hours. Discarding a local draft has no effect on submitted data.
 
 ## Enable

@@ -23,5 +23,10 @@
     "sourceRun": "52755713636",
     "editionCommit": "613780cb39f6c0144076029f481ad092831dd925",
     "coreCommit": "ae3e151841dbde3b70d1f6f648e85fde9406f635"
+  },
+  "0.5.2": {
+    "sourceRun": "53163765550",
+    "editionCommit": "3092dfd996cded36f596c9c7e005874e88c9399a",
+    "coreCommit": "dc8e31c91826d4a2c2dfb00ec8dbff70e25c48e1"
   }
 }

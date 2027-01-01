@@ -39,3 +39,22 @@ test('no exceptions for code, metadata, links or signature files after final ZIP
     assert.throws(() => verifyArchiveCopy(broken, sealed), /Added in signed ZIP/)
   }
 })
+
+test('both validated vendor apps keep their identity while unrelated names stay in both signing queues', async () => {
+  const { schoolSigningInputs, captureRoots } = await import('../release/macos-signing/capture.mjs')
+  const rows = ['darwin-x64','darwin-arm64'].map((platform,i) => {
+    const bundle = String(i).repeat(64)
+    const path = 'node_modules/@deepseek-ai/dsh-cua-macos/native/bin/'+platform+'/'+bundle+'/DSH Computer Use.app'
+    return { platform, bundle, path, helper:'a'.repeat(64), owner:'b'.repeat(64), teamId:'AB12345678' }
+  })
+  const roots = captureRoots(rows), alias = 'Contents/Other/DSH Computer Use.app'
+  const other = [alias+'/Contents/MacOS/test',roots[0]+'.other/test','Contents/Resources/app/lib/native/darwin-x64/frame-forwarding.node']
+  const inventory = { bundles:[...roots,alias], binaries:[...other,...roots.flatMap(root => [
+    root+'/Contents/MacOS/dsh-cua-native',root+'/Contents/Helpers/dsh-app-cast-helper'])] }
+  assert.deepEqual(schoolSigningInputs(inventory,rows),{binaries:other,bundles:[alias]})
+  assert.deepEqual(schoolSigningInputs(inventory,[]),inventory)
+  assert.throws(()=>captureRoots(rows.slice(1)))
+  assert.throws(()=>captureRoots([rows[0],rows[0]]))
+  assert.throws(()=>captureRoots([{...rows[0],path:'../other'},rows[1]]))
+  assert.throws(()=>schoolSigningInputs({...inventory,binaries:inventory.binaries.slice(0,-1)},rows))
+})

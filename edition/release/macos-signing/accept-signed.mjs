@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {validateSignedDetails} from './policy.mjs'
+import { verifyCaptureApps } from './capture.mjs'
 import {identity} from './files.mjs'
 const exec=promisify(execFile),[candidateArg,outputArg]=process.argv.slice(2)
 const candidate=resolve(candidateArg),output=resolve(outputArg),core=resolve(process.env.EDUWORK_CORE_ROOT)
@@ -18,6 +19,7 @@ for(const asset of [receipt.asset,receipt.installer.asset]) {
 const ticketDirectory=join(process.env.RUNNER_TEMP,'signed-ticket-check');await mkdir(ticketDirectory)
 await exec('ditto',['-x','-k',join(candidate,receipt.asset.name),ticketDirectory])
 const app=join(ticketDirectory,receipt.applicationName),dmg=join(candidate,receipt.installer.asset.name)
+await verifyCaptureApps(core, app, receipt.version, exec)
 await exec('codesign',['--verify','--deep','--strict',app])
 const details=await exec('codesign',['--display','--verbose=4',app]);validateSignedDetails(details.stdout+details.stderr,policy)
 await exec('xcrun',['stapler','validate',app]);await exec('xcrun',['stapler','validate',dmg])

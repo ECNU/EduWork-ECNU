@@ -25,7 +25,7 @@ export function schoolStages(pinnedSourceStages, stage, options) {
       }
       const path = join(scratch, adapter)
       const source = await readFile(path, 'utf8')
-      assert.equal(digest(source), 'db4412cf205e4b8f909b861cd3b30ed8f8048ceba608fe37bb90d0c86f533389',
+      assert.equal(digest(source), '3b5ba5cb56733ed2f0095d3e797883ba17fc92780570165bad881cdcca8f73ba',
         'Review the pinned Linux publisher bootstrap before adapting it')
       const adapted = withLinuxExamples(source)
       await writeFile(path, adapted)

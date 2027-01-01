@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.2",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2027-01-01T12:40:20.971Z",
-  "fileSetSHA256": "993b3466f605608bfd7a727c783c9364248958c971165e4efbf461c3cca29cfc",
+  "createdAt": "2027-01-01T15:54:22.908Z",
+  "fileSetSHA256": "3ab31829d1b527e5ea70c1e243a779c9d5871ecbb4751f64619195100b4b609c",
   "files": [
     {
       "path": ".gitattributes",
@@ -2041,7 +2041,7 @@
     },
     {
       "path": "edition/release/windows-signing/installer-preflight.mjs",
-      "sha256": "220c4bed729b27c95f41391e407b7627abd945f3097c238dedfe97688cc9113d"
+      "sha256": "a0397f15fcaf74fbcc80042ef57a9e2523ec9bf1cf5e1c9b7c22775ef15c6e10"
     },
     {
       "path": "edition/release/windows-signing/io.mjs",
@@ -2317,7 +2317,7 @@
     },
     {
       "path": "edition/test/windows-signing.test.mjs",
-      "sha256": "b778a43322ed09a5c6a0f21057668d95fa3f294de61fd8a02e47f0b7385b49e5"
+      "sha256": "1162d09aac94fbee377126427ef1ae117caea319464ca6dece66f54df425826d"
     },
     {
       "path": "edition/windows-signing.json",

@@ -32,14 +32,6 @@ if (requiresCoverage(receipt.version)) checkInventory(rows,'source',undefined,[]
 const uninstallerFile=join(workspace,uninstaller)
 const {path,candidate}=await buildInstalled({uninstallerFile,portable,upstream:join(workspace,'upstream'),
   receipt,work:join(workspace,'nsis-preview')})
-if (frameNatives) {
-  // The installed runtime is archived. Load its native modules through the
-  // packaged Electron build as well as checking the portable input hashes.
-  await run(join(candidate, 'EduWork-Electron.exe'), [
-    join(coreRoot(), 'scripts/check-desktop-runtimes.mjs'), candidate,
-    join(workspace, 'evidence-public/installed-native-runtimes.json'), '--node-runtime=electron',
-  ], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } })
-}
 const work=join(workspace,'nsis-acceptance')
 const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidate,work}).catch(async error=>{
   // Only the fixed, redacted diagnostics from accept-browser-desktop.
@@ -47,6 +39,14 @@ const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidat
     {recursive:true,errorOnExist:true,force:false}).catch(()=>console.warn('No installed browser diagnostics available'))
   throw error
 })
+if (frameNatives) {
+  // Office imports can create Python bytecode. Only probe the disposable
+  // staging tree after the installer has been compared with its pristine input.
+  await run(join(candidate, 'EduWork-Electron.exe'), [
+    join(coreRoot(), 'scripts/check-desktop-runtimes.mjs'), candidate,
+    join(workspace, 'evidence-public/installed-native-runtimes.json'), '--node-runtime=electron',
+  ], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } })
+}
 await writeJSON(join(workspace,'evidence-public/nsis-preview.json'),{
   version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,
   signed:false,installation:accepted,

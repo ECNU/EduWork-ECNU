@@ -304,3 +304,40 @@ test('only the four locked unsigned DLLs with absent certificate tables allow pr
   await prepareDigestInput('resources/runtime/node.exe',file)
   assert.equal(await readFile(file,'utf8'),'unchanged')
 })
+
+test('capture inputs remain bound to the unsigned shell across both Windows layouts', async () => {
+  const { frameTargets, validateFrameInputs } = await import('../release/windows-signing/frame-inputs.mjs')
+  const { signingTargets } = await import('../release/windows-signing/protocol.mjs')
+  const { checkInventory } = await import('../release/windows-signing/native-inputs.mjs')
+  const prior = signingTargets('0.5.1'), added = frameTargets('0.5.2')
+  assert.equal(prior.length, 130)
+  assert.equal(added.length, 4)
+  assert.deepEqual(signingTargets('0.5.2').filter(p => !prior.includes(p)), added)
+  const keys = ['shared-texture-hop', 'shared-texture-ingress', 'frame-forwarding', 'dsh-app-cast-helper',
+    'frame-forwarding.LICENSE', 'node-api-headers.LICENSE', 'win-delay-load.LICENSE']
+  const frame = { platform: 'win32-x64', sdk: '0.2.5', commit: '42235f1263a2e7bd2e07617d27f498dcbb77a261',
+    inputsSHA256: 'f25605af027580a37ac341101457f3730e8e8464ac2218d1c1cda68a80f83321',
+    hashes: Object.fromEntries(keys.map((key,i) => [key, String(i).repeat(64)])) }
+  const policy = { thumbprint: 'publisher' }
+  const source = added.map((path,i) => ({path,status:'NotSigned',sha256:frame.hashes[keys[i]]}))
+  const all = [...source,...nativeInputs.values()]
+  checkInventory(all,'source',policy,[],frame)
+  for (const key of ['sdk','commit','platform','inputsSHA256']) assert.throws(() => validateFrameInputs({...frame,[key]:'bad'}))
+  assert.throws(() => checkInventory(all,'source',policy))
+  assert.throws(() => checkInventory(all.slice(1),'source',policy,[],frame))
+  assert.throws(() => checkInventory([...all,all[0]],'source',policy,[],frame))
+  const signed = all.filter(row => row.status==='NotSigned').map(row =>
+    ({path:row.path,sha256:'c'.repeat(64),originalSHA256:row.sha256,status:'Valid',thumbprint:policy.thumbprint}))
+  const portable = [...signed,...all.filter(row => row.status==='Valid')]
+  const installed = portable.map(row => ({...row,path:row.path.replace('resources/product/d/','resources/product/app.asar.unpacked/dsh/')}))
+  checkInventory(portable,'delivered',policy,signed,frame)
+  checkInstalledInventory(installed,policy,signed,frame)
+  assert.throws(() => checkInstalledInventory([...installed,portable[3]],policy,signed,frame))
+  for (let i=0; i<4; i++) {
+    const change = (rows,delta) => rows.map((row,index)=>index===i?{...row,...delta}:row)
+    assert.throws(() => checkInventory(change(all,{sha256:'e'.repeat(64)}),'source',policy,[],frame))
+    for (const delta of [{thumbprint:'other'},{status:'NotSigned'},{sha256:'e'.repeat(64)}])
+      assert.throws(() => checkInstalledInventory(change(installed,delta),policy,signed,frame))
+    assert.throws(() => checkInstalledInventory(installed,policy,change(signed,{originalSHA256:'e'.repeat(64)}),frame))
+  }
+})

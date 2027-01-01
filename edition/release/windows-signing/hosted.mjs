@@ -13,13 +13,14 @@ import { validateSigningReceipt } from './receipt.mjs'
 import { compareManifests,validateSignedFiles,validateOriginalReceipt } from './files.mjs'
 import { writeJSON, sha256File, runNode } from './util.mjs'
 
+import { frameInputs } from './frame-inputs.mjs'
 import { checkInventory, checkInstalledInventory, requiresCoverage } from './native-inputs.mjs'
 import { loadResponse } from './response-parts.mjs'
 
-async function checkInstalledNative(root,version,signed) {
+async function checkInstalledNative(root,version,signed,frame) {
   const inventory=join(output,'installed-native.json')
   await signingTool('inventory',{root,exclude:ownedWindowsFiles(version),output:inventory},join(output,'installed-pe'))
-  checkInstalledInventory(JSON.parse(await readFile(inventory,'utf8')),policy,signed)
+  checkInstalledInventory(JSON.parse(await readFile(inventory,'utf8')),policy,signed,frame)
 }
 
 const env=process.env
@@ -62,7 +63,7 @@ try {
     const thirdParty=join(output,'third-party-pe.json')
     await signingTool('inventory',{root:payload,exclude:ownedWindowsFiles(receipt.version),output:thirdParty},join(output,'inventory'))
     state={schemaVersion:1,sourceReceipt:receipt,originalManifest:manifest,originalManifestSHA256:sha256(manifestBytes),thirdPartyPE:JSON.parse(await readFile(thirdParty,'utf8'))}
-    if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy)
+    if (requiresCoverage(receipt.version)) checkInventory(state.thirdPartyPE,'source',policy,[],await frameInputs(payload, receipt.version))
     if(hasWindowsInstaller(receipt.version)) {
       const src=await fetchNSISInputs(github,env.SOURCE_RUN_ID,output)
       for(const name of nsisInputs(receipt.version)) await copyFile(join(src,name),join(payload,name),1)
@@ -113,7 +114,7 @@ try {
         const {candidate}=await buildInstalled({portable:payload,receipt,upstream:env.EDUWORK_DSH_UPSTREAM,
           uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis'),destination:join(stateRoot,'extractor')})
         state.installedManifest=await fileIdentity(join(candidate,'RELEASE-MANIFEST.json'))
-        await checkInstalledNative(candidate,receipt.version,state.innerFiles)
+        await checkInstalledNative(candidate,receipt.version,state.innerFiles,previous.frameNatives)
       }
       request=await createSigningRequest({stage:'outer',policy,context:{...previous.context,requestRun:env.GITHUB_RUN_ID,parentRun:env.PARENT_RUN_ID},root:join(stateRoot,'extractor'),work:join(output,'digest')})
       await rm(join(stateRoot,'payload'),{recursive:true});await rm(join(stateRoot,'signed'),{recursive:true})
@@ -140,7 +141,8 @@ try {
         const inventory=join(output,'final-native.json')
         await signingTool('inventory',{root:delivered,exclude:ownedWindowsFiles(receipt.version),output:inventory},join(output,'final-pe'))
         signing.finalNativePE=JSON.parse(await readFile(inventory,'utf8'))
-        checkInventory(signing.finalNativePE,'delivered',policy,signing.files)
+        assert.deepEqual(await frameInputs(delivered, receipt.version), state.inner.request.frameNatives)
+        checkInventory(signing.finalNativePE,'delivered',policy,signing.files,state.inner.request.frameNatives)
       }
       const setupName=`EduWork-ECNU-${receipt.version}-windows-x64-setup.exe`
       const portableSetup=outerFiles.find(f=>f.path===receipt.edition+'-Setup.exe')
@@ -156,7 +158,7 @@ try {
         const candidate=await projectLayout(join(pristine,receipt.edition),join(output,'installed-reference'),receipt,env.EDUWORK_DSH_UPSTREAM)
         assert.deepEqual(await fileIdentity(join(candidate,'RELEASE-MANIFEST.json')),state.installedManifest,
           'Installed layout differs from the outer signing input')
-        await checkInstalledNative(candidate,receipt.version,innerFiles)
+        await checkInstalledNative(candidate,receipt.version,innerFiles,state.inner.request.frameNatives)
         await rm(pristine,{recursive:true})
         const installation=await exerciseInstaller({executable,candidate,uninstallerFile:join(stateRoot,uninstaller),work:join(output,'nsis-acceptance')})
         completed.signedInstaller={...await signedFeed({executable,version:receipt.version,publish}),installation}

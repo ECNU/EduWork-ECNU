@@ -4,6 +4,7 @@ import { join, resolve, basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { verifyCaptureApps, schoolSigningInputs } from './capture.mjs'
 import { signingSession } from './session.mjs'
 import { inventory, signingOrder, entitlementsFor, verifyArchiveCopy, validateContentPreserved, validateReleaseMetadata, identity, digest } from './files.mjs'
 import { validateSignedDetails, validateNotaryResult } from './policy.mjs'
@@ -47,7 +48,9 @@ try {
   // Earlier reviewed releases predate the public core's runtime policy.
   const legacyRuntime = /^0\.4\.(?:13|14|15)(?:-|$)/.test(version)
   const runtime = legacyRuntime ? null : await import(pathToFileURL(join(core,'scripts/lib/macos-runtime-entitlements.mjs')))
+  const capture = await verifyCaptureApps(core, app, version, exec)
   const before=await inventory(app)
+  const inputs = schoolSigningInputs(before, capture)
   assert(before.binaries.length>10,'Native inventory unexpectedly empty')
   const metadata=JSON.parse(await readFile(join(app,'Contents/Resources/release.json')))
   assert.equal(metadata.version,version)
@@ -70,8 +73,8 @@ try {
     }
     await command('Sign '+(relative||appName),'/usr/bin/codesign',[...args,file])
   }
-  for(const path of signingOrder(before.binaries))await sign(path)
-  for(const path of signingOrder(before.bundles.filter(bundle=>before.binaries.some(file=>file.startsWith(bundle+'/')))))await sign(path,true)
+  for(const path of signingOrder(inputs.binaries))await sign(path)
+  for(const path of signingOrder(inputs.bundles))await sign(path,true)
   await sign('',true)
   await command('Verify complete signed application','/usr/bin/codesign',['--verify','--deep','--strict','--verbose=2',app])
   const details=await command('Inspect application identity','/usr/bin/codesign',['--display','--verbose=4',app]);validateSignedDetails(details.stdout+details.stderr,policy)
@@ -93,6 +96,7 @@ try {
   report.applicationNotarization=await notarize(submit,'application')
   await command('Staple application','/usr/bin/xcrun',['stapler','staple',app])
   await command('Validate application ticket','/usr/bin/xcrun',['stapler','validate',app])
+  assert.deepEqual(await verifyCaptureApps(core, app, version, exec), capture)
   const after=await inventory(app);validateContentPreserved(before,after);await validateReleaseMetadata(metadata,app)
   await json(join(evidence,'signature-inventory.json'),{before,after})
   const zip=join(output,zipAsset.name);await createMacOSAppArchive(app,zip)
@@ -104,6 +108,8 @@ try {
   const finalApp=join(install,appName)
   const extracted = await inventory(finalApp)
   verifyArchiveCopy(after, extracted)
+  assert.deepEqual(await verifyCaptureApps(core, finalApp, version, exec), capture)
+  if (capture.length) await json(join(evidence, 'capture-applications.json'), capture)
   await command('Verify extracted application','/usr/bin/codesign',['--verify','--deep','--strict','--verbose=4',finalApp])
   await command('Validate final ZIP ticket','/usr/bin/xcrun',['stapler','validate',finalApp])
   await assessArchive({

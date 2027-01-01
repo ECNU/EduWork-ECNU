@@ -4,13 +4,14 @@ import { createHash, X509Certificate, verify, constants } from 'node:crypto'
 
 import { nativeInputs, requiresCoverage, supplement } from './native-inputs.mjs'
 
+import { frameTargets, frameHash, validateFrameInputs } from './frame-inputs.mjs'
 import nsisSign from './nsis-uninstaller.cjs'
 
 export function signingTargets(version) {
   return [...innerTargets(version),...nsisInputs(version)]
 }
 export function innerTargets(version) {
-  const owned = ownedWindowsFiles(version)
+  const owned = [...ownedWindowsFiles(version), ...frameTargets(version)]
   return requiresCoverage(version) ? [...owned,...supplement] : owned
 }
 export const signingWorkflow = '.github/workflows/windows-signing.yml'
@@ -61,7 +62,9 @@ export function validateContext(context) {
   validateArtifact(context.sourceArtifact); assert.equal(context.sourceArtifact.name,'windows-unsigned'); assert.match(context.policySHA256,hash)
 }
 export function validateRequest(request, expected = {}) {
-  keys(request,['schemaVersion','kind','stage','context','policy','entries'])
+  const frames = request.stage === 'inner' && frameTargets(request.context?.version).length > 0
+  keys(request,['schemaVersion','kind','stage','context','policy','entries',...(frames ? ['frameNatives'] : [])])
+  if (frames) validateFrameInputs(request.frameNatives)
   assert.equal(request.schemaVersion,1); assert.equal(request.kind,'eduwork-windows-signing-request')
   assert(['inner','outer'].includes(request.stage)); validateContext(request.context)
   validatePolicy(request.policy); assert.equal(sha256(JSON.stringify(request.policy)),request.context.policySHA256)
@@ -77,7 +80,10 @@ export function validateRequest(request, expected = {}) {
     keys(entry,['id','path','inputBytes','inputSHA256','bytes','sha256','digest','pkcs7','pkcs7SHA256'])
     safePath(entry.path); assert(paths.includes(entry.path)); assert(!seen.has(entry.path),'Duplicate signing target');seen.add(entry.path)
     if (entry.path===installerTool) assert.equal(entry.inputSHA256,nsisSign.toolSHA256,'Unexpected 7za input')
-    if (request.stage === 'inner' && !ownedWindowsFiles(request.context.version).includes(entry.path) && !nsisInputs(request.context.version).includes(entry.path)) {
+    const frameInput = frameHash(request.frameNatives, entry.path)
+    if (frameInput) {
+      assert.equal(entry.inputSHA256, frameInput, 'Frame binary differs from the unsigned shell')
+    } else if (request.stage === 'inner' && !ownedWindowsFiles(request.context.version).includes(entry.path) && !nsisInputs(request.context.version).includes(entry.path)) {
       const locked = nativeInputs.get(entry.path)
       assert.equal(locked?.status, 'NotSigned')
       assert.equal(entry.inputSHA256, locked.sha256, 'Unreviewed native binary')

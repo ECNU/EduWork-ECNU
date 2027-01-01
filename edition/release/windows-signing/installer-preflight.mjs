@@ -1,3 +1,4 @@
+import { frameInputs } from './frame-inputs.mjs'
 import { uninstaller } from './installed-id.mjs'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
@@ -6,7 +7,8 @@ import { buildInstalled, exerciseInstaller } from './installed-candidate.mjs'
 import { signingTool } from './operations.mjs'
 import { ownedWindowsFiles } from './protocol.mjs'
 import { checkInventory, requiresCoverage } from './native-inputs.mjs'
-import { writeJSON } from './util.mjs'
+import { coreRoot } from './core.mjs'
+import { run, writeJSON } from './util.mjs'
 
 assert.equal(process.env.RUNNER_ENVIRONMENT,'github-hosted')
 const workspace = resolve(process.argv[2])
@@ -19,15 +21,25 @@ assert.equal(receipt.editionCommit,process.env.GITHUB_SHA)
 const portable=join(workspace,'desktop/electron-candidate')
 const inventory=join(workspace,'native-inventory.json')
 await signingTool('inventory',{root:portable,exclude:ownedWindowsFiles(receipt.version),output:inventory},join(workspace,'inventory'))
+const frameNatives = await frameInputs(portable, receipt.version)
 const rows=JSON.parse(await readFile(inventory,'utf8'))
 await writeJSON(join(workspace,'evidence-public/native-inventory.json'),{
   version:receipt.version,coreCommit:receipt.coreCommit,editionCommit:receipt.editionCommit,
+  frameNatives,
   files:rows.map(({path,sha256,status})=>({path,sha256,status})),
 })
-if (requiresCoverage(receipt.version)) checkInventory(rows,'source')
+if (requiresCoverage(receipt.version)) checkInventory(rows,'source',undefined,[],frameNatives)
 const uninstallerFile=join(workspace,uninstaller)
 const {path,candidate}=await buildInstalled({uninstallerFile,portable,upstream:join(workspace,'upstream'),
   receipt,work:join(workspace,'nsis-preview')})
+if (frameNatives) {
+  // The installed runtime is archived. Load its native modules through the
+  // packaged Electron build as well as checking the portable input hashes.
+  await run(join(candidate, 'EduWork-Electron.exe'), [
+    join(coreRoot(), 'scripts/check-desktop-runtimes.mjs'), candidate,
+    join(workspace, 'evidence-public/installed-native-runtimes.json'), '--node-runtime=electron',
+  ], { env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } })
+}
 const work=join(workspace,'nsis-acceptance')
 const accepted=await exerciseInstaller({uninstallerFile,executable:path,candidate,work}).catch(async error=>{
   // Only the fixed, redacted diagnostics from accept-browser-desktop.

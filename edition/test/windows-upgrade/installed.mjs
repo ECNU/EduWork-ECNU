@@ -67,7 +67,8 @@ async function checkLayout(version) {
   assert.equal(settings.updates.url, feedURL)
   assert.equal(settings.updates.defaultPolicy, installerPolicy(version).releaseChannel)
   assert.equal((await json(join(app, 'release.json'))).version, version)
-  if (version === '0.5.1' || version === '0.5.2') {
+  const packed = version === '0.5.1' || version === '0.5.2'
+  if (packed) {
     const root = join(app, 'resources/product')
     assert.equal((await json(join(root, 'assembly.json'))).runtimeLayout, 'asar-dsh')
     assert((await lstat(join(root, 'app.asar'))).isFile())
@@ -80,6 +81,7 @@ async function checkLayout(version) {
     join(state, '.eduwork-migration.json'), join(state, '.eduwork-migration-workspaces.json')]) {
     await assert.rejects(lstat(file), {code: 'ENOENT'})
   }
+  return packed
 }
 
 // Wait for a fresh native bridge receipt and the real window, then use normal
@@ -138,7 +140,7 @@ export async function run({oldSetup, setup, intermediate, version, from, record}
     $p = Start-Process -WindowStyle Hidden -FilePath $env:QA_SETUP -ArgumentList '/S','/currentuser' -PassThru -Wait
     exit $p.ExitCode
   `, {QA_SETUP: oldSetup})
-  await checkLayout(from)
+  const packed = await checkLayout(from)
   // Simulate a user-created desktop shortcut. The installer creates only the
   // Start menu link. Do not seed any shortcuts after installing the upgrade.
   const config = join(state, 'config/eduwork.jsonc')
@@ -165,9 +167,10 @@ export async function run({oldSetup, setup, intermediate, version, from, record}
     await mkdir(dirname(path), {recursive: true})
     await writeFile(path, 'installed-' + from, {flag: 'wx'})
   }
-  const history = await seedHistory(app, home, workspace, 'session-installed-upgrade')
+  const history = await seedHistory(app, home, workspace, 'session-installed-upgrade', packed)
   const before = await readFile(history)
   assert(before.length > 0)
+  record('installed-history', {layout: packed ? 'asar-dsh' : 'loose', bytes: before.length})
   async function preserved(version) {
     await checkLayout(version)
     await checkShortcuts()

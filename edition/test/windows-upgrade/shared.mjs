@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {access, mkdir, readdir} from 'node:fs/promises'
 import {createRequire} from 'node:module'
-import {join} from 'node:path'
+import {dirname, join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {run} from '../../release/windows-signing/util.mjs'
 
@@ -22,8 +22,25 @@ export async function unzip(archive, dest) {
 }
 
 // Write a real v4 log using the old package's own persistence plugin.
-export async function seedHistory(app, home, workspace, id = 'session-legacy-upgrade') {
-  const require = createRequire(join(app, 'resources/product/d/package.json'))
+export async function seedHistory(app, home, workspace, id = 'session-legacy-upgrade', packed = false) {
+  if (packed) {
+    // Only the old installed Electron can resolve the modules inside its own ASAR.
+    assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted')
+    assert(!process.env.GITHUB_TOKEN && !process.env.GH_TOKEN)
+    const env = {...process.env, ELECTRON_RUN_AS_NODE: '1'}
+    delete env.ELECTRON_NO_ASAR
+    await run(join(app, 'EduWork-Electron.exe'), [import.meta.filename, 'seed-installed', home, workspace, id], {env})
+  } else {
+    await writeHistory(join(app, 'resources/product/d'), home, workspace, id)
+  }
+  const sessions = join(home, 'sessions')
+  const files = (await readdir(sessions, {recursive: true})).filter(p => p.endsWith(join(id, 'session.v4.jsonl.zstd')))
+  assert.equal(files.length, 1)
+  return join(sessions, files[0])
+}
+
+async function writeHistory(runtimeRoot, home, workspace, id) {
+  const require = createRequire(join(runtimeRoot, 'package.json'))
   const load = name => import(pathToFileURL(require.resolve('@deepseek-ai/' + name)))
   const {Context} = await load('cordis')
   const runtime = await load('dsh-session')
@@ -52,7 +69,13 @@ export async function seedHistory(app, home, workspace, id = 'session-legacy-upg
       await handle.flush()
     } finally { await handle.close() }
   } finally { await ctx.fiber.dispose() }
-  const files = (await readdir(sessions, {recursive: true})).filter(p => p.endsWith(join(id, 'session.v4.jsonl.zstd')))
-  assert.equal(files.length, 1)
-  return join(sessions, files[0])
+}
+
+if (process.argv[1] === import.meta.filename) {
+  assert.equal(process.env.RUNNER_ENVIRONMENT, 'github-hosted')
+  assert(process.versions.electron && process.env.ELECTRON_RUN_AS_NODE === '1')
+  const [mode, home, workspace, id] = process.argv.slice(2)
+  assert.equal(mode, 'seed-installed')
+  assert.equal(id, 'session-installed-upgrade')
+  await writeHistory(join(dirname(process.execPath), 'resources/product/app.asar/dsh'), home, workspace, id)
 }

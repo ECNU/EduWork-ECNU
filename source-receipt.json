@@ -4,8 +4,8 @@
   "edition": "ecnu",
   "version": "0.5.2",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2027-01-02T05:03:32.141Z",
-  "fileSetSHA256": "1131edf2b724c145214b6b704311350186730d65ed92732d98f2570aef7f0083",
+  "createdAt": "2027-01-02T05:18:18.312Z",
+  "fileSetSHA256": "629af882177630e286694d5c677148522872972eb6660268781271cac12a70f2",
   "files": [
     {
       "path": ".gitattributes",
@@ -2337,7 +2337,7 @@
     },
     {
       "path": "edition/test/windows-upgrade/installed.mjs",
-      "sha256": "d18654efa9527fdc4e0490f38e318c0e3b424ea86ca774dad9659f7324ccb376"
+      "sha256": "cf46485a5712842c368815369ee8f6d209afa706bee89e598ffa730e502e14a0"
     },
     {
       "path": "edition/test/windows-upgrade/legacy.mjs",
@@ -2353,7 +2353,7 @@
     },
     {
       "path": "edition/test/windows-upgrade/shared.mjs",
-      "sha256": "adf0734bb463fac994370b9d97a8f343541ea7c493fb6f70d1543cafc1146a6f"
+      "sha256": "8c201c65586aa0804af4981e8ef9636dbe8eeaec2cd4a82a55fe9e962cad0c08"
     },
     {
       "path": "edition/windows-signing.json",

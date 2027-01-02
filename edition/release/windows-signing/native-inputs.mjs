@@ -1,5 +1,6 @@
 // The lock is reviewed before requesting signatures, never derived from the
 // unsigned candidate by the signer. Changes to a dependency require review.
+import { checkFrameInventory } from './frame-inputs.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -19,18 +20,19 @@ export function requiresCoverage(version) {
 }
 
 // Only the DSH tree moves. Refuse a loose duplicate even if its bytes match.
-export function checkInstalledInventory(rows, policy, signed) {
+export function checkInstalledInventory(rows, policy, signed, frame) {
   const unpacked='resources/product/app.asar.unpacked/dsh/'
   const mapped=rows.map(row=>{
     assert(!row.path.startsWith('resources/product/d/'), 'Unexpected loose runtime')
     return row.path.startsWith(unpacked)
       ? {...row,path:'resources/product/d/'+row.path.slice(unpacked.length)} : row
   })
-  checkInventory(mapped,'delivered',policy,signed)
+  checkInventory(mapped,'delivered',policy,signed,frame)
 }
 
-export function checkInventory(rows, phase, policy, signed = []) {
+export function checkInventory(rows, phase, policy, signed = [], frame) {
   assert(['source','delivered'].includes(phase))
+  rows = checkFrameInventory(rows, frame, phase, policy, signed)
   assert.equal(rows.length, files.length, 'Native input count changed')
   assert.equal(new Set(rows.map(file => file.path)).size, files.length, 'Duplicate native file')
   const signedFiles = new Map(signed.map(file => [file.path, file]))

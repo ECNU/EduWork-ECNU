@@ -67,7 +67,7 @@ async function checkLayout(version) {
   assert.equal(settings.updates.url, feedURL)
   assert.equal(settings.updates.defaultPolicy, installerPolicy(version).releaseChannel)
   assert.equal((await json(join(app, 'release.json'))).version, version)
-  if (version === '0.5.1') {
+  if (version === '0.5.1' || version === '0.5.2') {
     const root = join(app, 'resources/product')
     assert.equal((await json(join(root, 'assembly.json'))).runtimeLayout, 'asar-dsh')
     assert((await lstat(join(root, 'app.asar'))).isFile())
@@ -178,7 +178,7 @@ export async function run({oldSetup, setup, intermediate, version, from, record}
   // Reproduce quitAndInstall(false, true) at the NSIS boundary. No /S, /D,
   // migration switch, feed redirection, or live release download. Wait for
   // Setup itself only, since its relaunched desktop must remain alive.
-  const steps = intermediate ? [['0.5.0', intermediate], [version, setup]] : [[version, setup]]
+  const steps = intermediate ? [['0.5.1', intermediate], [version, setup]] : [[version, setup]]
   for (const [version, setup] of steps) {
     assert.equal(basename(setup), setupFile(version))
     record('installed-update', {from, version, desktopShortcut: 'user-created'})

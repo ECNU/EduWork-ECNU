@@ -147,7 +147,7 @@ test('school report reconstructs typed crash and memory evidence without copying
   const sample = { at: Date.parse(time) - 1000, node: '24.1.0', rss: 120, heapUsed: 45 }
   const result = await submittedSummary(t, JSON.stringify({
     schemaVersion: 1, path: 'private', reports: [
-      { source: 'host', phase: 'running', time, version: '0.5.0', code: 5, shellPid: 88, stack: 'private',
+      { source: 'host', phase: 'running', time, version: '0.5.0', code: 5, dshVersion: '0.3.0-rc.5', shellPid: 88, stack: 'private',
         indicators: ['fatal-error', 'sensitive'], electron: '1.2-private.1' },
       { source: 'private', phase: 'running', time }, { source: 'main', phase: 'startup', time: '2026-02-31T00:00:00.000Z' },
     ],
@@ -159,7 +159,7 @@ test('school report reconstructs typed crash and memory evidence without copying
     legacyHostExits: [{ startedAt: time, code: -1073741819, version: '0.4.16', message: 'document.pdf' }],
   }))
   assert.deepEqual(result.crashes, {
-    reports: [{ time, source: 'host', phase: 'running', version: '0.5.0', code: 5, indicators: ['fatal-error'] }],
+    reports: [{ time, source: 'host', phase: 'running', version: '0.5.0', code: 5, dshVersion: '0.3.0-rc.5', indicators: ['fatal-error'] }],
     hostExits: [{ time, signal: 'SIGTERM', durationMs: 124, stderrIndicators: ['heap-out-of-memory'], sample }],
     legacyHostExits: [{ startedAt: time, code: -1073741819, version: '0.4.16' }],
   })

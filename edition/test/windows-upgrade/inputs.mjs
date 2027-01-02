@@ -62,7 +62,7 @@ export async function prepare({root, scenario, from, record}) {
   const version = process.env.TARGET_VERSION || (await readdir(join(editionRoot, 'edition/release/macos-signing/inputs')))
     .map(name => name.replace(/\.json$/, '')).filter(hasWindowsInstaller)
     .sort(compareVersions).at(-1)
-  assert.equal(version, '0.5.1', 'Only a signed candidate for this exact stable version is eligible')
+  assert.equal(version, '0.5.2', 'Only a signed candidate for this exact stable version is eligible')
   assert(hasWindowsInstaller(version))
   if (scenario === 'migrate') assert.equal(from, version)
   else assert(compareVersions(version, from) > 0)
@@ -115,7 +115,7 @@ export async function prepare({root, scenario, from, record}) {
   let intermediate
   if (scenario === 'chain') {
     assert.equal(from, '0.4.16')
-    intermediate = await baseline('0.5.0')
+    intermediate = await baseline('0.5.1')
   }
   return {core: coreRoot(), version, from, setup, intermediate, [installed ? 'oldSetup' : 'oldZip']: original,
     portableSetup: join(directory, receipt.setupExecutable.name), zip: join(directory, receipt.asset.name)}

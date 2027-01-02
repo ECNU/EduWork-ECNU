@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 const core = process.env.EDUWORK_CORE_ROOT
 const { publisherBootstrap, preparePublisherContent } =
   await import(pathToFileURL(join(core, 'dsh-host/publisher-bootstrap.mjs')))
-const version = '0.5.1'
+const version = '0.5.2'
 async function profile(t, suffix, overrides = {}) {
   const root = await mkdtemp(join(tmpdir(), 'ecnu-upgrade-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -60,6 +60,7 @@ for (const suffix of ['', '.darwin', '.linux']) {
     const both = ['configuration', 'skills']
     await exercise(await start('0.4.16'), both)
     await exercise(await start('0.5.0'), both)
+    await exercise(await start('0.5.1'), both)
     await exercise(await start('0.5.0'), ['skills'], { pending: 'configuration' })
     await exercise(await start('0.5.0'), ['configuration'], { pending: 'skills' })
     for (const offline of [['skills'], ['configuration'], both]) {
@@ -69,7 +70,7 @@ for (const suffix of ['', '.darwin', '.linux']) {
       await exercise(retry, offline, { offline })
       assert.equal(retry.contentRetry, undefined)
     }
-    for (const prior of [version, '0.5.2']) await exercise(await start(prior), [])
+    for (const prior of [version, '0.5.3']) await exercise(await start(prior), [])
     await exercise(await start('0.5.0', { migrateLegacy: false }), [])
     const custom = await profile(t, suffix, { skillsBaseURL: 'https://custom.example.test/skills' })
     await exercise(await custom('0.5.0'), [])

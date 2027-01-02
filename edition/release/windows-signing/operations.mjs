@@ -1,3 +1,4 @@
+import { frameInputs } from './frame-inputs.mjs'
 import { prepareDigestInput, verifyDigestImage } from './native-signing-input.mjs'
 import { outerTargets, nsisInputs } from './installed-id.mjs'
 import assert from 'node:assert/strict'
@@ -28,6 +29,7 @@ async function digestFor(file, policy, directory) {
   return {digest,pkcs7,pkcs7SHA256:sha256(base64(pkcs7))}
 }
 export async function createSigningRequest({stage,context,policy,root,work}) {
+  const frameNatives = stage === 'inner' ? await frameInputs(root, context.version) : undefined
   const paths=stage==='inner'?signingTargets(context.version):outerTargets(context.product,context.version),entries=[]
   for(const path of paths){
     const id=sha256(path).slice(0,32),file=join(root,path),identity=await fileIdentity(file)
@@ -38,7 +40,7 @@ export async function createSigningRequest({stage,context,policy,root,work}) {
     // Carry those exact emitted bytes into /di and retain the original hash.
     entries.push({id,path,inputBytes:identity.bytes,inputSHA256:identity.sha256,...await fileIdentity(file),...generated})
   }
-  return validateRequest({schemaVersion:1,kind:'eduwork-windows-signing-request',stage,context,policy,entries})
+  return validateRequest({schemaVersion:1,kind:'eduwork-windows-signing-request',stage,context,policy,entries,...(frameNatives ? {frameNatives} : {})})
 }
 // Recompute the digest from the actual PE bytes before using a hardware key.
 // Certificate-chain packing may vary across machines; compare the signed

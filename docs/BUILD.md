@@ -106,6 +106,10 @@ Mac 贡献者先在公共核心完成路径、资源和签名适配，再由学�
 
 ## Electron 开发候选与发行
 
+准备发布说明时，先按 core.lock.json 锁定的提交逐项对照公版更新说明。没有对应公版 Release 时，从上次学校发行到本次锁定提交的变更中核对实际随包的功能。保留适用的操作入口、限制和贡献者，补充学校账号、校园服务及各平台实际升级方式的差异。关联两仓对应的 PR，核对中英文内容一致。素材署名和授权随素材保留，版本说明只在相关素材有变化时介绍。
+
+将文案交项目负责人确认后保存到 docs/releases/〈版本号〉.md。发布或修订公开说明后，从 GitHub 回读并同步官网两站，核对版本、渠道和正文。修订旧版说明时保留原标签、附件、签名记录和发布时的摘要。
+
 候选构建失败时，学校工作流将隔离 CI 首启的固定诊断文件写入验证 artifact 的 `failure-diagnostics/`：GUI 回执、失败界面状态、stdout/stderr，以及 `desktop-start.json`、`startup-error.log`、`desktop-host.log`。仅当 GUI 回执确认失败且为 `launch-only` 时保留该次截图；CI 不登录真实账号。文本复用锁定公版的诊断脱敏，再过滤敏感环境变量值和私钥块；单份文本最多 128 KiB（日志取尾部完整行，超过 4096 字符的单行省略），截图最多 2 MiB，收集文件合计最多 3 MiB，另附小型 `collection.json` 清单。缺失、超限或路径检查拒绝的文件在清单中标注，不遍历或复制配置、凭据、会话及用户目录。该收集不改变 20 秒 UI 等待、学校配置首次加载验证和签名、发布门禁；原构建失败仍须查明原因。
 
 GitHub 桌面发行使用 CI 产物。先合并已审核的源码、证书策略和已确认的发布说明，在 `main` 运行 `Build ECNU desktop release candidates`，设置 `platform=both`、`publish=false`、`release_notes=docs/releases/<version>.md` 和 `notes_approved=true`。候选工作流只构建 Windows x64、macOS arm64、macOS x64 并验收，不自动发布；Windows 的 `windows-unsigned` 不能进入发布入口。原构建成功后，在同一提交按 [Windows 硬件签名指南](WINDOWS-SIGNING.md) 完成内层、Setup 两轮签名及最终验收，得到 `windows-release`。

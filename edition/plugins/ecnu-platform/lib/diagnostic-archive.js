@@ -43,7 +43,7 @@ function crashFacts(data) {
     reports: select(data.reports, 10, row => {
       if (!validTime(row.time) || !['host','main','renderer','web-boot'].includes(row.source) || !['startup','running'].includes(row.phase)) return
       const result = { time: row.time, source: row.source, phase: row.phase, ...exit(row) }
-      for (const key of ['version','electron','shellNode']) if (release(row[key])) result[key] = row[key]
+      for (const key of ['version','dshVersion','electron','shellNode']) if (release(row[key])) result[key] = row[key]
       result.indicators = markers(row.indicators)
       return result
     }),
